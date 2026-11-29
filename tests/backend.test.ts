@@ -1,18 +1,29 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createBackend, type BackendStatus } from '../src/ui/backend';
+import { TelemetryStore } from '../src/ui/telemetry';
 
 type TabListener = (tabId: number, change: { title?: string; status?: string }) => void;
 
 /** Just enough of the extension API for a rack page of tab 7, which is being processed. */
 function fakeChrome(title: string) {
     const tabListeners = new Set<TabListener>();
+    /** What the page sent over its telemetry port. */
+    const sent: unknown[] = [];
     const event = (listeners: Set<TabListener>) => ({
         addListener: (listener: TabListener) => listeners.add(listener),
         removeListener: (listener: TabListener) => listeners.delete(listener),
     });
     vi.stubGlobal('location', { search: '?tab=7' });
     vi.stubGlobal('chrome', {
-        runtime: { id: 'audiorack', sendMessage: async () => ({ capturing: true, sessions: [7] }) },
+        runtime: {
+            id: 'audiorack',
+            sendMessage: async () => ({ capturing: true, sessions: [7] }),
+            connect: () => ({
+                onMessage: { addListener: () => undefined },
+                postMessage: (message: unknown) => sent.push(message),
+                disconnect: () => undefined,
+            }),
+        },
         tabs: { get: async () => ({ id: 7, title }), onUpdated: event(tabListeners) },
         storage: { onChanged: event(new Set()) },
     });
@@ -20,6 +31,7 @@ function fakeChrome(title: string) {
         update: (tabId: number, change: { title?: string; status?: string }) =>
             tabListeners.forEach((listener) => listener(tabId, change)),
         listeners: () => tabListeners.size,
+        sent,
     };
 }
 
@@ -55,5 +67,25 @@ describe('extension backend label', () => {
         await settle();
         expect(reports).toEqual([]);
         expect((await backend.status()).label).toBe('First video');
+    });
+});
+
+describe('extension backend telemetry', () => {
+    it('tells the engine which effects its open displays show', async () => {
+        const tab = fakeChrome('A video');
+        const backend = await createBackend();
+        const store = new TelemetryStore();
+        const closeEq = store.watch('eq');
+        const disconnect = backend.connect(store);
+        const closeSpectrum = store.watch('spectrum');
+        closeEq();
+        expect(tab.sent).toEqual([
+            { type: 'watch', ids: ['eq'] },
+            { type: 'watch', ids: ['eq', 'spectrum'] },
+            { type: 'watch', ids: ['spectrum'] },
+        ]);
+        disconnect();
+        closeSpectrum();
+        expect(tab.sent).toHaveLength(3);
     });
 });

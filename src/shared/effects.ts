@@ -464,7 +464,7 @@ export const SPECS = {
     maxBoostDb: { label: 'Boost', min: 0, max: 24, default: 12, unit: 'dB', decimals: 1 },
     maxCutDb: { label: 'Cut', min: 0, max: 24, default: 12, unit: 'dB', decimals: 1 },
     levelerGateLufs: { label: 'Gate', min: -70, max: -30, default: -50, unit: 'LUFS' },
-    utilityGainDb: { label: 'Gain', min: -60, max: 24, default: 0, unit: 'dB', decimals: 1 },
+    utilityGainDb: { label: 'Gain', min: -60, max: 36, default: 0, unit: 'dB', decimals: 1 },
     pan: { label: 'Pan', min: -100, max: 100, default: 0, unit: '' },
     width: { label: 'Width', min: 0, max: 200, default: 100, unit: '%' },
     boostDb: { label: 'Boost', min: 0, max: 18, default: 6, unit: 'dB', decimals: 1 },

@@ -15,6 +15,18 @@ export interface MeterSink {
     signals: Record<string, SignalReading>;
 }
 
+/**
+ * One piece of the work of a meter frame, such as one effect's readings. `heavy` tasks run FFTs;
+ * the rack runs at most one of them per audio block, so no block has to carry them all.
+ */
+export interface MeterTask {
+    heavy: boolean;
+    run(): void;
+}
+
+/** Effects whose readings take FFTs: the analyzers that draw spectra or a stereo image. */
+const HEAVY_READINGS = new Set<EffectType>(['spectrum', 'spectrogram', 'stereo']);
+
 /** A node of the processing tree: an effect, a serial chain or a parallel group. */
 export interface Stage {
     /** Delay in samples between input and output. */
@@ -22,14 +34,18 @@ export interface Stage {
     /** Processes a stereo block in place. */
     process(left: Float32Array, right: Float32Array, frames: number): void;
     reset(): void;
-    /** Adds what it measured since the previous call. */
-    collectMeters(into: MeterSink): void;
+    /** Adds the tasks that put what it measured since the previous frame into `into`. */
+    meterTasks(into: MeterSink, tasks: MeterTask[]): void;
 }
 
-/** Runs one effect kernel, watching its own signal on the way in and out. */
+/**
+ * Runs one effect kernel, watching its own signal on the way in and out. It always reports its
+ * levels; while watched, that is shown in an open display, also its own readings and spectra.
+ */
 export class EffectStage implements Stage {
     private readonly kernel: Kernel<unknown>;
     private readonly probe: SignalProbe;
+    private watched = false;
 
     constructor(
         readonly id: string,
@@ -59,9 +75,26 @@ export class EffectStage implements Stage {
         this.probe.reset();
     }
 
-    collectMeters(into: MeterSink) {
-        into.effects[this.id] = this.kernel.takeMeters?.() ?? [];
-        into.signals[this.id] = this.probe.take();
+    setWatched(watched: boolean) {
+        if (watched && !this.watched) {
+            // Drop what the kernel gathered while nobody looked, such as the peak reduction of
+            // minutes ago, so its display starts from now.
+            this.kernel.takeMeters?.();
+        }
+        this.watched = watched;
+    }
+
+    meterTasks(into: MeterSink, tasks: MeterTask[]) {
+        const watched = this.watched;
+        tasks.push({
+            heavy: watched && (this.probe.hasSpectra || HEAVY_READINGS.has(this.type)),
+            run: () => {
+                into.signals[this.id] = this.probe.take(watched);
+                if (watched) {
+                    into.effects[this.id] = this.kernel.takeMeters?.() ?? [];
+                }
+            },
+        });
     }
 }
 
@@ -142,11 +175,11 @@ export class BypassStage<S extends Stage> implements Stage {
      * Once fully bypassed, the stage measures nothing, so it reports no readings: its displays
      * then show silence rather than holding the last readings it had.
      */
-    collectMeters(into: MeterSink) {
+    meterTasks(into: MeterSink, tasks: MeterTask[]) {
         if (this.wet.settled && this.wet.value === 0) {
             return;
         }
-        this.inner.collectMeters(into);
+        this.inner.meterTasks(into, tasks);
     }
 }
 
@@ -170,7 +203,7 @@ export class SerialChain implements Stage {
         this.stages.forEach((stage) => stage.reset());
     }
 
-    collectMeters(into: MeterSink) {
-        this.stages.forEach((stage) => stage.collectMeters(into));
+    meterTasks(into: MeterSink, tasks: MeterTask[]) {
+        this.stages.forEach((stage) => stage.meterTasks(into, tasks));
     }
 }

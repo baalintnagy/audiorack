@@ -1,10 +1,11 @@
-import { RackGraph } from '../engine/graph';
+import { RackGraph, type TelemetrySubscription } from '../engine/graph';
 import type { RackState } from '../shared/effects';
 import {
     TELEMETRY_PORT_PREFIX,
     type BackgroundMessage,
     type CaptureStatus,
     type OffscreenMessage,
+    type WatchMessage,
 } from '../shared/messages';
 import { SESSIONS_KEY, type RackScope } from '../shared/storage';
 import { DEMO_TRACK_LABEL, demoTrack } from './demo-signal';
@@ -133,7 +134,14 @@ class ExtensionBackend implements Backend {
     connect(store: TelemetryStore) {
         const port = chrome.runtime.connect({ name: `${TELEMETRY_PORT_PREFIX}${this.tabId}` });
         port.onMessage.addListener((message) => store.publish(message));
+        const watch = (ids: string[]) => {
+            const message: WatchMessage = { type: 'watch', ids };
+            port.postMessage(message);
+        };
+        watch(store.watched);
+        const stopWatching = store.onWatchesChanged(watch);
         return () => {
+            stopWatching();
             port.disconnect();
             store.clear();
         };
@@ -275,16 +283,19 @@ class LocalBackend implements Backend {
     }
 
     connect(store: TelemetryStore) {
-        let unsubscribe: (() => void) | undefined;
+        let subscription: TelemetrySubscription | undefined;
         const attach = () => {
-            unsubscribe?.();
-            unsubscribe = this.graph?.subscribe((telemetry) => store.publish(telemetry));
+            subscription?.close();
+            subscription = this.graph?.subscribe((telemetry) => store.publish(telemetry));
+            subscription?.watch(store.watched);
         };
         attach();
         this.listeners.add(attach);
+        const stopWatching = store.onWatchesChanged((ids) => subscription?.watch(ids));
         return () => {
+            stopWatching();
             this.listeners.delete(attach);
-            unsubscribe?.();
+            subscription?.close();
             store.clear();
         };
     }

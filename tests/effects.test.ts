@@ -158,6 +158,7 @@ describe('rack processor', () => {
         utility.params.gainDb = -20;
         const state = { ...defaultRack(), chain: [utility] };
         rack.setRack(state);
+        rack.setWatched([utility.id]);
         const input = sine(300, 0.2, 0.5);
         processStereo(input, input, (l, r, frames) => rack.process(l, r, frames));
         rack.setRack({ ...state, chain: [{ ...utility, bypass: true }] });
@@ -175,6 +176,7 @@ describe('rack processor', () => {
         const spectrum = createEffect('spectrum');
         const state = { ...defaultRack(), chain: [spectrum] };
         rack.setRack(state);
+        rack.setWatched([spectrum.id]);
         const input = sine(300, 0.2, 0.5);
         processStereo(input, input, (l, r, frames) => rack.process(l, r, frames));
         expect(rack.takeMeters().effects).toHaveProperty(spectrum.id);

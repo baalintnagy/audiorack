@@ -1,17 +1,26 @@
 import type { RackState } from '../shared/effects';
 import type { MeterFrame, Telemetry } from '../shared/messages';
+import { Watches } from './watches';
 import workletUrl from './worklet.ts?worker&url';
 
 const PROCESSOR_NAME = 'audiorack-processor';
 const loadedContexts = new WeakSet<BaseAudioContext>();
 
+/** A view's subscription to an engine's telemetry. */
+export interface TelemetrySubscription {
+    /** Sets the effects whose displays the view shows, which the engine measures in detail. */
+    watch(ids: readonly string[]): void;
+    close(): void;
+}
+
 /**
  * Wires a source through the rack worklet to the context destination and passes on its
  * telemetry. Everything the editors show is measured in the worklet, each effect on its own
- * signal.
+ * signal, and only while some view listens; see {@link Watches}.
  */
 export class RackGraph {
-    private listeners = new Set<(telemetry: Telemetry) => void>();
+    private readonly listeners = new Map<object, (telemetry: Telemetry) => void>();
+    private readonly watches = new Watches<object>();
 
     private constructor(
         readonly context: AudioContext,
@@ -50,9 +59,33 @@ export class RackGraph {
         this.node.port.postMessage({ type: 'rack', rack });
     }
 
-    subscribe(listener: (telemetry: Telemetry) => void): () => void {
-        this.listeners.add(listener);
-        return () => this.listeners.delete(listener);
+    subscribe(listener: (telemetry: Telemetry) => void): TelemetrySubscription {
+        const subscriber = {};
+        this.listeners.set(subscriber, listener);
+        this.watches.set(subscriber);
+        this.sendWatches();
+        return {
+            watch: (ids) => {
+                if (this.listeners.has(subscriber)) {
+                    this.watches.set(subscriber, ids);
+                    this.sendWatches();
+                }
+            },
+            close: () => {
+                this.listeners.delete(subscriber);
+                this.watches.delete(subscriber);
+                this.sendWatches();
+            },
+        };
+    }
+
+    /** Tells the worklet whether anyone listens, and which effects to measure in detail. */
+    private sendWatches() {
+        this.node.port.postMessage({
+            type: 'watch',
+            active: this.watches.active,
+            ids: this.watches.union(),
+        });
     }
 
     private telemetry(meters: MeterFrame): Telemetry {

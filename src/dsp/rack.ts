@@ -2,7 +2,7 @@ import type { RackState } from '../shared/effects';
 import type { MeterFrame } from '../shared/messages';
 import { LevelMeter } from './meter';
 import { StagePool } from './pool';
-import { SerialChain, type MeterSink } from './stage';
+import { SerialChain, type MeterSink, type MeterTask } from './stage';
 import { Smoother, dbToGain, ensureCapacity } from './util';
 
 const CROSSFADE_MS = 12;
@@ -18,12 +18,22 @@ export class RackProcessor {
     private rackDryRight = new Float32Array(128);
     private readonly inputMeter = new LevelMeter();
     private readonly outputMeter = new LevelMeter();
+    /** The meter frame being gathered, and the tasks still to run for it. */
+    private pending: { frame: MeterFrame; tasks: MeterTask[]; next: number } | undefined;
 
     constructor(sampleRate: number) {
         this.pool = new StagePool(sampleRate);
         this.input = new Smoother(1, 20, sampleRate);
         this.output = new Smoother(1, 20, sampleRate);
         this.engaged = new Smoother(1, CROSSFADE_MS, sampleRate);
+    }
+
+    /**
+     * The effects shown in an open display: only they report their own readings and spectra;
+     * the others report just their levels. See `EffectStage`.
+     */
+    setWatched(ids: Iterable<string>) {
+        this.pool.setWatched(new Set(ids));
     }
 
     setRack(rack: RackState) {
@@ -76,20 +86,68 @@ export class RackProcessor {
         this.outputMeter.add(left, right, frames);
     }
 
-    takeMeters(): MeterFrame {
+    /** Whether a meter frame is being gathered; see {@link beginMeters}. */
+    get metering(): boolean {
+        return this.pending !== undefined;
+    }
+
+    /**
+     * Starts gathering a meter frame: the rack's own levels now, then each effect's readings as
+     * {@link continueMeters} runs their tasks.
+     */
+    beginMeters() {
         const input = this.inputMeter.take();
         const output = this.outputMeter.take();
         const sink: MeterSink = { effects: {}, signals: {} };
+        const tasks: MeterTask[] = [];
         // While the whole rack is bypassed the chain does not run, so it has no readings either.
         if (!this.engaged.settled || this.engaged.value !== 0) {
-            this.chain.collectMeters(sink);
+            this.chain.meterTasks(sink, tasks);
         }
-        return {
+        const frame: MeterFrame = {
             inputPeak: input.peak,
             inputRms: input.rms,
             outputPeak: output.peak,
             outputRms: output.rms,
-            ...sink,
+            effects: sink.effects,
+            signals: sink.signals,
         };
+        this.pending = { frame, tasks, next: 0 };
+    }
+
+    /**
+     * Runs the frame's tasks until a second heavy one would follow, so an audio block carries at
+     * most one set of FFTs, and returns the frame once every task has run.
+     */
+    continueMeters(): MeterFrame | undefined {
+        const pending = this.pending;
+        if (!pending) {
+            return undefined;
+        }
+        let ranHeavy = false;
+        while (pending.next < pending.tasks.length) {
+            const task = pending.tasks[pending.next];
+            if (task.heavy && ranHeavy) {
+                break;
+            }
+            task.run();
+            pending.next++;
+            ranHeavy ||= task.heavy;
+        }
+        if (pending.next < pending.tasks.length) {
+            return undefined;
+        }
+        this.pending = undefined;
+        return pending.frame;
+    }
+
+    /** Gathers a whole meter frame at once. */
+    takeMeters(): MeterFrame {
+        this.beginMeters();
+        let frame = this.continueMeters();
+        while (!frame) {
+            frame = this.continueMeters();
+        }
+        return frame;
     }
 }

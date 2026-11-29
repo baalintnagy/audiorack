@@ -70,6 +70,11 @@ export class SignalProbe {
         this.post = spectra ? new SmoothedSpectrum(sampleRate) : undefined;
     }
 
+    /** Whether its readings include spectra, which take FFTs to compute. */
+    get hasSpectra(): boolean {
+        return this.post !== undefined;
+    }
+
     /** Call with the block before the effect processes it. */
     observeInput(left: Float32Array, right: Float32Array, frames: number) {
         this.input.add(left, right, frames);
@@ -82,12 +87,17 @@ export class SignalProbe {
         this.post?.write(left, right, frames);
     }
 
-    take(): SignalReading {
+    /**
+     * The levels since the previous call, and the spectra when `spectra` is set, as only a
+     * display that shows them needs them. The spectra keep recording either way, so they are
+     * ready at once when asked for.
+     */
+    take(spectra: boolean): SignalReading {
         return {
             input: this.input.take(),
             output: this.output.take(),
-            ...(this.pre ? { pre: this.pre.take() } : {}),
-            ...(this.post ? { post: this.post.take() } : {}),
+            ...(spectra && this.pre ? { pre: this.pre.take() } : {}),
+            ...(spectra && this.post ? { post: this.post.take() } : {}),
         };
     }
 

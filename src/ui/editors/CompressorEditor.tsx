@@ -9,7 +9,7 @@ import { drawHandleLine, RING_RADIUS } from '../display/draw';
 import { settingHandle, specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import { useCanvasDrag, type CanvasPoint, type DragHandle } from '../display/pointer';
-import { drawTransferGrid, transferScale } from '../display/transfer';
+import { drawTransferGrid, transferScale, transferTop } from '../display/transfer';
 import { fromNormalized, toNormalized } from '../format';
 import { css } from '../graph';
 import { useCanvas } from '../useCanvas';
@@ -54,6 +54,16 @@ interface CurveSettings {
 type CurvePatch = { thresholdDb?: number; ratio?: number; kneeDb?: number };
 
 /**
+ * The scale of a transfer curve, its output axis raised when the curve, lifted by makeup gain,
+ * rises above full scale, so it never leaves the view.
+ */
+function curveScale(curve: CurveSettings, width: number, height: number) {
+    const { thresholdDb, ratio, kneeDb, makeupDb } = curve;
+    const loudest = gainComputerDb(0, thresholdDb, ratio, kneeDb) + makeupDb;
+    return transferScale(CURVE_MIN, width, height, transferTop(loudest));
+}
+
+/**
  * The node of an editable transfer curve: across the display for the ratio along its knob scale,
  * from 1:1 at the left to ∞ at the right, and up and down for the threshold on the level scale.
  * Its ring sets the knee; its guides run across for the threshold and from top to bottom for the
@@ -67,7 +77,7 @@ function curveNode(
     onChange: (patch: CurvePatch) => void,
 ): ControlNode<CurvePatch> {
     const { thresholdDb, ratio, kneeDb } = curve;
-    const scale = transferScale(CURVE_MIN, width, height);
+    const scale = curveScale(curve, width, height);
     const track = width - 2 * RATIO_INSET;
     return {
         x: RATIO_INSET + toNormalized(SPECS.ratio, ratio) * track,
@@ -113,7 +123,7 @@ function curveHandle(
     if (grabbed) {
         return grabbed;
     }
-    const scale = transferScale(CURVE_MIN, width, height);
+    const scale = curveScale(curve, width, height);
     const input = scale.xToDb(x);
     const curveY = scale.toY(gainComputerDb(input, thresholdDb, ratio, kneeDb) + makeupDb);
     if (x > scale.toX(thresholdDb) && Math.abs(y - curveY) < 10) {
@@ -163,7 +173,7 @@ export function TransferCurve({
 
     const ref = useCanvas(
         ({ ctx, width, height, telemetry, live }) => {
-            const scale = transferScale(CURVE_MIN, width, height);
+            const scale = curveScale({ thresholdDb, ratio, kneeDb, makeupDb }, width, height);
             const { toX, toY } = scale;
             const outputAt = (input: number) =>
                 gainComputerDb(input, thresholdDb, ratio, kneeDb) + makeupDb;

@@ -48,4 +48,21 @@ describe('freezable telemetry', () => {
         source.clear();
         expect(store.latest).toBeUndefined();
     });
+
+    it('keeps an effect watched until the last display showing it closes', () => {
+        const store = new TelemetryStore();
+        const reports: string[][] = [];
+        store.onWatchesChanged((ids) => reports.push(ids));
+        // The same effect pinned in the side panel and open in a window of its own.
+        const closePanel = store.watch('eq');
+        const closeWindow = store.watch('eq');
+        const closeSpectrum = store.watch('spectrum');
+        closePanel();
+        expect(store.watched.sort()).toEqual(['eq', 'spectrum']);
+        closeWindow();
+        closeSpectrum();
+        expect(store.watched).toEqual([]);
+        expect(reports.at(-1)).toEqual([]);
+        expect(reports).toHaveLength(6);
+    });
 });

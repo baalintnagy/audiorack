@@ -16,8 +16,15 @@ export class StagePool {
     private groups = new Map<string, BypassStage<ParallelStage>>();
     private reusableEffects = new Map<string, BypassStage<EffectStage>>();
     private reusableGroups = new Map<string, BypassStage<ParallelStage>>();
+    /** The effects shown in an open display; see {@link EffectStage}. */
+    private watched = new Set<string>();
 
     constructor(private readonly sampleRate: number) {}
+
+    setWatched(ids: Set<string>) {
+        this.watched = ids;
+        this.effects.forEach((stage, id) => stage.inner.setWatched(ids.has(id)));
+    }
 
     resolve(chain: ChainItem[]): Stage[] {
         this.reusableEffects = this.effects;
@@ -46,6 +53,7 @@ export class StagePool {
                   this.sampleRate,
               );
         stage.inner.configure(effect.params);
+        stage.inner.setWatched(this.watched.has(effect.id));
         stage.setBypass(effect.bypass);
         this.effects.set(effect.id, stage);
         return stage;

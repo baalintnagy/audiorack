@@ -38,6 +38,12 @@ Follows the conventions of the sibling PermaFormula projects, applied to TypeScr
   input and output gain cannot change them: levels and spectra come from the effect's
   `SignalProbe` (`telemetry.meters.signals[id]`, read through `signalOf`). Only the master
   meters read the rack's own levels.
+- The engine measures only while some view listens, and an effect's own readings and spectra
+  only while it is watched: `EffectPanel` registers it with `TelemetryStore.watch` for as long
+  as it is shown, and the engine watches the union over all views (`Watches`). Levels come for
+  every effect. Anything else that reads an effect's readings must watch it too. Meter frames
+  are gathered over several audio blocks, at most one FFT task per block, so keep heavy work in
+  `MeterTask`s marked `heavy`.
 - The offscreen document only has `chrome.runtime`; it receives rack updates by message and
   never reads storage directly.
 - Releases go through `.github/workflows/release.yml` (Chrome Web Store API v2). Do not publish

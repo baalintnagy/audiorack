@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
     defaultParams,
     EFFECT_INFO,
@@ -10,7 +10,7 @@ import {
 } from '../../shared/effects';
 import { EffectEditor } from '../editors';
 import { ParallelEditor } from '../editors/ParallelEditor';
-import { TelemetryContext, useFreezableTelemetry } from '../telemetry';
+import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../telemetry';
 import type { RackActions } from '../useRack';
 import { ColorPicker } from './ColorPicker';
 import { PinIcon, PopOutIcon, Toggle } from './Controls';
@@ -124,6 +124,9 @@ function EffectPanel({
     onFreeze: (frozen: boolean) => void;
 }) {
     const telemetry = useFreezableTelemetry(frozen);
+    // While this panel shows the effect, the engine measures it in detail.
+    const source = useTelemetryStore();
+    useEffect(() => source.watch(effect.id), [source, effect.id]);
     return (
         <>
             <PanelHeader item={effect} placement={placement} actions={actions}>

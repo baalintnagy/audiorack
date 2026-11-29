@@ -70,6 +70,26 @@ export type RuntimeMessage = BackgroundMessage | OffscreenMessage;
 
 export const TELEMETRY_PORT_PREFIX = 'telemetry:';
 
+/**
+ * Sent by a view over its telemetry port, and to the worklet: the effects whose displays are
+ * open, which the engine measures in detail. See `Watches`.
+ */
+export interface WatchMessage {
+    type: 'watch';
+    ids: string[];
+}
+
+/** Whether a port message is a {@link WatchMessage}, as far as it can be trusted. */
+export function isWatchMessage(value: unknown): value is WatchMessage {
+    return (
+        typeof value === 'object' &&
+        value !== null &&
+        (value as { type?: unknown }).type === 'watch' &&
+        Array.isArray((value as { ids?: unknown }).ids) &&
+        (value as { ids: unknown[] }).ids.every((id) => typeof id === 'string')
+    );
+}
+
 export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
     return (
         typeof value === 'object' &&

@@ -156,6 +156,7 @@ describe('parallel groups', () => {
         const compressor = effect('compressor', { thresholdDb: -30 });
         const group = createParallelGroup([createBranch([compressor]), createBranch()]);
         const rack = rackWith([group]);
+        rack.setWatched([compressor.id]);
         run(rack, sine(500, 0.2, 0.8));
         const meters = rack.takeMeters();
         // Two branches followed by the sum.
@@ -169,6 +170,7 @@ describe('parallel groups', () => {
         const loud = sine(500, 0.5, 0.8);
         const reductionAfterMove = (moved: typeof compressor) => {
             const rack = rackWith([compressor]);
+            rack.setWatched([moved.id]);
             run(rack, loud);
             rack.takeMeters();
             const group = createParallelGroup([createBranch([moved]), createBranch()]);

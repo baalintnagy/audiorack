@@ -1,7 +1,7 @@
 import type { Effect, ParallelBranch, ParallelGroup } from '../shared/effects';
 import { StereoDelay } from './delay';
 import { LevelMeter } from './meter';
-import { SerialChain, type MeterSink, type Stage } from './stage';
+import { SerialChain, type MeterSink, type MeterTask, type Stage } from './stage';
 import { Smoother, dbToGain, ensureCapacity, panGains } from './util';
 
 const GAIN_SMOOTHING_MS = 20;
@@ -119,14 +119,19 @@ export class ParallelStage implements Stage {
         });
     }
 
-    collectMeters(into: MeterSink) {
-        this.branches.forEach((branch) => branch.chain.collectMeters(into));
-        into.effects[this.id] = [
-            ...this.branches.map((branch) => branch.meter),
-            this.sumMeter,
-        ].flatMap((meter) => {
-            const { peak, rms } = meter.take();
-            return [...peak, ...rms];
+    meterTasks(into: MeterSink, tasks: MeterTask[]) {
+        this.branches.forEach((branch) => branch.chain.meterTasks(into, tasks));
+        tasks.push({
+            heavy: false,
+            run: () => {
+                into.effects[this.id] = [
+                    ...this.branches.map((branch) => branch.meter),
+                    this.sumMeter,
+                ].flatMap((meter) => {
+                    const { peak, rms } = meter.take();
+                    return [...peak, ...rms];
+                });
+            },
         });
     }
 }

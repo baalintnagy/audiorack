@@ -10,6 +10,9 @@ type Listener = (telemetry: Telemetry) => void;
 export class TelemetryStore {
     protected frame: Telemetry | undefined;
     private listeners = new Set<Listener>();
+    /** How many open displays show each effect; see {@link watch}. */
+    private readonly watchers = new Map<string, number>();
+    private readonly watchListeners = new Set<(ids: string[]) => void>();
 
     get latest(): Telemetry | undefined {
         return this.frame;
@@ -31,6 +34,42 @@ export class TelemetryStore {
 
     get sampleRate() {
         return this.latest?.sampleRate ?? 48000;
+    }
+
+    /**
+     * Marks an effect as shown in an open display, so the engine measures it in detail: its own
+     * readings and spectra, beyond the levels every effect reports. Several displays can show
+     * the same effect, such as a pinned panel and a window of its own; it stays watched until
+     * the last one calls the returned function.
+     */
+    watch(effectId: string): () => void {
+        this.watchers.set(effectId, (this.watchers.get(effectId) ?? 0) + 1);
+        this.watchesChanged();
+        return () => {
+            const count = (this.watchers.get(effectId) ?? 1) - 1;
+            if (count > 0) {
+                this.watchers.set(effectId, count);
+            } else {
+                this.watchers.delete(effectId);
+            }
+            this.watchesChanged();
+        };
+    }
+
+    /** The effects shown in open displays. */
+    get watched(): string[] {
+        return [...this.watchers.keys()];
+    }
+
+    /** Reports the watched effects whenever they change; for the backend to tell the engine. */
+    onWatchesChanged(listener: (ids: string[]) => void): () => void {
+        this.watchListeners.add(listener);
+        return () => this.watchListeners.delete(listener);
+    }
+
+    private watchesChanged() {
+        const ids = this.watched;
+        this.watchListeners.forEach((listener) => listener(ids));
     }
 }
 

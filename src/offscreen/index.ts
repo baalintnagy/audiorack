@@ -1,7 +1,8 @@
-import { RackGraph } from '../engine/graph';
+import { RackGraph, type TelemetrySubscription } from '../engine/graph';
 import {
     TELEMETRY_PORT_PREFIX,
     isRuntimeMessage,
+    isWatchMessage,
     type BackgroundMessage,
     type OffscreenMessage,
 } from '../shared/messages';
@@ -114,15 +115,24 @@ chrome.runtime.onConnect.addListener((port) => {
         return;
     }
     const tabId = Number(port.name.slice(TELEMETRY_PORT_PREFIX.length));
-    let unsubscribe: (() => void) | undefined;
+    let subscription: TelemetrySubscription | undefined;
+    // What the view shows may arrive before the tab's engine is running.
+    let watched: string[] = [];
     let disconnected = false;
+    port.onMessage.addListener((message: unknown) => {
+        if (isWatchMessage(message)) {
+            watched = message.ids;
+            subscription?.watch(watched);
+        }
+    });
     port.onDisconnect.addListener(() => {
         disconnected = true;
-        unsubscribe?.();
+        subscription?.close();
     });
     void graphFor(tabId).then((graph) => {
         if (!disconnected) {
-            unsubscribe = graph.subscribe((telemetry) => port.postMessage(telemetry));
+            subscription = graph.subscribe((telemetry) => port.postMessage(telemetry));
+            subscription.watch(watched);
         }
     });
 });

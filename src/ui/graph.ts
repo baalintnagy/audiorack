@@ -115,6 +115,37 @@ export function drawSpectrum(
     ctx.restore();
 }
 
+/**
+ * Draws an effect's own spectra: what goes in, when given, under what comes out, so what the
+ * effect changes shows as the gap between them.
+ */
+export function drawSignalSpectra(
+    ctx: CanvasRenderingContext2D,
+    signal: { pre?: number[]; post?: number[] } | undefined,
+    width: number,
+    height: number,
+    showPre = true,
+) {
+    if (showPre) {
+        drawSpectrum(
+            ctx,
+            signal?.pre,
+            width,
+            height,
+            css('--spectrum-pre'),
+            css('--spectrum-pre-line'),
+        );
+    }
+    drawSpectrum(
+        ctx,
+        signal?.post,
+        width,
+        height,
+        css('--spectrum-post'),
+        css('--spectrum-post-line'),
+    );
+}
+
 export function strokeCurve(
     ctx: CanvasRenderingContext2D,
     frequencies: Float32Array,

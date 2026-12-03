@@ -60,6 +60,7 @@ describe("effects' own signals", () => {
             'deesser',
             'bassboost',
             'multiband',
+            'saturator',
         ];
         const effects = types.map((type) => createEffect(type) as Effect);
         const { signals } = play({ ...defaultRack(), chain: effects });
@@ -72,6 +73,7 @@ describe("effects' own signals", () => {
             [false, true],
             [false, false],
             [false, false],
+            [true, true],
             [true, true],
             [true, true],
             [true, true],

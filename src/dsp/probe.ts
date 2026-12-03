@@ -15,7 +15,7 @@ const SPECTRA: Partial<Record<EffectType, 'post' | 'both'>> = {
     deesser: 'both',
     bassboost: 'both',
     multiband: 'both',
-    saturator: 'post',
+    saturator: 'both',
 };
 
 const FFT_SIZE = 4096;

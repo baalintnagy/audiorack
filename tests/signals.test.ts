@@ -52,7 +52,15 @@ describe("effects' own signals", () => {
     });
 
     it('include the spectra that the display of the effect draws', () => {
-        const types: EffectType[] = ['eq', 'filter', 'compressor', 'limiter'];
+        const types: EffectType[] = [
+            'eq',
+            'filter',
+            'compressor',
+            'limiter',
+            'deesser',
+            'bassboost',
+            'multiband',
+        ];
         const effects = types.map((type) => createEffect(type) as Effect);
         const { signals } = play({ ...defaultRack(), chain: effects });
         const spectra = effects.map((effect) => [
@@ -64,6 +72,9 @@ describe("effects' own signals", () => {
             [false, true],
             [false, false],
             [false, false],
+            [true, true],
+            [true, true],
+            [true, true],
         ]);
         // The tone shows in the equalizer's spectrum at its frequency, near its level.
         const post = signals[effects[0].id].post ?? [];

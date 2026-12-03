@@ -26,6 +26,7 @@
     --grid-label: rgb(200 210 225 / 42%);
     --curve: #ffe9c7;
     --spectrum-pre: rgb(120 140 170 / 16%);
+    --spectrum-pre-line: rgb(170 185 210 / 30%);
     --spectrum-post: rgb(110 170 255 / 22%);
     --spectrum-post-line: rgb(150 200 255 / 35%);
     --node-disabled: #4b5260;

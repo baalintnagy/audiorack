@@ -54,8 +54,8 @@ function noiseAt(noise: Float32Array, x: number, width: number) {
 }
 
 /**
- * Input spectrum, noise floor (adaptive or profile) and the reduction at each frequency. The
- * line of the largest reduction and the pass curve (noise plus threshold) can be dragged.
+ * Input and output spectra, noise floor (adaptive or profile) and the reduction at each frequency.
+ * The line of the largest reduction and the pass curve (noise plus threshold) can be dragged.
  */
 function NoiseDisplay({
     id,
@@ -129,14 +129,26 @@ function NoiseDisplay({
             const c = curves.current;
             const y = (db: number) => toY(db, height);
             const xs = Array.from(FREQUENCIES, (frequency) => frequencyToX(frequency, width));
-            // Input spectrum.
-            ctx.beginPath();
-            ctx.moveTo(0, height);
-            xs.forEach((x, i) => ctx.lineTo(x, y(c.input[i])));
-            ctx.lineTo(width, height);
-            ctx.closePath();
-            ctx.fillStyle = css('--spectrum-post');
-            ctx.fill();
+            // Input spectrum, and under it the output: the input less the reduction at each
+            // frequency, on the same scale as the noise floor.
+            const area = (levels: (i: number) => number, fill: string, stroke: string) => {
+                ctx.beginPath();
+                ctx.moveTo(0, height);
+                xs.forEach((x, i) => ctx.lineTo(x, y(levels(i))));
+                ctx.lineTo(width, height);
+                ctx.closePath();
+                ctx.fillStyle = fill;
+                ctx.fill();
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+            };
+            area((i) => c.input[i], css('--spectrum-pre'), css('--spectrum-pre-line'));
+            area(
+                (i) => c.input[i] + c.gain[i],
+                css('--spectrum-post'),
+                css('--spectrum-post-line'),
+            );
             // Noise floor.
             ctx.beginPath();
             xs.forEach((x, i) => {

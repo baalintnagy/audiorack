@@ -19,7 +19,7 @@ import {
     css,
     dbToY,
     drawGrid,
-    drawSpectrum,
+    drawSignalSpectra,
     frequencyToX,
     pixelFrequencies,
     strokeCurve,
@@ -135,17 +135,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
             const frequencies = frequenciesFor(width);
             const toY = (db: number) => dbToY(db, height, range);
             drawGrid(ctx, width, height, { dbRange: range, dbStep: range <= 6 ? 2 : range / 3 });
-            if (showPre) {
-                drawSpectrum(ctx, own?.pre, width, height, css('--spectrum-pre'));
-            }
-            drawSpectrum(
-                ctx,
-                own?.post,
-                width,
-                height,
-                css('--spectrum-post'),
-                css('--spectrum-post-line'),
-            );
+            drawSignalSpectra(ctx, own, width, height, showPre);
             bands.forEach((band) => {
                 if (!band.enabled) {
                     return;

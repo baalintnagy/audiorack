@@ -9,10 +9,9 @@ import {
 } from '../display/node';
 import { useCanvasDrag } from '../display/pointer';
 import {
-    css,
     dbToY,
     drawGrid,
-    drawSpectrum,
+    drawSignalSpectra,
     frequencyToX,
     pixelFrequencies,
     strokeCurve,
@@ -66,8 +65,8 @@ function controlNode(
 }
 
 /**
- * Frequency-response display over the live spectrum of the effect's own output, with an optional
- * handle.
+ * Frequency-response display over the live spectra of the effect's own output and, for effects
+ * that report it, its input, with an optional handle.
  */
 export function ResponseGraph({
     effectId,
@@ -79,7 +78,7 @@ export function ResponseGraph({
     deps,
     title,
 }: {
-    /** The effect whose own output spectrum is drawn behind the curve. */
+    /** The effect whose own spectra are drawn behind the curve. */
     effectId: string;
     sections: (sampleRate: number) => BiquadCoefficients[];
     color: string;
@@ -122,14 +121,7 @@ export function ResponseGraph({
             const sampleRate = telemetry?.sampleRate ?? store.sampleRate;
             const toY = (db: number) => dbToY(db, height, range);
             drawGrid(ctx, width, height, { dbRange: range, dbStep: range / 4 });
-            drawSpectrum(
-                ctx,
-                signalOf(telemetry, effectId)?.post,
-                width,
-                height,
-                css('--spectrum-post'),
-                css('--spectrum-post-line'),
-            );
+            drawSignalSpectra(ctx, signalOf(telemetry, effectId), width, height);
             const frequencies = frequenciesFor(width);
             const coefficients = sections(sampleRate);
             const response = Float32Array.from(frequencies, (frequency) =>

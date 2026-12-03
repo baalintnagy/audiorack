@@ -6,14 +6,15 @@ import { LevelMeter } from './meter';
 
 /**
  * The spectra an effect's display draws behind its curves: what comes out of it, and for the
- * equalizer what goes in as well. Others draw none, so their probes skip the FFTs.
+ * effects that shape the spectrum what goes in as well, overlaid. Others draw none, so their
+ * probes skip the FFTs. The denoiser draws its own, from its readings.
  */
 const SPECTRA: Partial<Record<EffectType, 'post' | 'both'>> = {
     eq: 'both',
     filter: 'post',
-    deesser: 'post',
-    bassboost: 'post',
-    multiband: 'post',
+    deesser: 'both',
+    bassboost: 'both',
+    multiband: 'both',
     saturator: 'post',
 };
 

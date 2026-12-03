@@ -13,7 +13,7 @@ import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue, wheelStep } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css, drawGrid, drawSpectrum, withAlpha } from '../graph';
+import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { BandStrip } from './BandStrip';
 import {
@@ -119,14 +119,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                 ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
             });
             drawGrid(ctx, w, height);
-            drawSpectrum(
-                ctx,
-                signalOf(telemetry, effect.id)?.post,
-                w,
-                height,
-                css('--spectrum-post'),
-                css('--spectrum-post-line'),
-            );
+            drawSignalSpectra(ctx, signalOf(telemetry, effect.id), w, height);
             const readings = (telemetry?.meters.effects[effect.id] ?? []).slice(0, count);
             p.bands.forEach((item, index) => {
                 const reading = readings[index] ?? HEAT_FLOOR;

@@ -1540,11 +1540,10 @@ button:disabled {
 
 .band-strip {
     display: flex;
+    flex-wrap: wrap;
     gap: 5px;
     padding: 6px 8px 0;
     flex: none;
-    overflow-x: auto;
-    scrollbar-width: none;
 }
 
 .band-strip-end {

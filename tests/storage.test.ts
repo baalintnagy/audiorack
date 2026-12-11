@@ -57,8 +57,13 @@ describe('rack storage', () => {
     it('keeps side panel pins per tab and forgets them with the tab', async () => {
         await savePanelPins(4, ['fx-1', 'fx-2']);
         expect(await loadPanelPins(4)).toEqual(['fx-1', 'fx-2']);
-        expect(await loadPanelPins(5)).toEqual([]);
+        expect(await loadPanelPins(5)).toBeUndefined();
         await forgetTab(4);
+        expect(await loadPanelPins(4)).toBeUndefined();
+    });
+
+    it('keeps a tab without pins apart from one that never pinned', async () => {
+        await savePanelPins(4, []);
         expect(await loadPanelPins(4)).toEqual([]);
     });
 

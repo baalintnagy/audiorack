@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import {
     countEffects,
+    displayOrder,
     findItem,
     insertionPoint,
     panelOrder,
@@ -135,8 +136,12 @@ function RackWindow({ backend }: { backend: Backend }) {
     const isSidePanel = pageParams().sidePanel === true;
     // Outside the extension there is no tab; the demo pins under a placeholder id. Every rack
     // window of the tab reads the pins, so presets can save and restore them, but only the side
-    // panel shows them.
-    const { pins, toggle: togglePin, replace: replacePins } = usePanelPins(backend.tabId ?? -1);
+    // panel shows them. A tab that has not pinned anything yet starts with every item pinned.
+    const {
+        pins,
+        toggle: togglePin,
+        replace: replacePins,
+    } = usePanelPins(backend.tabId ?? -1, rack ? displayOrder(rack.chain) : []);
 
     useEffect(() => {
         document.documentElement.classList.toggle('popup', isPopup);

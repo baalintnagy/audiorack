@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { defaultRack } from '../src/shared/effects';
+import { normalizeRack } from '../src/shared/normalize';
 import {
+    FACTORY_PRESETS,
     MAX_PRESET_NAME,
     moveListItem,
     nextPresetName,
@@ -76,5 +79,29 @@ describe('preset search', () => {
     it('matches everything when nothing is typed', () => {
         expect(presetMatches('', 'Anything')).toBe(true);
         expect(presetMatches('   ', 'Anything')).toBe(true);
+    });
+});
+
+describe('factory presets', () => {
+    it('start new installs from the Default preset', () => {
+        const rack = defaultRack();
+        expect(rack.chain.map((item) => item.type)).toEqual([
+            'bassboost',
+            'eq',
+            'compressor',
+            'limiter',
+            'utility',
+            'spectrogram',
+            'stereo',
+            'loudness',
+        ]);
+        expect(FACTORY_PRESETS[0]).toMatchObject({ name: 'Default', create: defaultRack });
+    });
+
+    it('build racks that pass validation unchanged', () => {
+        FACTORY_PRESETS.forEach((preset) => {
+            const rack = preset.create();
+            expect(normalizeRack(rack)).toEqual(rack);
+        });
     });
 });

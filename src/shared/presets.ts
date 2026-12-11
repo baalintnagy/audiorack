@@ -32,7 +32,7 @@ interface FactoryPreset {
 export const FACTORY_PRESETS: FactoryPreset[] = [
     {
         name: 'Default',
-        description: 'EQ, compressor and a safety limiter',
+        description: 'Bass boost, EQ, compressor and limiter, with analyzers',
         create: defaultRack,
     },
     {

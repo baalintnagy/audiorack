@@ -176,15 +176,18 @@ export function presetPins(rack: RackState, raw: unknown): string[] {
     return panelOrder(rack.chain, normalizePins(raw));
 }
 
-/** The ids of the items pinned open in the tab's side panel, in the order they were pinned. */
-export async function loadPanelPins(tabId: number): Promise<string[]> {
-    return normalizePins(await read('session', panelPinsKey(tabId)));
+/**
+ * The ids of the items pinned open in the tab's side panel, in the order they were pinned, or
+ * `undefined` while nothing was pinned or unpinned in the tab yet.
+ */
+export async function loadPanelPins(tabId: number): Promise<string[] | undefined> {
+    const raw = await read('session', panelPinsKey(tabId));
+    return raw === undefined ? undefined : normalizePins(raw);
 }
 
+/** Saves the tab's pins; an empty list is kept, so the tab stays without pins. */
 export function savePanelPins(tabId: number, ids: string[]): Promise<void> {
-    return ids.length > 0
-        ? write('session', panelPinsKey(tabId), ids)
-        : remove('session', panelPinsKey(tabId));
+    return write('session', panelPinsKey(tabId), ids);
 }
 
 /** Reports pin changes made by other extension pages of the tab, such as the popup. */

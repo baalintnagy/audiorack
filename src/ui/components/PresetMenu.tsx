@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { countEffects } from '../../shared/chain';
+import { countEffects, displayOrder } from '../../shared/chain';
 import type { RackState } from '../../shared/effects';
 import { normalizeRack } from '../../shared/normalize';
 import {
@@ -32,8 +32,9 @@ const MENU_MIN_HEIGHT = 160;
 const MENU_MARGIN = 8;
 
 /**
- * Factory presets, user presets and files. User presets and files also keep the items pinned in
- * the side panel; loading one replaces the pins, and a preset without pins clears them. The
+ * Factory presets, user presets and files. Factory presets pin all their items in the side panel;
+ * user presets and files keep the items that were pinned. Loading one replaces the pins, and a
+ * preset without pins clears them. The
  * menu opens with a search field on top, which narrows both lists as you type.
  */
 export function PresetMenu({
@@ -127,6 +128,12 @@ export function PresetMenu({
         close();
     };
 
+    /** Factory presets open with every item pinned. */
+    const loadFactory = (preset: (typeof FACTORY_PRESETS)[number]) => {
+        const next = preset.create();
+        load(next, displayOrder(next.chain), preset.name);
+    };
+
     const saveAs = (raw: string) => {
         const name = raw.trim().slice(0, MAX_PRESET_NAME);
         setNaming(undefined);
@@ -170,7 +177,7 @@ export function PresetMenu({
             event.preventDefault();
             const [first] = factory;
             if (first) {
-                load(first.create(), [], first.name);
+                loadFactory(first);
             } else if (yours[0]) {
                 const { preset } = yours[0];
                 load(preset.rack, preset.pins ?? [], preset.name);
@@ -285,7 +292,7 @@ export function PresetMenu({
                             role="menuitem"
                             key={preset.name}
                             className="menu-item"
-                            onClick={() => load(preset.create(), [], preset.name)}
+                            onClick={() => loadFactory(preset)}
                         >
                             <span className="menu-item-text">
                                 <strong>{preset.name}</strong>

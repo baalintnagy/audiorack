@@ -12,7 +12,14 @@ import {
     StereoKernel,
 } from '../src/dsp/kernels/analyzers';
 import { defaultParams } from '../src/shared/effects';
-import { SPECTRUM_BINS, SPECTRUM_FREQUENCIES } from '../src/shared/spectrum';
+import {
+    SPECTRUM_BINS,
+    SPECTRUM_FREQUENCIES,
+    logFrequencies,
+    powerToDb,
+    powerToLogSpectrum,
+    toLogSpectrum,
+} from '../src/shared/spectrum';
 import { SAMPLE_RATE, noise, processStereo, sine } from './helpers';
 
 describe('FFT', () => {
@@ -69,6 +76,28 @@ describe('spectrum analyzer', () => {
         const columns = kernel.takeMeters();
         expect(columns).toHaveLength(SPECTROGRAM_BINS);
         expect(columns.every(Number.isFinite)).toBe(true);
+    });
+});
+
+describe('log spectrum from power', () => {
+    it('reads exactly the same as reducing the levels of every bin', () => {
+        let state = 9;
+        const random = () => {
+            state = (state * 1664525 + 1013904223) >>> 0;
+            return state / 0xffffffff;
+        };
+        [4096, 8192].forEach((fftSize) =>
+            [SPECTRUM_FREQUENCIES, logFrequencies(SPECTROGRAM_BINS)].forEach((frequencies) => {
+                // Powers from silence up to above full scale, with exact zeros among them.
+                const power = Float64Array.from({ length: fftSize / 2 }, () =>
+                    random() < 0.05 ? 0 : Math.pow(10, random() * 16 - 15),
+                );
+                const levels = Float32Array.from(power, powerToDb);
+                expect(powerToLogSpectrum(power, SAMPLE_RATE, frequencies)).toEqual(
+                    toLogSpectrum(levels, SAMPLE_RATE, frequencies),
+                );
+            }),
+        );
     });
 });
 

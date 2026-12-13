@@ -1,7 +1,7 @@
 import type { EffectType } from '../shared/effects';
 import type { SignalReading } from '../shared/messages';
 import { SPECTRUM_BINS } from '../shared/spectrum';
-import { SpectrumTap } from './kernels/analyzers';
+import { SpectrumPair, SpectrumTap } from './kernels/analyzers';
 import { LevelMeter } from './meter';
 
 /**
@@ -23,24 +23,13 @@ const FFT_SIZE = 4096;
 const SMOOTHING = 0.8;
 
 /**
- * A spectrum of the signal through one point, smoothed over time on linear magnitudes so it
- * reads calmly, like an AnalyserNode with the same smoothing.
+ * Smooths successive spectra over time on linear magnitudes so they read calmly, like an
+ * AnalyserNode with the same smoothing.
  */
-class SmoothedSpectrum {
-    private readonly tap: SpectrumTap;
+class SpectrumSmoothing {
     private readonly smoothed = new Float32Array(SPECTRUM_BINS);
 
-    constructor(sampleRate: number) {
-        this.tap = new SpectrumTap(sampleRate, SPECTRUM_BINS);
-        this.tap.setParams({ channel: 'mono', fftSize: FFT_SIZE });
-    }
-
-    write(left: Float32Array, right: Float32Array, frames: number) {
-        this.tap.process(left, right, frames);
-    }
-
-    take(): number[] {
-        const latest = this.tap.takeMeters();
+    apply(latest: number[]): number[] {
         return latest.map((db, index) => {
             const magnitude =
                 this.smoothed[index] * SMOOTHING + Math.pow(10, db / 20) * (1 - SMOOTHING);
@@ -50,8 +39,31 @@ class SmoothedSpectrum {
     }
 
     reset() {
-        this.tap.reset();
         this.smoothed.fill(0);
+    }
+}
+
+/** The spectra a probe records: of the output alone, or of the input and output together. */
+type ProbeSpectra =
+    | { kind: 'post'; tap: SpectrumTap; post: SpectrumSmoothing }
+    | { kind: 'both'; pair: SpectrumPair; pre: SpectrumSmoothing; post: SpectrumSmoothing };
+
+function probeSpectra(type: EffectType, sampleRate: number): ProbeSpectra | undefined {
+    switch (SPECTRA[type]) {
+        case 'post': {
+            const tap = new SpectrumTap(sampleRate, SPECTRUM_BINS);
+            tap.setParams({ channel: 'mono', fftSize: FFT_SIZE });
+            return { kind: 'post', tap, post: new SpectrumSmoothing() };
+        }
+        case 'both':
+            return {
+                kind: 'both',
+                pair: new SpectrumPair(sampleRate, SPECTRUM_BINS, FFT_SIZE),
+                pre: new SpectrumSmoothing(),
+                post: new SpectrumSmoothing(),
+            };
+        case undefined:
+            return undefined;
     }
 }
 
@@ -62,30 +74,33 @@ class SmoothedSpectrum {
 export class SignalProbe {
     private readonly input = new LevelMeter();
     private readonly output = new LevelMeter();
-    private readonly pre: SmoothedSpectrum | undefined;
-    private readonly post: SmoothedSpectrum | undefined;
+    private readonly spectra: ProbeSpectra | undefined;
 
     constructor(type: EffectType, sampleRate: number) {
-        const spectra = SPECTRA[type];
-        this.pre = spectra === 'both' ? new SmoothedSpectrum(sampleRate) : undefined;
-        this.post = spectra ? new SmoothedSpectrum(sampleRate) : undefined;
+        this.spectra = probeSpectra(type, sampleRate);
     }
 
     /** Whether its readings include spectra, which take FFTs to compute. */
     get hasSpectra(): boolean {
-        return this.post !== undefined;
+        return this.spectra !== undefined;
     }
 
     /** Call with the block before the effect processes it. */
     observeInput(left: Float32Array, right: Float32Array, frames: number) {
         this.input.add(left, right, frames);
-        this.pre?.write(left, right, frames);
+        if (this.spectra?.kind === 'both') {
+            this.spectra.pair.writeFirst(left, right, frames);
+        }
     }
 
     /** Call with the block the effect produced. */
     observeOutput(left: Float32Array, right: Float32Array, frames: number) {
         this.output.add(left, right, frames);
-        this.post?.write(left, right, frames);
+        if (this.spectra?.kind === 'both') {
+            this.spectra.pair.writeSecond(left, right, frames);
+        } else if (this.spectra?.kind === 'post') {
+            this.spectra.tap.process(left, right, frames);
+        }
     }
 
     /**
@@ -94,16 +109,25 @@ export class SignalProbe {
      * ready at once when asked for.
      */
     take(spectra: boolean): SignalReading {
-        return {
-            input: this.input.take(),
-            output: this.output.take(),
-            ...(spectra && this.pre ? { pre: this.pre.take() } : {}),
-            ...(spectra && this.post ? { post: this.post.take() } : {}),
-        };
+        const levels = { input: this.input.take(), output: this.output.take() };
+        const recorded = this.spectra;
+        if (!spectra || !recorded) {
+            return levels;
+        }
+        if (recorded.kind === 'post') {
+            return { ...levels, post: recorded.post.apply(recorded.tap.takeMeters()) };
+        }
+        const [pre, post] = recorded.pair.take();
+        return { ...levels, pre: recorded.pre.apply(pre), post: recorded.post.apply(post) };
     }
 
     reset() {
-        this.pre?.reset();
-        this.post?.reset();
+        if (this.spectra?.kind === 'both') {
+            this.spectra.pair.reset();
+            this.spectra.pre.reset();
+        } else {
+            this.spectra?.tap.reset();
+        }
+        this.spectra?.post.reset();
     }
 }

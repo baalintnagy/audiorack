@@ -177,11 +177,12 @@ export class Biquad {
         return y;
     }
 
-    process(buffer: Float32Array, frames: number, channel: number) {
+    /** Filters `buffer` in place, from `start` up to `end` (exclusive). */
+    process(buffer: Float32Array, end: number, channel: number, start = 0) {
         const { b0, b1, b2, a1, a2 } = this.c;
         let z1 = this.z1[channel];
         let z2 = this.z2[channel];
-        for (let i = 0; i < frames; i++) {
+        for (let i = start; i < end; i++) {
             const x = buffer[i];
             const y = b0 * x + z1;
             z1 = b1 * x - a1 * y + z2;
@@ -220,9 +221,10 @@ export class BiquadCascade {
         return y;
     }
 
-    process(buffer: Float32Array, frames: number, channel: number) {
+    /** Filters `buffer` in place, from `start` up to `end` (exclusive). */
+    process(buffer: Float32Array, end: number, channel: number, start = 0) {
         for (const section of this.sections) {
-            section.process(buffer, frames, channel);
+            section.process(buffer, end, channel, start);
         }
     }
 }

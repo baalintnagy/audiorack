@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
     Biquad,
+    BiquadCascade,
     biquadCoefficients,
     biquadMagnitude,
     butterworthQs,
@@ -9,8 +10,9 @@ import {
 } from '../src/dsp/biquad';
 import { MultibandSplitter } from '../src/dsp/crossover';
 import { eqResponseDb } from '../src/dsp/eq';
-import { defaultEqBand } from '../src/shared/effects';
-import { SAMPLE_RATE, db, rms, sine } from './helpers';
+import { FilterKernel, filterCoefficients } from '../src/dsp/kernels/filter';
+import { defaultEqBand, defaultParams, type FilterParams } from '../src/shared/effects';
+import { SAMPLE_RATE, db, noise, processStereo, rms, sine } from './helpers';
 
 describe('biquad sections', () => {
     it('matches the cookbook responses at the corner and center frequencies', () => {
@@ -81,5 +83,62 @@ describe('Linkwitz-Riley band splitting', () => {
             }
             expect(db(rms(output, 9600) / rms(input, 9600))).toBeCloseTo(0, 1);
         });
+    });
+});
+
+describe('filter', () => {
+    function filter(params: Partial<FilterParams>) {
+        const kernel = new FilterKernel(SAMPLE_RATE);
+        kernel.setParams({ ...defaultParams('filter'), ...params });
+        return kernel;
+    }
+
+    it('matches its cascade exactly while the cutoff holds still', () => {
+        const params: FilterParams = {
+            ...defaultParams('filter'),
+            mode: 'lowpass',
+            cutoff: 800,
+            slope: 24,
+            lfoDepth: 0,
+            driveDb: 0,
+            mix: 100,
+        };
+        const kernel = filter(params);
+        const signal = noise(0.1, 0.5);
+        const [left] = processStereo(signal, signal, (l, r, frames) =>
+            kernel.process(l, r, frames),
+        );
+        const reference = new BiquadCascade();
+        reference.setCoefficients(filterCoefficients(params, 800, SAMPLE_RATE));
+        const expected = Float32Array.from(signal);
+        reference.process(expected, expected.length, 0);
+        left.forEach((value, index) => expect(value).toBeCloseTo(expected[index], 6));
+    });
+
+    it('designs the filter again when the mode changes at the same cutoff', () => {
+        const kernel = filter({ mode: 'lowpass', cutoff: 1000, lfoDepth: 0, mix: 100 });
+        const low = sine(100, 0.2, 0.5);
+        const run = () =>
+            processStereo(low, low, (l, r, frames) => kernel.process(l, r, frames))[0];
+        expect(db(rms(run(), 2000) / rms(low, 2000))).toBeGreaterThan(-1);
+        kernel.setParams({
+            ...defaultParams('filter'),
+            mode: 'highpass',
+            cutoff: 1000,
+            lfoDepth: 0,
+            mix: 100,
+        });
+        expect(db(rms(run(), 2000) / rms(low, 2000))).toBeLessThan(-30);
+    });
+
+    it('follows the LFO', () => {
+        const kernel = filter({ cutoff: 1000, lfoDepth: 1, lfoRate: 5 });
+        const signal = noise(0.05, 0.5);
+        const cutoffs = new Set<number>();
+        processStereo(signal, signal, (l, r, frames) => {
+            kernel.process(l, r, frames);
+            cutoffs.add(kernel.takeMeters()[0]);
+        });
+        expect(cutoffs.size).toBeGreaterThan(10);
     });
 });

@@ -4,7 +4,7 @@ import type {
     SpectrumParams,
     StereoParams,
 } from '../../shared/effects';
-import { SPECTRUM_BINS, logFrequencies, toLogSpectrum } from '../../shared/spectrum';
+import { SPECTRUM_BINS, logFrequencies, powerToLogSpectrum } from '../../shared/spectrum';
 import { FFT, hannWindow } from '../fft';
 import type { Kernel } from './kernel';
 
@@ -65,7 +65,7 @@ export class SpectrumTap implements Kernel<{ channel: AnalyzerChannel; fftSize: 
     private window = hannWindow(4096);
     private re = new Float64Array(4096);
     private im = new Float64Array(4096);
-    private magnitudes = new Float32Array(2048);
+    private power = new Float64Array(2048);
     private readonly frequencies: Float32Array;
 
     constructor(
@@ -82,7 +82,7 @@ export class SpectrumTap implements Kernel<{ channel: AnalyzerChannel; fftSize: 
             this.window = hannWindow(p.fftSize);
             this.re = new Float64Array(p.fftSize);
             this.im = new Float64Array(p.fftSize);
-            this.magnitudes = new Float32Array(p.fftSize / 2);
+            this.power = new Float64Array(p.fftSize / 2);
         }
     }
 
@@ -107,9 +107,9 @@ export class SpectrumTap implements Kernel<{ channel: AnalyzerChannel; fftSize: 
         for (let k = 0; k < n / 2; k++) {
             const re = this.re[k];
             const im = this.im[k];
-            this.magnitudes[k] = powerToDb((re * re + im * im) * scale);
+            this.power[k] = (re * re + im * im) * scale;
         }
-        return toLogSpectrum(this.magnitudes, this.sampleRate, this.frequencies);
+        return powerToLogSpectrum(this.power, this.sampleRate, this.frequencies);
     }
 }
 
@@ -120,11 +120,6 @@ export class SpectrumTap implements Kernel<{ channel: AnalyzerChannel; fftSize: 
  */
 function powerScale(n: number): number {
     return (4 / n) * (4 / n);
-}
-
-/** Level in dB of a scaled power, floored at -140 dB. */
-function powerToDb(power: number): number {
-    return 10 * Math.log10(Math.max(power, 1e-14));
 }
 
 /**
@@ -139,8 +134,8 @@ export class SpectrumPair {
     private readonly window: Float64Array;
     private readonly re: Float64Array;
     private readonly im: Float64Array;
-    private readonly firstMagnitudes: Float32Array;
-    private readonly secondMagnitudes: Float32Array;
+    private readonly firstPower: Float64Array;
+    private readonly secondPower: Float64Array;
     private readonly frequencies: Float32Array;
 
     constructor(
@@ -152,8 +147,8 @@ export class SpectrumPair {
         this.window = hannWindow(fftSize);
         this.re = new Float64Array(fftSize);
         this.im = new Float64Array(fftSize);
-        this.firstMagnitudes = new Float32Array(fftSize / 2);
-        this.secondMagnitudes = new Float32Array(fftSize / 2);
+        this.firstPower = new Float64Array(fftSize / 2);
+        this.secondPower = new Float64Array(fftSize / 2);
         this.frequencies = logFrequencies(bins);
     }
 
@@ -193,12 +188,12 @@ export class SpectrumPair {
             const aIm = zi - mi;
             const bRe = zi + mi;
             const bIm = mr - zr;
-            this.firstMagnitudes[k] = powerToDb((aRe * aRe + aIm * aIm) * scale);
-            this.secondMagnitudes[k] = powerToDb((bRe * bRe + bIm * bIm) * scale);
+            this.firstPower[k] = (aRe * aRe + aIm * aIm) * scale;
+            this.secondPower[k] = (bRe * bRe + bIm * bIm) * scale;
         }
         return [
-            toLogSpectrum(this.firstMagnitudes, this.sampleRate, this.frequencies),
-            toLogSpectrum(this.secondMagnitudes, this.sampleRate, this.frequencies),
+            powerToLogSpectrum(this.firstPower, this.sampleRate, this.frequencies),
+            powerToLogSpectrum(this.secondPower, this.sampleRate, this.frequencies),
         ];
     }
 }

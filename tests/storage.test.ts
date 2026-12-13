@@ -3,11 +3,12 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { createEffect, createParallelGroup, defaultRack, type Effect } from '../src/shared/effects';
 import {
     forgetTab,
-    loadPanelPins,
     loadUserPresets,
+    panelOrderStore,
+    panelPinsStore,
+    presetPanelOrder,
     presetPins,
     resolveTabRack,
-    savePanelPins,
     saveUserPresets,
     setTabScope,
     sharedRackStore,
@@ -55,23 +56,23 @@ describe('rack storage', () => {
     });
 
     it('keeps side panel pins per tab and forgets them with the tab', async () => {
-        await savePanelPins(4, ['fx-1', 'fx-2']);
-        expect(await loadPanelPins(4)).toEqual(['fx-1', 'fx-2']);
-        expect(await loadPanelPins(5)).toBeUndefined();
+        await panelPinsStore(4).save(['fx-1', 'fx-2']);
+        expect(await panelPinsStore(4).load()).toEqual(['fx-1', 'fx-2']);
+        expect(await panelPinsStore(5).load()).toBeUndefined();
         await forgetTab(4);
-        expect(await loadPanelPins(4)).toBeUndefined();
+        expect(await panelPinsStore(4).load()).toBeUndefined();
     });
 
     it('keeps a tab without pins apart from one that never pinned', async () => {
-        await savePanelPins(4, []);
-        expect(await loadPanelPins(4)).toEqual([]);
+        await panelPinsStore(4).save([]);
+        expect(await panelPinsStore(4).load()).toEqual([]);
     });
 
     it('validates stored pins', async () => {
         sessionStorage.setItem('audiorack:panelPins:4', JSON.stringify(['a', 3, '', 'a', 'b']));
-        expect(await loadPanelPins(4)).toEqual(['a', 'b']);
+        expect(await panelPinsStore(4).load()).toEqual(['a', 'b']);
         sessionStorage.setItem('audiorack:panelPins:4', JSON.stringify({ a: 1 }));
-        expect(await loadPanelPins(4)).toEqual([]);
+        expect(await panelPinsStore(4).load()).toEqual([]);
     });
 
     it('keeps side panel pins with user presets, dropping stale ones', async () => {
@@ -93,5 +94,29 @@ describe('rack storage', () => {
         expect(presetPins(rack, [eq.id, 4, ''])).toEqual([eq.id]);
         expect(presetPins(rack, 'nope')).toEqual([]);
         expect(presetPins(rack, undefined)).toEqual([]);
+    });
+
+    it('keeps a custom panel order per tab and forgets it with the tab', async () => {
+        await panelOrderStore(4).save(['fx-2', 'fx-1']);
+        expect(await panelOrderStore(4).load()).toEqual(['fx-2', 'fx-1']);
+        expect(await panelOrderStore(5).load()).toBeUndefined();
+        sessionStorage.setItem('audiorack:panelOrder:5', JSON.stringify(['a', 3, '', 'a']));
+        expect(await panelOrderStore(5).load()).toEqual(['a']);
+        await forgetTab(4);
+        expect(await panelOrderStore(4).load()).toBeUndefined();
+    });
+
+    it('keeps a custom panel order with user presets, completed and validated', async () => {
+        const eq = createEffect('eq') as Effect;
+        const limiter = createEffect('limiter') as Effect;
+        const rack = { ...defaultRack(), chain: [eq, limiter] };
+        await saveUserPresets([
+            { name: 'Custom', rack, order: [limiter.id, 'gone', eq.id] },
+            { name: 'Chain', rack, order: [eq.id, limiter.id] },
+        ]);
+        const [custom, chain] = await loadUserPresets();
+        expect(custom.order).toEqual([limiter.id, eq.id]);
+        expect(chain.order).toBeUndefined();
+        expect(presetPanelOrder(rack, 'nope')).toEqual([]);
     });
 });

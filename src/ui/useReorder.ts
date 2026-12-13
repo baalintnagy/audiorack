@@ -8,7 +8,9 @@ const KEY_STEPS: Record<string, number> = { ArrowUp: -1, ArrowDown: 2 };
  * control. `onMove(from, to)` moves the item at `from` to the insertion point `to` (0 before
  * the first item, `count` after the last). Each row spreads `rowProps(index)` and adds
  * `marker(index)` to its classes, which shows where a dragged item would land; its control
- * passes key presses to `keyMove`, which tells whether it moved the item.
+ * passes key presses to `keyMove`, which tells whether it moved the item. A row dragged by a
+ * handle of its own spreads `targetProps(index)` and its handle `sourceProps(index)` instead.
+ * `dragging` turns on just after a drag starts, so the list may change its layout for it.
  */
 export function useReorder(
     count: number,
@@ -17,19 +19,41 @@ export function useReorder(
 ) {
     const dragFrom = useRef<number | undefined>(undefined);
     const [dropAt, setDropAt] = useState<number>();
+    const [dragging, setDragging] = useState(false);
 
     const end = () => {
         dragFrom.current = undefined;
         setDropAt(undefined);
+        setDragging(false);
     };
 
-    const rowProps = (index: number, data: string) => ({
+    /** `image` gives the element shown under the pointer, by default the dragged one. */
+    const sourceProps = (
+        index: number,
+        data: string,
+        image?: (source: HTMLElement) => Element | null | undefined,
+    ) => ({
         draggable: true,
         onDragStart: (event: DragEvent<HTMLElement>) => {
             dragFrom.current = index;
             event.dataTransfer.effectAllowed = 'move';
             event.dataTransfer.setData(dragType, data);
+            const shown = image?.(event.currentTarget);
+            if (shown) {
+                const box = shown.getBoundingClientRect();
+                event.dataTransfer.setDragImage(
+                    shown,
+                    event.clientX - box.left,
+                    event.clientY - box.top,
+                );
+            }
+            // Changing the layout while the drag starts would cancel it in Chrome.
+            setTimeout(() => setDragging(dragFrom.current !== undefined));
         },
+        onDragEnd: end,
+    });
+
+    const targetProps = (index: number) => ({
         onDragOver: (event: DragEvent<HTMLElement>) => {
             if (dragFrom.current === undefined) {
                 return;
@@ -50,7 +74,11 @@ export function useReorder(
             }
             end();
         },
-        onDragEnd: end,
+    });
+
+    const rowProps = (index: number, data: string) => ({
+        ...sourceProps(index, data),
+        ...targetProps(index),
     });
 
     const marker = (index: number) => {
@@ -70,5 +98,5 @@ export function useReorder(
         return true;
     };
 
-    return { rowProps, marker, keyMove };
+    return { rowProps, sourceProps, targetProps, marker, keyMove, dragging };
 }

@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
     allEffects,
+    arrangePanels,
     canInsert,
     displayOrder,
     insertItem,
     insertionPoint,
+    isCustomPanelOrder,
     locate,
     mapEffect,
     moveItem,
+    movePanel,
     panelOrder,
     removeItem,
     stepSelection,
@@ -175,5 +178,59 @@ describe('chain selection order', () => {
             limiter.id,
         ]);
         expect(panelOrder(chain, [undefined])).toEqual([]);
+    });
+
+    it('orders panels by a custom order, placing items it lacks after their chain neighbour', () => {
+        const { eq, compressor, limiter, group, chain } = setup();
+        const order = [limiter.id, 'missing', eq.id, limiter.id];
+        // The group follows the eq, the item before it in display order, and the compressor
+        // follows the group.
+        expect(arrangePanels(chain, order)).toEqual([limiter.id, eq.id, group.id, compressor.id]);
+        expect(panelOrder(chain, [eq.id, limiter.id, compressor.id], order)).toEqual([
+            limiter.id,
+            eq.id,
+            compressor.id,
+        ]);
+        expect(arrangePanels(chain, [])).toEqual(displayOrder(chain));
+        // An item first in display order goes first when the order lacks it, and the group then
+        // follows it.
+        expect(arrangePanels(chain, [limiter.id, compressor.id])).toEqual([
+            eq.id,
+            group.id,
+            limiter.id,
+            compressor.id,
+        ]);
+    });
+
+    it('tells a custom order from display order', () => {
+        const { eq, limiter, chain } = setup();
+        expect(isCustomPanelOrder(chain, [])).toBe(false);
+        expect(isCustomPanelOrder(chain, displayOrder(chain))).toBe(false);
+        // A single item is placed relative to nothing, so the others fill in around it.
+        expect(isCustomPanelOrder(chain, [limiter.id])).toBe(false);
+        expect(isCustomPanelOrder(chain, [limiter.id, eq.id])).toBe(true);
+    });
+
+    it('moves a panel among the shown ones, keeping hidden panels in place', () => {
+        const { eq, compressor, limiter, group, chain } = setup();
+        const shown = [eq.id, compressor.id, limiter.id];
+        expect(movePanel(chain, [], shown, 2, 0)).toEqual([
+            limiter.id,
+            eq.id,
+            group.id,
+            compressor.id,
+        ]);
+        expect(movePanel(chain, [], shown, 0, 3)).toEqual([
+            group.id,
+            compressor.id,
+            limiter.id,
+            eq.id,
+        ]);
+        // Dropping a panel next to itself changes nothing.
+        expect(movePanel(chain, [limiter.id], shown, 1, 1)).toEqual([limiter.id]);
+        expect(movePanel(chain, [limiter.id], shown, 1, 2)).toEqual([limiter.id]);
+        // Moving back into display order clears the custom order.
+        const custom = movePanel(chain, [], shown, 2, 0);
+        expect(movePanel(chain, custom, [limiter.id, eq.id, compressor.id], 0, 3)).toEqual([]);
     });
 });

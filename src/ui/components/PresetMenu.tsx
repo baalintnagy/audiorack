@@ -12,6 +12,7 @@ import {
 } from '../../shared/presets';
 import {
     loadUserPresets,
+    presetPanelOrder,
     presetPins,
     saveUserPresets,
     type UserPreset,
@@ -20,8 +21,14 @@ import { useDismiss } from '../useDismiss';
 import { useReorder } from '../useReorder';
 import { FileArrowIcon, GripIcon, SaveIcon } from './Controls';
 
-/** A rack as exported to a file, with the side panel pins when there are any. */
-type RackFile = RackState & { pins?: string[] };
+/** A rack as exported to a file, with the side panel pins and custom order when there are any. */
+type RackFile = RackState & { pins?: string[]; order?: string[] };
+
+/** How the side panel shows a rack: the items pinned open and its custom panel order. */
+export interface PanelLayout {
+    pins: string[];
+    order: string[];
+}
 
 /** Drag data type of a preset being reordered in the menu. */
 const PRESET_DRAG_TYPE = 'application/x-audiorack-preset';
@@ -32,19 +39,19 @@ const MENU_MIN_HEIGHT = 160;
 const MENU_MARGIN = 8;
 
 /**
- * Factory presets, user presets and files. Factory presets pin all their items in the side panel;
- * user presets and files keep the items that were pinned. Loading one replaces the pins, and a
- * preset without pins clears them. The
- * menu opens with a search field on top, which narrows both lists as you type.
+ * Factory presets, user presets and files. Factory presets pin all their items in the side panel
+ * in chain order; user presets and files keep the items that were pinned and the custom panel
+ * order. Loading one replaces both, and a preset without them clears them. The menu opens with a
+ * search field on top, which narrows both lists as you type.
  */
 export function PresetMenu({
     rack,
-    pins,
+    layout,
     onLoad,
 }: {
     rack: RackState;
-    pins: string[];
-    onLoad: (rack: RackState, pins: string[], name: string) => void;
+    layout: PanelLayout;
+    onLoad: (rack: RackState, layout: PanelLayout, name: string) => void;
 }) {
     const [open, setOpen] = useState(false);
     const [current, setCurrent] = useState<string>('Custom');
@@ -109,8 +116,14 @@ export function PresetMenu({
         void saveUserPresets(presets);
     };
 
-    // Pins of items that are no longer in the rack are left out.
-    const currentPins = presetPins(rack, pins);
+    // Pins of items that are no longer in the rack are left out, and so is an order that
+    // places the panels in chain order.
+    const currentPins = presetPins(rack, layout.pins);
+    const currentOrder = presetPanelOrder(rack, layout.order);
+    const saved = {
+        ...(currentPins.length > 0 ? { pins: currentPins } : {}),
+        ...(currentOrder.length > 0 ? { order: currentOrder } : {}),
+    };
 
     /**
      * Closes the menu and drops an unfinished preset name and the search, so the menu starts
@@ -122,17 +135,20 @@ export function PresetMenu({
         setQuery('');
     };
 
-    const load = (next: RackState, nextPins: string[], name: string) => {
-        onLoad(next, nextPins, name);
+    const load = (next: RackState, nextLayout: PanelLayout, name: string) => {
+        onLoad(next, nextLayout, name);
         setCurrent(name);
         close();
     };
 
-    /** Factory presets open with every item pinned. */
+    /** Factory presets open with every item pinned, in chain order. */
     const loadFactory = (preset: (typeof FACTORY_PRESETS)[number]) => {
         const next = preset.create();
-        load(next, displayOrder(next.chain), preset.name);
+        load(next, { pins: displayOrder(next.chain), order: [] }, preset.name);
     };
+
+    const loadUser = (preset: UserPreset) =>
+        load(preset.rack, { pins: preset.pins ?? [], order: preset.order ?? [] }, preset.name);
 
     const saveAs = (raw: string) => {
         const name = raw.trim().slice(0, MAX_PRESET_NAME);
@@ -140,8 +156,7 @@ export function PresetMenu({
         if (!name) {
             return;
         }
-        const preset: UserPreset =
-            currentPins.length > 0 ? { name, rack, pins: currentPins } : { name, rack };
+        const preset: UserPreset = { name, rack, ...saved };
         persist(upsertPreset(userPresets, preset));
         setCurrent(name);
         close();
@@ -179,8 +194,7 @@ export function PresetMenu({
             if (first) {
                 loadFactory(first);
             } else if (yours[0]) {
-                const { preset } = yours[0];
-                load(preset.rack, preset.pins ?? [], preset.name);
+                loadUser(yours[0].preset);
             }
         } else if (event.key === 'ArrowDown') {
             event.preventDefault();
@@ -203,7 +217,7 @@ export function PresetMenu({
     };
 
     const exportRack = () => {
-        const file: RackFile = currentPins.length > 0 ? { ...rack, pins: currentPins } : rack;
+        const file: RackFile = { ...rack, ...saved };
         const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -218,11 +232,15 @@ export function PresetMenu({
         try {
             const parsed: unknown = JSON.parse(await file.text());
             const next = normalizeRack(parsed);
-            const nextPins =
+            const extra =
                 typeof parsed === 'object' && parsed !== null
-                    ? presetPins(next, (parsed as { pins?: unknown }).pins)
-                    : [];
-            load(next, nextPins, file.name.replace(/\.audiorack\.json$|\.json$/i, ''));
+                    ? (parsed as { pins?: unknown; order?: unknown })
+                    : {};
+            load(
+                next,
+                { pins: presetPins(next, extra.pins), order: presetPanelOrder(next, extra.order) },
+                file.name.replace(/\.audiorack\.json$|\.json$/i, ''),
+            );
             setError(undefined);
         } catch (_) {
             setError('That file is not a valid AudioRack preset.');
@@ -326,7 +344,7 @@ export function PresetMenu({
                                 role="menuitem"
                                 className="menu-item"
                                 data-preset={preset.name}
-                                onClick={() => load(preset.rack, preset.pins ?? [], preset.name)}
+                                onClick={() => loadUser(preset)}
                                 onKeyDown={(event) => {
                                     if (!searching && reorder.keyMove(event, index)) {
                                         refocus.current = preset.name;

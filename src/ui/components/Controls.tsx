@@ -196,6 +196,29 @@ export function PinIcon({ pinned }: { pinned: boolean }) {
     );
 }
 
+/** A list with an arrow turning back, for putting the panels back in chain order. */
+export function ResetOrderIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M1.8 4.5h5M1.8 8h5M1.8 11.5h5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+            />
+            <path
+                d="M10 5.4A3 3 0 1 1 9.38 10.12M11.97 5.75 10 5.4l.68-1.88"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
 /** A browser window with its side panel. */
 export function SidePanelIcon() {
     return (

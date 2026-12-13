@@ -78,13 +78,70 @@ export function displayOrder(chain: ChainItem[]): string[] {
 }
 
 /**
- * The items open as panels when several are shown: `shown` (pinned items and the selection) in
- * display order, so they read like the chain strip, left to right and each group top-down.
- * Ids no longer in the chain are left out.
+ * Every item of the chain in the side panel's custom `order`. Ids no longer in the chain drop out,
+ * and an item the order does not hold yet, such as one just added, goes right after the item
+ * before it in display order, or first. An empty order is display order.
  */
-export function panelOrder(chain: ChainItem[], shown: Iterable<string | undefined>): string[] {
+export function arrangePanels(chain: ChainItem[], order: readonly string[]): string[] {
+    const all = displayOrder(chain);
+    const present = new Set(all);
+    const arranged = [...new Set(order)].filter((id) => present.has(id));
+    const placed = new Set(arranged);
+    all.forEach((id, index) => {
+        if (!placed.has(id)) {
+            // The item before it in display order is placed by now.
+            const before = index === 0 ? -1 : arranged.indexOf(all[index - 1]);
+            arranged.splice(before + 1, 0, id);
+            placed.add(id);
+        }
+    });
+    return arranged;
+}
+
+/** Whether the custom `order` places the chain's items differently from display order. */
+export function isCustomPanelOrder(chain: ChainItem[], order: readonly string[]): boolean {
+    return order.length > 0 && arrangePanels(chain, order).join() !== displayOrder(chain).join();
+}
+
+/**
+ * The items open as panels when several are shown: `shown` (pinned items and the selection) in
+ * the side panel's custom `order`, by default display order, so they read like the chain strip,
+ * left to right and each group top-down. Ids no longer in the chain are left out.
+ */
+export function panelOrder(
+    chain: ChainItem[],
+    shown: Iterable<string | undefined>,
+    order: readonly string[] = [],
+): string[] {
     const wanted = new Set(shown);
-    return displayOrder(chain).filter((id) => wanted.has(id));
+    return arrangePanels(chain, order).filter((id) => wanted.has(id));
+}
+
+/**
+ * The custom order after moving the panel at `from` among the `shown` panels to the insertion
+ * point `to` among them (0 before the first, `shown.length` after the last). Panels that are not
+ * shown keep their place. Returns an empty order when the result is display order again.
+ */
+export function movePanel(
+    chain: ChainItem[],
+    order: readonly string[],
+    shown: readonly string[],
+    from: number,
+    to: number,
+): string[] {
+    const target = Math.min(Math.max(to, 0), shown.length);
+    const id = shown[from];
+    // Dropping a panel right before or after itself leaves it where it is.
+    if (id === undefined || target === from || target === from + 1) {
+        return [...order];
+    }
+    const rest = arrangePanels(chain, order).filter((other) => other !== id);
+    const at =
+        target < shown.length
+            ? rest.indexOf(shown[target])
+            : rest.indexOf(shown[shown.length - 1]) + 1;
+    const moved = [...rest.slice(0, at), id, ...rest.slice(at)];
+    return moved.join() === displayOrder(chain).join() ? [] : moved;
 }
 
 /**

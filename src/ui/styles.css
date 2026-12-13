@@ -198,6 +198,41 @@ html.side-panel .main.stacked .panel.selected {
     color: var(--effect-color);
 }
 
+/* A grip to move the panel among the others, and a line where a dragged one would land. */
+.panel-grip {
+    margin-left: -6px;
+    margin-right: -4px;
+    color: var(--text-faint);
+    fill: currentColor;
+    cursor: grab;
+}
+
+.panel-grip:hover,
+.panel-grip:focus-visible {
+    color: var(--text-dim);
+}
+
+html.side-panel .main.stacked .panel.drop-before {
+    box-shadow:
+        0 -5px 0 -2px var(--accent),
+        var(--shadow);
+}
+
+html.side-panel .main.stacked .panel.drop-after {
+    box-shadow:
+        0 5px 0 -2px var(--accent),
+        var(--shadow);
+}
+
+/* While a panel is dragged, every panel shrinks to its header, so all of them fit in view. */
+html.side-panel .main.reordering .panel > :not(.panel-header) {
+    display: none;
+}
+
+html.side-panel .main.reordering .panel-header {
+    border-bottom: none;
+}
+
 /* The mixer strips keep their width and scroll sideways, with the note after them. */
 html.side-panel .mixer {
     overflow-x: auto;

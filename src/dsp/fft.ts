@@ -30,8 +30,12 @@ export class FFT {
         for (let i = 0; i < n; i++) {
             const j = this.reversed[i];
             if (j > i) {
-                [re[i], re[j]] = [re[j], re[i]];
-                [im[i], im[j]] = [im[j], im[i]];
+                const r = re[i];
+                re[i] = re[j];
+                re[j] = r;
+                const m = im[i];
+                im[i] = im[j];
+                im[j] = m;
             }
         }
         for (let length = 2; length <= n; length <<= 1) {

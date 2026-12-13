@@ -43,6 +43,8 @@ export class FilterKernel implements Kernel<FilterParams> {
     private dryLeft = new Float32Array(128);
     private dryRight = new Float32Array(128);
     private currentCutoff = 1000;
+    /** Whether the coefficients must be designed again even if the cutoff holds still. */
+    private stale = true;
 
     constructor(private readonly sampleRate: number) {
         this.mix = new Smoother(1, 20, sampleRate);
@@ -54,17 +56,21 @@ export class FilterKernel implements Kernel<FilterParams> {
             this.cutoff.jump(Math.log2(p.cutoff));
         }
         this.params = p;
+        this.stale = true;
         this.cutoff.set(Math.log2(p.cutoff));
         this.mix.set(p.mix / 100);
     }
 
+    /** Designs the filter for the current cutoff, unless it is already designed for it. */
     private update(p: FilterParams) {
         const modulation = p.lfoDepth > 0 ? lfoValue(p.lfoShape, this.phase) * p.lfoDepth : 0;
-        this.currentCutoff = Math.min(
-            Math.max(Math.pow(2, this.cutoff.next() + modulation), 20),
-            20000,
-        );
-        this.filter.setCoefficients(filterCoefficients(p, this.currentCutoff, this.sampleRate));
+        const cutoff = Math.min(Math.max(Math.pow(2, this.cutoff.next() + modulation), 20), 20000);
+        if (!this.stale && cutoff === this.currentCutoff) {
+            return;
+        }
+        this.stale = false;
+        this.currentCutoff = cutoff;
+        this.filter.setCoefficients(filterCoefficients(p, cutoff, this.sampleRate));
     }
 
     process(left: Float32Array, right: Float32Array, frames: number) {
@@ -72,27 +78,32 @@ export class FilterKernel implements Kernel<FilterParams> {
         if (!p) {
             return;
         }
-        this.dryLeft = ensureCapacity(this.dryLeft, frames);
-        this.dryRight = ensureCapacity(this.dryRight, frames);
-        this.dryLeft.set(left.subarray(0, frames));
-        this.dryRight.set(right.subarray(0, frames));
-        const drive = dbToGain(p.driveDb);
-        const driveMakeup = 1 / Math.sqrt(drive);
+        // Fully wet, the dry signal is not needed.
+        const wet = this.mix.settled && this.mix.value === 1;
+        if (!wet) {
+            this.dryLeft = ensureCapacity(this.dryLeft, frames);
+            this.dryRight = ensureCapacity(this.dryRight, frames);
+            this.dryLeft.set(left.subarray(0, frames));
+            this.dryRight.set(right.subarray(0, frames));
+        }
+        if (p.driveDb > 0) {
+            const drive = dbToGain(p.driveDb);
+            const driveMakeup = 1 / Math.sqrt(drive);
+            for (let i = 0; i < frames; i++) {
+                left[i] = Math.tanh(left[i] * drive) * driveMakeup;
+                right[i] = Math.tanh(right[i] * drive) * driveMakeup;
+            }
+        }
         const increment = p.lfoRate / this.sampleRate;
         for (let start = 0; start < frames; start += UPDATE_INTERVAL) {
             const end = Math.min(frames, start + UPDATE_INTERVAL);
             this.update(p);
             this.phase = (this.phase + increment * (end - start)) % 1;
-            for (let i = start; i < end; i++) {
-                let l = left[i];
-                let r = right[i];
-                if (p.driveDb > 0) {
-                    l = Math.tanh(l * drive) * driveMakeup;
-                    r = Math.tanh(r * drive) * driveMakeup;
-                }
-                left[i] = this.filter.tick(l, 0);
-                right[i] = this.filter.tick(r, 1);
-            }
+            this.filter.process(left, end, 0, start);
+            this.filter.process(right, end, 1, start);
+        }
+        if (wet) {
+            return;
         }
         for (let i = 0; i < frames; i++) {
             const mix = this.mix.next();

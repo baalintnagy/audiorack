@@ -294,6 +294,9 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
         const release = this.release;
         let envelope = state.envelope;
         let peak = state.peak;
+        // While the drive holds still its makeup does too.
+        const driveSettled = state.drive.settled;
+        const settledMakeup = 1 / Math.sqrt(state.drive.value);
         for (let i = 0; i < length; i++) {
             const dryLeft = bandLeft[i];
             const dryRight = bandRight[i];
@@ -306,7 +309,7 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
                 modulated *= Math.min(DYNAMICS_LIMIT, Math.max(1 / DYNAMICS_LIMIT, factor));
             }
             // Partial makeup keeps the level roughly steady as the drive goes up.
-            const makeup = 1 / Math.sqrt(drive);
+            const makeup = driveSettled ? settledMakeup : 1 / Math.sqrt(drive);
             const inLeft = dryLeft * modulated;
             const inRight = dryRight * modulated;
             peak = Math.max(peak, Math.abs(inLeft), Math.abs(inRight));

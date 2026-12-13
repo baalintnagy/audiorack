@@ -9,6 +9,7 @@ import { FFT, hannWindow } from '../fft';
 import type { Kernel } from './kernel';
 
 const HISTORY = 8192;
+const HISTORY_MASK = HISTORY - 1;
 
 /** Records the most recent stereo samples without altering the signal. */
 class Tap {
@@ -17,16 +18,20 @@ class Tap {
     position = 0;
 
     write(left: Float32Array, right: Float32Array, frames: number) {
+        const historyLeft = this.left;
+        const historyRight = this.right;
+        let position = this.position;
         for (let i = 0; i < frames; i++) {
-            this.left[this.position] = left[i];
-            this.right[this.position] = right[i];
-            this.position = (this.position + 1) % HISTORY;
+            historyLeft[position] = left[i];
+            historyRight[position] = right[i];
+            position = position + 1 === HISTORY ? 0 : position + 1;
         }
+        this.position = position;
     }
 
     /** Index of the sample `age` samples ago (0 is the newest). */
     index(age: number) {
-        return (this.position - 1 - age + HISTORY * 2) % HISTORY;
+        return (this.position - 1 - age) & HISTORY_MASK;
     }
 
     reset() {
@@ -98,13 +103,103 @@ export class SpectrumTap implements Kernel<{ channel: AnalyzerChannel; fftSize: 
             this.im[i] = 0;
         }
         this.fft.forward(this.re, this.im);
-        // A Hann window sums to n/2; doubling restores the energy of the negative frequencies.
-        const scale = 4 / n;
+        const scale = powerScale(n);
         for (let k = 0; k < n / 2; k++) {
-            const magnitude = Math.hypot(this.re[k], this.im[k]) * scale;
-            this.magnitudes[k] = 20 * Math.log10(Math.max(magnitude, 1e-7));
+            const re = this.re[k];
+            const im = this.im[k];
+            this.magnitudes[k] = powerToDb((re * re + im * im) * scale);
         }
         return toLogSpectrum(this.magnitudes, this.sampleRate, this.frequencies);
+    }
+}
+
+/**
+ * Factor from the squared magnitude of a bin of a Hann-windowed FFT of size `n` to the power of
+ * a sine, so a full-scale one reads 0 dBFS: a Hann window sums to n/2, and doubling restores the
+ * energy of the negative frequencies.
+ */
+function powerScale(n: number): number {
+    return (4 / n) * (4 / n);
+}
+
+/** Level in dB of a scaled power, floored at -140 dB. */
+function powerToDb(power: number): number {
+    return 10 * Math.log10(Math.max(power, 1e-14));
+}
+
+/**
+ * Two mono spectra, such as of an effect's input and output, from one complex FFT: the first
+ * signal goes into the real part and the second into the imaginary part. Reads the same as two
+ * {@link SpectrumTap}s with the mono channel, at half the cost.
+ */
+export class SpectrumPair {
+    private readonly first = new Tap();
+    private readonly second = new Tap();
+    private readonly fft: FFT;
+    private readonly window: Float64Array;
+    private readonly re: Float64Array;
+    private readonly im: Float64Array;
+    private readonly firstMagnitudes: Float32Array;
+    private readonly secondMagnitudes: Float32Array;
+    private readonly frequencies: Float32Array;
+
+    constructor(
+        private readonly sampleRate: number,
+        bins: number,
+        fftSize: number,
+    ) {
+        this.fft = new FFT(fftSize);
+        this.window = hannWindow(fftSize);
+        this.re = new Float64Array(fftSize);
+        this.im = new Float64Array(fftSize);
+        this.firstMagnitudes = new Float32Array(fftSize / 2);
+        this.secondMagnitudes = new Float32Array(fftSize / 2);
+        this.frequencies = logFrequencies(bins);
+    }
+
+    writeFirst(left: Float32Array, right: Float32Array, frames: number) {
+        this.first.write(left, right, frames);
+    }
+
+    writeSecond(left: Float32Array, right: Float32Array, frames: number) {
+        this.second.write(left, right, frames);
+    }
+
+    reset() {
+        this.first.reset();
+        this.second.reset();
+    }
+
+    /** The log spectra of both signals over the most recent FFT window. */
+    take(): [number[], number[]] {
+        const n = this.fft.size;
+        const { re, im, first, second } = this;
+        for (let i = 0; i < n; i++) {
+            const a = first.index(n - 1 - i);
+            const b = second.index(n - 1 - i);
+            re[i] = (first.left[a] + first.right[a]) * 0.5 * this.window[i];
+            im[i] = (second.left[b] + second.right[b]) * 0.5 * this.window[i];
+        }
+        this.fft.forward(re, im);
+        // Separate the two real spectra: A = (Z[k] + conj Z[n-k]) / 2, B = (Z[k] - conj Z[n-k]) / 2i.
+        const scale = powerScale(n) / 4;
+        for (let k = 0; k < n / 2; k++) {
+            const mirror = (n - k) & (n - 1);
+            const zr = re[k];
+            const zi = im[k];
+            const mr = re[mirror];
+            const mi = im[mirror];
+            const aRe = zr + mr;
+            const aIm = zi - mi;
+            const bRe = zi + mi;
+            const bIm = mr - zr;
+            this.firstMagnitudes[k] = powerToDb((aRe * aRe + aIm * aIm) * scale);
+            this.secondMagnitudes[k] = powerToDb((bRe * bRe + bIm * bIm) * scale);
+        }
+        return [
+            toLogSpectrum(this.firstMagnitudes, this.sampleRate, this.frequencies),
+            toLogSpectrum(this.secondMagnitudes, this.sampleRate, this.frequencies),
+        ];
     }
 }
 

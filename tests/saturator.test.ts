@@ -5,6 +5,7 @@ import {
     MAX_OVERSAMPLING_LATENCY,
     OVERSAMPLING_LATENCY,
     Oversampler,
+    halfbandTaps,
 } from '../src/dsp/oversampling';
 import { RackProcessor } from '../src/dsp/rack';
 import {
@@ -72,6 +73,34 @@ describe('oversampler', () => {
             );
             expect(deviation).toBeLessThan(1e-3);
         });
+    });
+
+    it('filters like a direct convolution with its half-band filter at 2×', () => {
+        // The full filter: the outer taps on even indices around a center tap of 0.5.
+        const taps = halfbandTaps(16, 8);
+        const full = new Float64Array(taps.length * 2 - 1);
+        taps.forEach((tap, index) => (full[2 * index] = tap));
+        full[taps.length - 1] = 0.5;
+        const convolve = (signal: ArrayLike<number>, at: number) =>
+            full.reduce((sum, tap, index) => sum + tap * (signal[at - index] ?? 0), 0);
+        const input = noise(0.02, 0.5, 5);
+        const oversampler = new Oversampler();
+        oversampler.setFactor(2);
+        const high = new Float32Array(input.length * 2);
+        const output = new Float32Array(input.length);
+        const block = new Float32Array(128);
+        for (let start = 0; start < input.length; start += 128) {
+            const frames = Math.min(128, input.length - start);
+            const up = oversampler.up(input.subarray(start, start + frames), frames, 0);
+            high.set(up.subarray(0, frames * 2), start * 2);
+            oversampler.down(up, block, frames, 0);
+            output.set(block.subarray(0, frames), start);
+        }
+        const stuffed = Float64Array.from({ length: high.length }, (_, i) =>
+            i % 2 === 0 ? input[i / 2] : 0,
+        );
+        high.forEach((value, index) => expect(value).toBeCloseTo(2 * convolve(stuffed, index), 5));
+        output.forEach((value, index) => expect(value).toBeCloseTo(convolve(high, 2 * index), 5));
     });
 
     it('keeps the audio band flat', () => {

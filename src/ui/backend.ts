@@ -31,7 +31,10 @@ export interface Backend {
      */
     watchStatus(listener: (status: BackendStatus) => void): () => void;
     pushRack(rack: RackState, scope: RackScope): void;
-    /** Streams telemetry into the store while the engine runs. */
+    /**
+     * Streams telemetry into the store while the engine runs. Stopping leaves the store at its
+     * last frame; clear it when the engine itself stops.
+     */
     connect(store: TelemetryStore): () => void;
     /** Moves the whole rack into a larger window. */
     popOut?(): void;
@@ -143,7 +146,6 @@ class ExtensionBackend implements Backend {
         return () => {
             stopWatching();
             port.disconnect();
-            store.clear();
         };
     }
 
@@ -296,7 +298,6 @@ class LocalBackend implements Backend {
             stopWatching();
             this.listeners.delete(attach);
             subscription?.close();
-            store.clear();
         };
     }
 }

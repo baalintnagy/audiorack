@@ -7,6 +7,8 @@ import {
     STEREO_FIELDS,
     SpectrogramKernel,
     SpectrumKernel,
+    SpectrumPair,
+    SpectrumTap,
     StereoKernel,
 } from '../src/dsp/kernels/analyzers';
 import { defaultParams } from '../src/shared/effects';
@@ -67,6 +69,37 @@ describe('spectrum analyzer', () => {
         const columns = kernel.takeMeters();
         expect(columns).toHaveLength(SPECTROGRAM_BINS);
         expect(columns.every(Number.isFinite)).toBe(true);
+    });
+});
+
+describe('spectrum pair', () => {
+    it('reads the same as two separate mono analyzers', () => {
+        const pair = new SpectrumPair(SAMPLE_RATE, SPECTRUM_BINS, 4096);
+        const taps = [0, 1].map(() => {
+            const tap = new SpectrumTap(SAMPLE_RATE, SPECTRUM_BINS);
+            tap.setParams({ channel: 'mono', fftSize: 4096 });
+            return tap;
+        });
+        const firstLeft = noise(0.2, 0.5, 3);
+        const firstRight = sine(440, 0.2, 0.3);
+        const secondLeft = sine(3000, 0.2, 0.8);
+        const secondRight = noise(0.2, 0.01, 7);
+        processStereo(firstLeft, firstRight, (l, r, frames) => {
+            pair.writeFirst(l, r, frames);
+            taps[0].process(l, r, frames);
+        });
+        processStereo(secondLeft, secondRight, (l, r, frames) => {
+            pair.writeSecond(l, r, frames);
+            taps[1].process(l, r, frames);
+        });
+        const [first, second] = pair.take();
+        const expected = taps.map((tap) => tap.takeMeters());
+        // Both round to 0.1 dB, so a value on the edge may land on either side.
+        [first, second].forEach((spectrum, index) =>
+            spectrum.forEach((value, bin) =>
+                expect(Math.abs(value - expected[index][bin])).toBeLessThanOrEqual(0.1 + 1e-9),
+            ),
+        );
     });
 });
 

@@ -18,7 +18,8 @@ function besselI0(x: number): number {
 /**
  * Kaiser-windowed half-band low pass with `4 * order - 1` taps. Every other tap is zero apart
  * from the center (0.5), so only the `2 * order` non-zero outer taps are returned. They sum to
- * 0.5, which gives the filter unity gain at DC.
+ * 0.5, which gives the filter unity gain at DC, and are symmetric, which {@link foldedSum}
+ * relies on.
  */
 export function halfbandTaps(order: number, beta: number): Float64Array {
     const length = 4 * order - 1;
@@ -31,6 +32,20 @@ export function halfbandTaps(order: number, beta: number): Float64Array {
     });
     const sum = taps.reduce((total, tap) => total + tap, 0);
     return taps.map((tap) => (tap * 0.5) / sum);
+}
+
+/**
+ * `taps[i] * history[newest - i]` summed over all taps. The taps are symmetric, so each pair of
+ * samples that shares a tap is added first, which halves the multiplications.
+ */
+function foldedSum(taps: Float64Array, history: Float64Array, newest: number): number {
+    const last = newest - (taps.length - 1);
+    const half = taps.length >> 1;
+    let sum = 0;
+    for (let i = 0; i < half; i++) {
+        sum += taps[i] * (history[newest - i] + history[last + i]);
+    }
+    return sum;
 }
 
 /**
@@ -64,11 +79,7 @@ class HalfbandUp {
             history[position + size] = input[j];
             // `history[newest - i]` is the input i samples ago.
             const newest = position + size;
-            let sum = 0;
-            for (let i = 0; i < size; i++) {
-                sum += taps[i] * history[newest - i];
-            }
-            output[2 * j] = sum;
+            output[2 * j] = foldedSum(taps, history, newest);
             output[2 * j + 1] = history[newest - (half - 1)];
         }
         this.position = position;
@@ -109,10 +120,7 @@ class HalfbandDown {
             even[evenPosition] = input[2 * j];
             even[evenPosition + size] = input[2 * j];
             const newest = evenPosition + size;
-            let sum = 0;
-            for (let i = 0; i < size; i++) {
-                sum += taps[i] * even[newest - i];
-            }
+            const sum = foldedSum(taps, even, newest);
             // The center tap reads the odd sample `order` steps back.
             const delayed = odd[oddPosition];
             odd[oddPosition] = input[2 * j + 1];

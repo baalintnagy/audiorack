@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react';
 import {
     defaultParams,
     EFFECT_INFO,
@@ -13,15 +13,30 @@ import { ParallelEditor } from '../editors/ParallelEditor';
 import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../telemetry';
 import type { RackActions } from '../useRack';
 import { ColorPicker } from './ColorPicker';
-import { PinIcon, PopOutIcon, Toggle } from './Controls';
+import { GripIcon, PinIcon, PopOutIcon, Toggle } from './Controls';
+
+/**
+ * Moving a panel among those stacked in the side panel: `grip` goes on the handle in its header,
+ * `target` on the panel it can be dropped on, and `marker` is the panel's drop marker class.
+ */
+export interface PanelReorder {
+    grip: HTMLAttributes<HTMLElement> & { draggable: boolean };
+    target: HTMLAttributes<HTMLElement>;
+    marker: string;
+}
 
 /**
  * Where the panel is shown: the rack window can pop the item out, a rack in the side panel can
- * also pin it open, and a window of the item's own replaces the chain strip's power button with
- * a bypass toggle.
+ * also pin it open and move it among the others, and a window of the item's own replaces the
+ * chain strip's power button with a bypass toggle.
  */
 export type PanelPlacement =
-    | { kind: 'rack'; onPopOut?: () => void; pin?: { pinned: boolean; onToggle: () => void } }
+    | {
+          kind: 'rack';
+          onPopOut?: () => void;
+          pin?: { pinned: boolean; onToggle: () => void };
+          reorder?: PanelReorder;
+      }
     | { kind: 'window' };
 
 function WindowControls({
@@ -88,8 +103,20 @@ function PanelHeader({
     children: ReactNode;
 }) {
     const info = itemInfo(item);
+    const reorder = placement.kind === 'rack' ? placement.reorder : undefined;
     return (
         <div className="panel-header">
+            {reorder && (
+                <button
+                    type="button"
+                    className="ghost small icon panel-grip"
+                    title="Drag to reorder the panels · Alt+↑/↓ to move"
+                    aria-label={`Move the ${info.label} panel`}
+                    {...reorder.grip}
+                >
+                    <GripIcon />
+                </button>
+            )}
             <ColorPicker
                 color={item.color}
                 fallback={info.color}
@@ -183,10 +210,12 @@ export function ItemPanel({
     // Which analyzer is frozen; kept by id, so a panel that shows another one starts live.
     const [frozenId, setFrozenId] = useState<string>();
     const frozen = item !== undefined && frozenId === item.id;
+    const reorder = placement.kind === 'rack' ? placement.reorder : undefined;
     return (
         <section
-            className={`panel ${item?.bypass ? 'effect-bypassed' : ''} ${selected ? 'selected' : ''} ${frozen ? 'frozen' : ''}`}
+            className={`panel ${item?.bypass ? 'effect-bypassed' : ''} ${selected ? 'selected' : ''} ${frozen ? 'frozen' : ''} ${reorder?.marker ?? ''}`}
             data-item-id={item?.id}
+            {...reorder?.target}
             style={item ? { ['--effect-color' as string]: itemColor(item) } : undefined}
         >
             {!item && (

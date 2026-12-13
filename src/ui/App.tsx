@@ -4,6 +4,8 @@ import {
     displayOrder,
     findItem,
     insertionPoint,
+    isCustomPanelOrder,
+    movePanel,
     panelOrder,
     type ChainPosition,
 } from '../shared/chain';
@@ -22,6 +24,7 @@ import {
     BypassIcon,
     PopOutIcon,
     PowerIcon,
+    ResetOrderIcon,
     Segmented,
     SidePanelIcon,
     Toggle,
@@ -35,7 +38,9 @@ import { shortTabTitle } from './format';
 import { pageParams } from './page';
 import { TelemetryContext } from './telemetry';
 import { useEngine } from './useEngine';
+import { usePanelOrder } from './usePanelOrder';
 import { usePanelPins } from './usePanelPins';
+import { useReorder } from './useReorder';
 import { useRack } from './useRack';
 
 function Logo() {
@@ -124,6 +129,9 @@ export function App() {
     return <RackWindow backend={backend} />;
 }
 
+/** Drag data type of a panel being moved in the side panel. */
+const PANEL_DRAG_TYPE = 'application/x-audiorack-panel';
+
 function RackWindow({ backend }: { backend: Backend }) {
     const { status, setStatus, store } = useEngine(backend);
     const { rack, scope, canScopeToTab, actions } = useRack(backend);
@@ -142,6 +150,10 @@ function RackWindow({ backend }: { backend: Backend }) {
         toggle: togglePin,
         replace: replacePins,
     } = usePanelPins(backend.tabId ?? -1, rack ? displayOrder(rack.chain) : []);
+    // The side panel can stack its panels in an order of the tab's own, saved with presets too.
+    const { order, replace: replaceOrder } = usePanelOrder(backend.tabId ?? -1);
+    // The panel moved with the keyboard, to give its grip focus again in its new place.
+    const refocus = useRef<string | undefined>(undefined);
 
     useEffect(() => {
         document.documentElement.classList.toggle('popup', isPopup);
@@ -163,24 +175,40 @@ function RackWindow({ backend }: { backend: Backend }) {
         });
     }, [selectedId, picks]);
 
+    const chain = rack?.chain ?? [];
+    const selected: ChainItem | undefined =
+        (selectedId === undefined ? undefined : findItem(chain, selectedId)) ?? chain[0];
+
+    // In the side panel, pinned items stay open with the selection placed among them, in chain
+    // order or the tab's own. Panels there keep their stacked size even when only one is open.
+    const known = (id: string) => findItem(chain, id) !== undefined;
+    const pinnedIds = new Set(isSidePanel ? panelOrder(chain, pins) : []);
+    const stacked = isSidePanel;
+    const shownIds =
+        pinnedIds.size > 0 ? panelOrder(chain, [...pinnedIds, selected?.id], order) : [];
+    const panels: (ChainItem | undefined)[] =
+        pinnedIds.size > 0 ? shownIds.map((id) => findItem(chain, id)) : [selected];
+    const customOrder = isSidePanel && isCustomPanelOrder(chain, order);
+
+    const reorder = useReorder(
+        shownIds.length,
+        (from, to) => replaceOrder(movePanel(chain, order, shownIds, from, to)),
+        PANEL_DRAG_TYPE,
+    );
+
+    useEffect(() => {
+        const id = refocus.current;
+        refocus.current = undefined;
+        if (id !== undefined) {
+            document
+                .querySelector<HTMLElement>(`.panel[data-item-id="${CSS.escape(id)}"] .panel-grip`)
+                ?.focus();
+        }
+    }, [order]);
+
     if (!rack) {
         return <div className="loading">Loading rack…</div>;
     }
-
-    const selected: ChainItem | undefined =
-        (selectedId === undefined ? undefined : findItem(rack.chain, selectedId)) ?? rack.chain[0];
-
-    // In the side panel, pinned items stay open with the selection placed among them, all in
-    // chain order. Panels there keep their stacked size even when only one is open.
-    const known = (id: string) => findItem(rack.chain, id) !== undefined;
-    const pinnedIds = new Set(isSidePanel ? panelOrder(rack.chain, pins) : []);
-    const stacked = isSidePanel;
-    const panels: (ChainItem | undefined)[] =
-        pinnedIds.size > 0
-            ? panelOrder(rack.chain, [...pinnedIds, selected?.id]).map((id) =>
-                  findItem(rack.chain, id),
-              )
-            : [selected];
 
     const select = (id: string) => {
         setSelectedId(id);
@@ -299,6 +327,17 @@ function RackWindow({ backend }: { backend: Backend }) {
                                 <SidePanelIcon />
                             </button>
                         )}
+                        {customOrder && (
+                            <button
+                                type="button"
+                                className="ghost icon header-window"
+                                onClick={() => replaceOrder([])}
+                                title="Reset the panel order to the chain order"
+                                aria-label="Reset the panel order to the chain order"
+                            >
+                                <ResetOrderIcon />
+                            </button>
+                        )}
                         {(isPopup || isSidePanel) && backend.popOut && (
                             <button
                                 type="button"
@@ -314,10 +353,11 @@ function RackWindow({ backend }: { backend: Backend }) {
                     <div className="header-row">
                         <PresetMenu
                             rack={rack}
-                            pins={pins}
-                            onLoad={(next, nextPins) => {
+                            layout={{ pins, order }}
+                            onLoad={(next, layout) => {
                                 actions.setRack(next);
-                                replacePins(nextPins);
+                                replacePins(layout.pins);
+                                replaceOrder(layout.order);
                             }}
                         />
                         <div className="header-separator" aria-hidden="true" />
@@ -342,7 +382,9 @@ function RackWindow({ backend }: { backend: Backend }) {
                     </div>
                 </header>
                 <div className="body">
-                    <main className={`main ${stacked ? 'stacked' : ''}`}>
+                    <main
+                        className={`main ${stacked ? 'stacked' : ''} ${reorder.dragging ? 'reordering' : ''}`}
+                    >
                         <ChainStrip
                             chain={rack.chain}
                             selectedId={selected?.id}
@@ -374,6 +416,25 @@ function RackWindow({ backend }: { backend: Backend }) {
                                             ? {
                                                   pinned: pins.includes(item.id),
                                                   onToggle: () => togglePin(item.id, known),
+                                              }
+                                            : undefined,
+                                    reorder:
+                                        isSidePanel && item && shownIds.length > 1
+                                            ? {
+                                                  grip: {
+                                                      ...reorder.sourceProps(
+                                                          index,
+                                                          item.id,
+                                                          (grip) => grip.closest('.panel-header'),
+                                                      ),
+                                                      onKeyDown: (event) => {
+                                                          if (reorder.keyMove(event, index)) {
+                                                              refocus.current = item.id;
+                                                          }
+                                                      },
+                                                  },
+                                                  target: reorder.targetProps(index),
+                                                  marker: reorder.marker(index),
                                               }
                                             : undefined,
                                 }}

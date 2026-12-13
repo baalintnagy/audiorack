@@ -1,12 +1,13 @@
-import { panelOrder } from './chain';
+import { arrangePanels, isCustomPanelOrder, panelOrder } from './chain';
 import { defaultRack, type RackState } from './effects';
-import { MAX_CHAIN_LENGTH, normalizeRack } from './normalize';
+import { MAX_CHAIN_LENGTH, MAX_PARALLEL_GROUPS, normalizeRack } from './normalize';
 import { MAX_PRESET_NAME } from './presets';
 
 export const RACK_KEY = 'rack';
 export const TAB_RACK_PREFIX = 'tabRack:';
 export const TAB_SCOPE_PREFIX = 'tabScope:';
 export const PANEL_PINS_PREFIX = 'panelPins:';
+export const PANEL_ORDER_PREFIX = 'panelOrder:';
 export const PRESETS_KEY = 'userPresets';
 /** The tabs being processed, kept in `chrome.storage.session` by the background worker. */
 export const SESSIONS_KEY = 'sessions';
@@ -22,6 +23,8 @@ export interface UserPreset {
     rack: RackState;
     /** Items of `rack` pinned open in the side panel when the preset was saved. */
     pins?: string[];
+    /** The side panel's custom panel order when the preset was saved; absent for chain order. */
+    order?: string[];
 }
 
 /** `local` persists across browser restarts; `session` is cleared when the browser closes. */
@@ -158,17 +161,23 @@ export async function setTabScope(tabId: number, scope: RackScope, rack: RackSta
     await tabRackStore(tabId).clear();
 }
 
-function panelPinsKey(tabId: number): string {
-    return `${PANEL_PINS_PREFIX}${tabId}`;
-}
-
-/** Validates an untrusted list of pinned item ids: unique, non-empty strings. */
-export function normalizePins(raw: unknown): string[] {
+/** Validates an untrusted list of item ids: unique, non-empty strings, at most `limit`. */
+function normalizeIds(raw: unknown, limit: number): string[] {
     if (!Array.isArray(raw)) {
         return [];
     }
     const ids = raw.filter((id): id is string => typeof id === 'string' && id.length > 0);
-    return [...new Set(ids)].slice(0, MAX_CHAIN_LENGTH);
+    return [...new Set(ids)].slice(0, limit);
+}
+
+/** Validates an untrusted list of pinned item ids: unique, non-empty strings. */
+export function normalizePins(raw: unknown): string[] {
+    return normalizeIds(raw, MAX_CHAIN_LENGTH);
+}
+
+/** Validates an untrusted custom panel order: unique, non-empty strings. */
+export function normalizePanelOrder(raw: unknown): string[] {
+    return normalizeIds(raw, MAX_CHAIN_LENGTH + MAX_PARALLEL_GROUPS);
 }
 
 /** Validates the pins saved with a preset, keeping only items of its rack, in chain order. */
@@ -177,40 +186,71 @@ export function presetPins(rack: RackState, raw: unknown): string[] {
 }
 
 /**
- * The ids of the items pinned open in the tab's side panel, in the order they were pinned, or
- * `undefined` while nothing was pinned or unpinned in the tab yet.
+ * Validates the panel order saved with a preset: every item of its rack, or an empty list when
+ * the order is missing or places the items in chain order anyway.
  */
-export async function loadPanelPins(tabId: number): Promise<string[] | undefined> {
-    const raw = await read('session', panelPinsKey(tabId));
-    return raw === undefined ? undefined : normalizePins(raw);
+export function presetPanelOrder(rack: RackState, raw: unknown): string[] {
+    const order = normalizePanelOrder(raw);
+    return isCustomPanelOrder(rack.chain, order) ? arrangePanels(rack.chain, order) : [];
 }
 
-/** Saves the tab's pins; an empty list is kept, so the tab stays without pins. */
-export function savePanelPins(tabId: number, ids: string[]): Promise<void> {
-    return write('session', panelPinsKey(tabId), ids);
-}
-
-/** Reports pin changes made by other extension pages of the tab, such as the popup. */
-export function subscribePanelPins(tabId: number, listener: (ids: string[]) => void): () => void {
-    if (!extensionArea('session')) {
-        return () => {};
-    }
-    const key = panelPinsKey(tabId);
-    const handler = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
-        const change = changes[key];
-        if (area === 'session' && change) {
-            listener(normalizePins(change.newValue));
-        }
+/** A list of item ids that belongs to a tab, in `chrome.storage.session`. */
+function tabList(prefix: string, tabId: number, normalize: (raw: unknown) => string[]) {
+    const key = `${prefix}${tabId}`;
+    return {
+        /** The stored list, or `undefined` while nothing was stored for the tab yet. */
+        async load(): Promise<string[] | undefined> {
+            const raw = await read('session', key);
+            return raw === undefined ? undefined : normalize(raw);
+        },
+        /** Saves the list; an empty list is kept, unlike a list that was never stored. */
+        save(ids: string[]): Promise<void> {
+            return write('session', key, ids);
+        },
+        /** Reports changes made by other extension pages of the tab, such as the popup. */
+        subscribe(listener: (ids: string[]) => void): () => void {
+            if (!extensionArea('session')) {
+                return () => {};
+            }
+            const handler = (
+                changes: Record<string, chrome.storage.StorageChange>,
+                area: string,
+            ) => {
+                const change = changes[key];
+                if (area === 'session' && change) {
+                    listener(normalize(change.newValue));
+                }
+            };
+            chrome.storage.onChanged.addListener(handler);
+            return () => chrome.storage.onChanged.removeListener(handler);
+        },
+        clear(): Promise<void> {
+            return remove('session', key);
+        },
     };
-    chrome.storage.onChanged.addListener(handler);
-    return () => chrome.storage.onChanged.removeListener(handler);
+}
+
+export type TabList = ReturnType<typeof tabList>;
+
+/**
+ * The ids of the items pinned open in the tab's side panel, in the order they were pinned;
+ * `load` gives `undefined` while nothing was pinned or unpinned in the tab yet.
+ */
+export function panelPinsStore(tabId: number): TabList {
+    return tabList(PANEL_PINS_PREFIX, tabId, normalizePins);
+}
+
+/** The tab's custom side panel order; empty or never stored means chain order. */
+export function panelOrderStore(tabId: number): TabList {
+    return tabList(PANEL_ORDER_PREFIX, tabId, normalizePanelOrder);
 }
 
 /** Drops everything stored for a closed tab. */
 export async function forgetTab(tabId: number) {
     await tabRackStore(tabId).clear();
     await remove('session', tabScopeKey(tabId));
-    await remove('session', panelPinsKey(tabId));
+    await panelPinsStore(tabId).clear();
+    await panelOrderStore(tabId).clear();
 }
 
 export async function loadUserPresets(): Promise<UserPreset[]> {
@@ -220,7 +260,7 @@ export async function loadUserPresets(): Promise<UserPreset[]> {
     }
     return raw
         .filter(
-            (item): item is { name: string; rack: unknown; pins?: unknown } =>
+            (item): item is { name: string; rack: unknown; pins?: unknown; order?: unknown } =>
                 typeof item === 'object' &&
                 item !== null &&
                 typeof (item as { name?: unknown }).name === 'string',
@@ -228,10 +268,12 @@ export async function loadUserPresets(): Promise<UserPreset[]> {
         .map((item) => {
             const rack = normalizeRack(item.rack);
             const pins = presetPins(rack, item.pins);
+            const order = presetPanelOrder(rack, item.order);
             return {
                 name: item.name.slice(0, MAX_PRESET_NAME),
                 rack,
                 ...(pins.length > 0 ? { pins } : {}),
+                ...(order.length > 0 ? { order } : {}),
             };
         });
 }

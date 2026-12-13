@@ -40,6 +40,11 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: DependencyLi
             const ratio = window.devicePixelRatio || 1;
             const width = canvas.clientWidth;
             const height = canvas.clientHeight;
+            // A hidden canvas, such as one in a panel collapsed while panels are moved, has
+            // nothing to draw on; it redraws when it is resized back.
+            if (width === 0 || height === 0) {
+                return;
+            }
             if (canvas.width !== Math.round(width * ratio)) {
                 canvas.width = Math.round(width * ratio);
             }

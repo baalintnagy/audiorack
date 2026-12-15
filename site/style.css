@@ -348,8 +348,17 @@ h2 {
 .feature {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    align-items: center;
-    gap: 40px;
+    align-items: start;
+    gap: 28px 40px;
+}
+
+/* A feature's title and lead span both columns, above its text and picture. */
+.feature-head {
+    grid-column: 1 / -1;
+}
+
+.feature-head .section-lead {
+    margin-bottom: 0;
 }
 
 .cards.stacked {
@@ -368,13 +377,13 @@ h2 {
 }
 
 .module h3 {
-    margin: 16px 0 6px;
+    margin: 0 0 12px;
     color: var(--tint);
     font-size: 19px;
 }
 
 .module p {
-    margin: 0;
+    margin: 12px 0 0;
     color: var(--text-dim);
     font-size: 15px;
 }

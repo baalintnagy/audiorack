@@ -137,6 +137,8 @@ function RackWindow({ backend }: { backend: Backend }) {
     const { status, setStatus, store } = useEngine(backend);
     const { rack, scope, canScopeToTab, actions } = useRack(backend);
     const [busy, setBusy] = useState(false);
+    // The capture button blinks when the window opens, until the blink ends or it is clicked.
+    const [blink, setBlink] = useState(true);
     const [selectedId, setSelectedId] = useState<string>();
     // Counts picks in the chain strip, so picking the selected item again still scrolls to it.
     const [picks, setPicks] = useState(0);
@@ -246,11 +248,13 @@ function RackWindow({ backend }: { backend: Backend }) {
                         </div>
                         <button
                             type="button"
-                            className={`capture ${status.active ? 'on' : ''}`}
+                            className={`capture ${status.active ? 'on' : ''} ${blink ? 'blink' : ''}`}
                             disabled={busy}
-                            onClick={() =>
-                                run(() => (status.active ? backend.stop() : backend.start()))
-                            }
+                            onAnimationEnd={() => setBlink(false)}
+                            onClick={() => {
+                                setBlink(false);
+                                void run(() => (status.active ? backend.stop() : backend.start()));
+                            }}
                             title={`${status.active ? 'Stop processing' : 'Process the audio of this tab'}${status.label ? `: ${status.label}` : ''}`}
                         >
                             <PowerIcon />

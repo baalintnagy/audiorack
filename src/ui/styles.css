@@ -407,6 +407,27 @@ button:disabled {
         color 0.2s;
 }
 
+/* Draws the eye to the button when the window opens, until it ends or the button is clicked. */
+.capture.blink {
+    animation: capture-blink 0.6s ease-in-out 0.2s 5;
+}
+
+@keyframes capture-blink {
+    50% {
+        color: #ffd2a8;
+        border-color: var(--accent);
+        box-shadow:
+            0 0 0 1px rgb(255 157 77 / 35%),
+            0 0 18px rgb(255 157 77 / 45%);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .capture.blink {
+        animation: none;
+    }
+}
+
 .capture:hover {
     color: var(--text);
     border-color: #586273;

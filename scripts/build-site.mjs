@@ -111,29 +111,40 @@ if (!demo.includes('<title>AudioRack</title>')) {
 }
 writeFileSync(
     demoPath,
-    demo.replace(
-        '<title>AudioRack</title>',
-        [
-            '<title>AudioRack live demo — try the effect rack in your browser</title>',
-            '<meta name="description" content="Try AudioRack without installing it: EQ, compressors, saturator, limiter and analyzers running on a demo track, right in your browser." />',
-            `<link rel="canonical" href="${SITE_URL}demo/rack.html" />`,
-        ].join('\n        '),
-    ),
+    demo
+        .replace(
+            '<title>AudioRack</title>',
+            [
+                '<title>AudioRack live demo — try the effect rack in your browser</title>',
+                '<meta name="description" content="Try AudioRack without installing it: EQ, compressors, saturator, limiter and analyzers running on a demo track, right in your browser." />',
+                `<link rel="canonical" href="${SITE_URL}demo/rack.html" />`,
+                '<link rel="stylesheet" href="../demo.css" />',
+            ].join('\n        '),
+        )
+        .replace(
+            '<body>',
+            `<body class="demo-page">
+        <header class="demo-intro">
+            <h1>AudioRack live demo</h1>
+            <p>Try the equalizer, compressors, limiter and audio analyzers in your browser.
+                Press <strong>Play demo</strong> to hear the demo track, or choose your own audio
+                file. Audio is processed on your device and is never uploaded.</p>
+            <a href="../">About AudioRack and install the Chrome extension</a>
+        </header>`,
+        ),
 );
 
 // Pages for search engines. A project site cannot point to it from robots.txt, which crawlers
 // read only at the root of the host, so it is submitted in Google Search Console instead.
-const lastModified = new Date().toISOString().slice(0, 10);
+// Omit optional lastmod dates until we can track significant changes per page. A deployment
+// alone does not mean every page changed.
 const pages = ['', 'demo/rack.html', 'privacy.html'];
 writeFileSync(
     resolve(out, 'sitemap.xml'),
     [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-        ...pages.map(
-            (page) =>
-                `  <url><loc>${SITE_URL}${page}</loc><lastmod>${lastModified}</lastmod></url>`,
-        ),
+        ...pages.map((page) => `  <url><loc>${SITE_URL}${page}</loc></url>`),
         '</urlset>',
         '',
     ].join('\n'),

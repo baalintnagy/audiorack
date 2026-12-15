@@ -1,0 +1,32 @@
+body.demo-page {
+    display: flex;
+    flex-direction: column;
+}
+
+.demo-page #root {
+    flex: 1;
+    min-height: 0;
+    height: auto;
+}
+
+.demo-intro {
+    flex-shrink: 0;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--border);
+}
+
+.demo-intro h1 {
+    margin: 0 0 4px;
+    font-size: 18px;
+}
+
+.demo-intro p {
+    max-width: 100ch;
+    margin: 0 0 6px;
+    line-height: 1.5;
+    color: var(--text-dim);
+}
+
+.demo-intro a {
+    color: var(--accent);
+}

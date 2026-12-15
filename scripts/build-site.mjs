@@ -1,6 +1,7 @@
 // Assembles the GitHub Pages site in site-dist/: the static pages from site/, the privacy
 // policy rendered from PRIVACY.md, and the in-browser demo built by `vite build --mode demo`.
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -83,6 +84,22 @@ if (!placeholder.test(template)) {
 }
 const policy = markdownToHtml(readFileSync(resolve(root, 'PRIVACY.md'), 'utf8'));
 writeFileSync(resolve(out, 'privacy.html'), template.replace(placeholder, policy));
+
+// Browsers keep style.css cached across deploys, which leaves new markup unstyled: link it with a
+// hash of its content, so every change is fetched afresh.
+const styleHash = createHash('sha256')
+    .update(readFileSync(resolve(out, 'style.css')))
+    .digest('hex')
+    .slice(0, 10);
+for (const page of ['index.html', 'privacy.html']) {
+    const path = resolve(out, page);
+    const html = readFileSync(path, 'utf8');
+    if (!html.includes('href="style.css"')) {
+        console.error(`site/${page} does not link style.css.`);
+        process.exit(1);
+    }
+    writeFileSync(path, html.replace('href="style.css"', `href="style.css?v=${styleHash}"`));
+}
 
 // The demo is the extension's rack page, which has a bare title: give it its own title,
 // description and canonical address for search engines.

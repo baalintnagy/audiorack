@@ -208,6 +208,13 @@ h1 {
         0 10px 40px rgb(255 110 80 / 60%);
 }
 
+.store-free {
+    margin: 10px 0 0 6px;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 600;
+}
+
 .store-icon {
     flex: none;
 }

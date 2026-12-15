@@ -9,7 +9,7 @@ import {
     type ParallelGroup,
 } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { Toggle } from '../components/Controls';
+import { PlusIcon, Toggle } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';
@@ -159,9 +159,14 @@ export function ParallelEditor({
                     />
                 ))}
                 {group.branches.length < MAX_BRANCHES && (
-                    <button type="button" className="strip-add" onClick={addBranch}>
-                        <span className="add-plus">+</span>
-                        Branch
+                    <button
+                        type="button"
+                        className="strip-add"
+                        onClick={addBranch}
+                        title="Add a branch"
+                        aria-label="Add a branch"
+                    >
+                        <PlusIcon />
                     </button>
                 )}
                 <div className="strip sum">

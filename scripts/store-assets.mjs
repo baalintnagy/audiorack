@@ -65,7 +65,7 @@ const EXTRA_SHOTS = [
 ].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }));
 
 // Renders the demo track with white hiss and a 50 Hz hum into a WAV file and loads it with
-// "Load audio…". Runs in the page, where Vite serves the module that renders the track.
+// the audio file button. Runs in the page, where Vite serves the module that renders the track.
 const LOAD_NOISY_DEMO = `(async () => {
     const { demoTrack } = await import('/src/ui/demo-signal.ts');
     const buffer = await demoTrack();

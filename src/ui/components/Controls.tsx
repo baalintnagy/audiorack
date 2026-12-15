@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
 
+/** With a `label`, the toggle shows an icon as its children and the label is its accessible name. */
 export function Toggle({
     active,
     onChange,
     children,
     title,
+    label,
     color,
     className = '',
 }: {
@@ -12,15 +14,17 @@ export function Toggle({
     onChange: (active: boolean) => void;
     children: ReactNode;
     title?: string;
+    label?: string;
     color?: string;
     className?: string;
 }) {
     return (
         <button
             type="button"
-            className={`toggle ${active ? 'on' : ''} ${className}`}
+            className={`toggle ${label ? 'icon' : ''} ${active ? 'on' : ''} ${className}`}
             aria-pressed={active}
-            title={title}
+            aria-label={label}
+            title={title ?? label}
             style={color ? { ['--toggle-color' as string]: color } : undefined}
             onClick={() => onChange(!active)}
         >
@@ -267,6 +271,123 @@ export function SidePanelIcon() {
             />
             <path d="M10 3v10" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10.5 3.5h3v9h-3z" fill="currentColor" opacity="0.45" />
+        </svg>
+    );
+}
+
+/** A bold plus, sized by the font size, for adding something. */
+export function PlusIcon() {
+    return (
+        <svg className="add-plus" viewBox="0 0 16 16" width="1em" height="1em" aria-hidden="true">
+            <path
+                d="M8 2.5v11M2.5 8h11"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
+/** A snowflake, for holding what a display or measurement shows. */
+export function FreezeIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M8 1.5v13M2.4 4.75l11.2 6.5M2.4 11.25l11.2-6.5M6.2 2.6 8 4.2l1.8-1.6M6.2 13.4 8 11.8l1.8 1.6M2.1 6.8l2.3.7.5-2.3M13.9 9.2l-2.3-.7-.5 2.3M2.1 9.2l2.3-.7.5 2.3M13.9 6.8l-2.3.7-.5-2.3"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+/** An arrow turning back on itself, for returning something to its starting state. */
+export function ResetIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M3 8a5 5 0 1 0 1.6-3.7M4.6 1.8v2.6h2.6"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+/** Parallel lanes joined into a single line, for turning a parallel group into a series chain. */
+export function FlattenIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M1.5 4h3l3 4-3 4h-3M7.5 8h7"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            <path
+                d="M12 5.5 14.5 8 12 10.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+/** A waste bin, for deleting something. */
+export function TrashIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M2.5 4h11M6 4V2.5h4V4M4 4l.7 9.5h6.6L12 4M6.6 6.5v4.5M9.4 6.5v4.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+        </svg>
+    );
+}
+
+/** A record dot, or a stop square while `recording`. */
+export function RecordIcon({ recording }: { recording: boolean }) {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            {recording ? (
+                <rect x="4" y="4" width="8" height="8" rx="1" fill="currentColor" />
+            ) : (
+                <circle cx="8" cy="8" r="4.5" fill="currentColor" />
+            )}
+        </svg>
+    );
+}
+
+/** A note, for opening an audio file. */
+export function AudioFileIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M6 12V3l7-1.5v9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+            />
+            <ellipse cx="4.2" cy="12.2" rx="2" ry="1.6" fill="currentColor" />
+            <ellipse cx="11.2" cy="10.7" rx="2" ry="1.6" fill="currentColor" />
         </svg>
     );
 }

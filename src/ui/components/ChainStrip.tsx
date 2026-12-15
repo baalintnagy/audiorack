@@ -500,7 +500,7 @@ export function ChainStrip({
                     ),
                 )}
                 {chain.length === 0 && (
-                    <div className="chain-empty">No effects yet — add one with + Add above</div>
+                    <div className="chain-empty">No effects yet — add one with + above</div>
                 )}
                 <div className="chain-io">OUT</div>
             </div>

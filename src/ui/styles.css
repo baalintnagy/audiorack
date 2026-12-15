@@ -109,20 +109,12 @@ html.side-panel .header-row {
 
     /* Room for the preset buttons: no caption on the dropdown and only + on Add. */
     html.side-panel .preset-caption,
-    html.side-panel .add-button > :not(.add-plus) {
-        display: none;
-    }
-
     html.side-panel .header-row > .preset-menu {
         min-width: 150px;
     }
 
     html.side-panel .preset-button {
         grid-template-columns: 1fr auto;
-    }
-
-    html.side-panel .add-button {
-        padding: 0 9px;
     }
 }
 
@@ -192,6 +184,13 @@ html.side-panel .main.stacked .mixer {
 
 html.side-panel .main.stacked .panel.selected {
     border-color: color-mix(in srgb, var(--effect-color) 60%, var(--border));
+}
+
+/* The buttons at the end of a panel header, spaced like the preset buttons. */
+.panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
 }
 
 .pin-button.on {
@@ -491,6 +490,20 @@ button:disabled {
 
 .ghost.small.icon {
     width: 24px;
+}
+
+/* A toggle that shows only an icon. */
+.toggle.icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    min-width: 0;
+    padding: 0;
+}
+
+.toggle.small.icon {
+    width: 24px;
+    padding: 0;
 }
 
 /* A toggle sized to sit among small buttons, as in a panel header, keeping room for its label. */
@@ -1128,21 +1141,29 @@ button:disabled {
 }
 
 .add-button {
-    display: flex;
-    align-items: center;
-    gap: 5px;
+    display: grid;
+    place-items: center;
+    width: 32px;
     height: 30px;
-    padding: 0 12px 0 10px;
+    padding: 0;
+}
+
+.ghost.add-button:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ghost.add-button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
 }
 
 .add-plus {
-    font-size: 20px;
-    line-height: 1;
+    display: block;
+    flex: none;
+    font-size: 16px;
     color: var(--accent);
-}
-
-.add-button .add-plus {
-    font-size: 18px;
 }
 
 /* Parallel groups in the chain */
@@ -1312,7 +1333,7 @@ button:disabled {
 }
 
 .lane-add .add-plus {
-    font-size: 14px;
+    font-size: 11px;
 }
 
 .lane-add:disabled {
@@ -1620,6 +1641,10 @@ button:disabled {
 
 .band-chip.add {
     border-style: dashed;
+}
+
+.band-chip.add .add-plus {
+    font-size: 12px;
 }
 
 .band-chip-index {
@@ -1981,6 +2006,12 @@ button:disabled {
     display: flex;
     align-items: center;
     gap: 6px;
+}
+
+.denoiser-learn-toggle.on {
+    width: auto;
+    padding: 0 8px;
+    grid-auto-flow: column;
 }
 
 .denoiser-seconds {

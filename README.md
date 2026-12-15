@@ -5,6 +5,19 @@
 A Chrome extension that routes the audio of a browser tab through a configurable chain of
 effects, with a dark, analyzer-driven interface inspired by modern plug-in suites.
 
+![The equalizer curve on a live spectrum](store/screenshots/1-equalizer.jpg)
+
+<table>
+    <tr>
+        <td><img src="store/screenshots/2-compressor.jpg" alt="Compressor transfer curve and gain-reduction history"></td>
+        <td><img src="store/screenshots/3-spectrogram.jpg" alt="Spectrogram of the demo track"></td>
+    </tr>
+    <tr>
+        <td align="center">Compressor</td>
+        <td align="center">Spectrogram</td>
+    </tr>
+</table>
+
 ## Effects
 
 | Effect       | What it does                                                                                                                           |
@@ -22,6 +35,49 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
 | Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                            |
 | Bass Booster | Low shelf boost plus a harmonic enhancer that suggests bass on small speakers, optional rumble filter and mono bass.                   |
 
+<table>
+    <tr>
+        <td><img src="site/images/limiter.jpg" alt="Limiter"></td>
+        <td><img src="site/images/leveler.jpg" alt="Leveler"></td>
+        <td><img src="site/images/multiband.jpg" alt="Multiband compressor"></td>
+    </tr>
+    <tr>
+        <td align="center">Limiter</td>
+        <td align="center">Leveler</td>
+        <td align="center">Multiband</td>
+    </tr>
+    <tr>
+        <td><img src="site/images/saturator.jpg" alt="Saturator"></td>
+        <td><img src="site/images/gate.jpg" alt="Gate"></td>
+        <td><img src="site/images/filter.jpg" alt="Filter"></td>
+    </tr>
+    <tr>
+        <td align="center">Saturator</td>
+        <td align="center">Gate</td>
+        <td align="center">Filter</td>
+    </tr>
+    <tr>
+        <td><img src="site/images/deesser.jpg" alt="De-esser"></td>
+        <td><img src="site/images/denoiser.jpg" alt="Denoiser"></td>
+        <td><img src="site/images/utility.jpg" alt="Utility"></td>
+    </tr>
+    <tr>
+        <td align="center">De-esser</td>
+        <td align="center">Denoiser</td>
+        <td align="center">Utility</td>
+    </tr>
+    <tr>
+        <td><img src="site/images/bass-booster.jpg" alt="Bass Booster"></td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td align="center">Bass Booster</td>
+        <td></td>
+        <td></td>
+    </tr>
+</table>
+
 ### Analyzers
 
 Analyzers are pass-through modules: insert them anywhere in the chain to see the signal at
@@ -34,9 +90,23 @@ that point (for example one before and one after the EQ).
 | Stereo Image | Goniometer with persistence and auto zoom next to the image by frequency; correlation, balance and width; freeze.      |
 | Loudness     | EBU R128 meter: momentary, short-term, gated integrated loudness, loudness range, 4× oversampled true peak and freeze. |
 
+<table>
+    <tr>
+        <td><img src="site/images/spectrum.jpg" alt="Spectrum analyzer"></td>
+        <td><img src="site/images/stereo.jpg" alt="Stereo image analyzer"></td>
+        <td><img src="site/images/loudness.jpg" alt="Loudness meter"></td>
+    </tr>
+    <tr>
+        <td align="center">Spectrum</td>
+        <td align="center">Stereo Image</td>
+        <td align="center">Loudness</td>
+    </tr>
+</table>
+
 The Loudness analyzer follows ITU-R BS.1770-4 and EBU Tech 3341/3342 (K-weighting, 400 ms gating
 blocks with absolute and relative gates, short-term values for the range). Integrated loudness,
-range and the maxima cover everything played through the rack since the last **Reset**; the
+range and the maxima cover everything played through the rack since its last reset (the ↺
+button under Measurement); the
 history shows the last minute against a target (−14, −16, −23 or −24 LUFS, or any value).
 
 The chain can be reordered by dragging slots, each effect can be bypassed (with a short crossfade),
@@ -50,12 +120,32 @@ Enter loads the first match.
 
 The header has two rows. The first holds the **Process tab** button with the tab's title, the
 **This tab / All tabs** switch and the window buttons (dock in the side panel, open in a larger
-window). The second holds the preset menu with its save, export and import buttons, **Add**, and
-the bypass button for the whole rack at the end.
+window). The second holds the preset menu with its save, export and import buttons, **+** to add
+an effect, and the bypass button for the whole rack at the end.
+
+### Buttons
+
+Buttons show an icon only; hover one for its name and what it does.
+
+| Button        | Where                     | What it does                                                            |
+| ------------- | ------------------------- | ----------------------------------------------------------------------- |
+| **+**         | Header, EQ bands, mixer   | Adds an effect, an EQ band or a parallel branch.                        |
+| Snowflake     | Analyzer header, Denoiser | Freezes what an analyzer shows (it keeps measuring) or the noise floor. |
+| ↺             | Effect header, Loudness   | Resets the effect's settings, or starts the loudness readings over.     |
+| Merging lanes | Parallel group header     | Flattens the group into its effects in series.                          |
+| Bin           | EQ band, Denoiser         | Deletes the selected band, or forgets the learned noise profile.        |
+| ● / ■         | Denoiser                  | Starts and stops learning the noise profile.                            |
+| Pin, pop-out  | Effect and group header   | Keeps a panel open in the side panel, or opens it in its own window.    |
+| Bypass        | Header, pop-out window    | Bypasses the whole rack, or the item shown in a pop-out window.         |
+| Note          | Header (demo only)        | Plays a local audio file instead of the demo track.                     |
+
+Toggles that set a parameter, such as Solo, Mute, Listen or Auto, keep their names.
 
 ### Parallel groups
 
-Add **Parallel** from the “+ Add” menu to split the signal into two to four branches. Every branch
+![A parallel group's mixer](site/images/parallel.jpg)
+
+Add **Parallel** from the **+** menu to split the signal into two to four branches. Every branch
 receives the same input, runs its own serial chain and is summed back; an empty branch carries
 the dry signal (a compressor next to it gives parallel compression). Selecting the group shows a
 small mixer: per branch a fader with a post-fader meter, pan, mute, solo and polarity invert, plus
@@ -77,23 +167,24 @@ is not shown in demo mode.
 
 Every effect and group has an accent color for its chain slot, panel and graphs. Click the color
 dot in front of its name to pick another one from the palette, the color picker or a hex code;
-**Default** restores the original. Colors belong to each item in the chain, so two equalizers
+the ↺ button next to the default swatch restores the original. Colors belong to each item in the chain, so two equalizers
 can have different colors, and they are saved with the rack and in presets.
 
 ### Pop-out windows
 
 The pop-out button in an effect's or group's header opens it in a window of its own, so several
 can be watched side by side: the spectrogram next to the compressor, say. Pop-out windows edit
-the same rack as the main window and follow its changes, have their own **Bypass** toggle, and
+the same rack as the main window and follow its changes, have their own bypass toggle, and
 come back to life when processing is started from another window. Pressing the button again
 focuses the open window. Pop-out windows exist only in the extension, not in demo mode.
 
 ### Side panel
 
+![The rack docked in the side panel](site/images/side-panel.jpg)
+
 The side panel button in the rack header docks the tab's rack in Chrome's side panel, next to the
 page. The panel belongs to that tab: it hides when you switch to another tab and comes back when
-you return. In a narrow panel the header keeps its two rows (with only the logo and a **+** for
-Add), controls wrap and the master meters move below the rack. The pop-out button in the panel moves the rack to a window and closes the panel.
+you return. In a narrow panel the header keeps its two rows (with only the logo), controls wrap and the master meters move below the rack. The pop-out button in the panel moves the rack to a window and closes the panel.
 
 The pin button in an effect's or group's header keeps it open in the panel. Open panels follow
 the chain strip: left to right, and a parallel group before the effects of its branches, top to
@@ -192,7 +283,7 @@ npm run dev
 
 `npm run dev` serves the UI at `http://127.0.0.1:5173/rack.html` in **demo mode**: outside the
 extension the rack runs in the page itself with a generated drum & bass demo track, or with a local audio file
-via “Load audio…”. Add `?panel=side` (`rack.html?panel=side`) to preview the side panel layout,
+via the note button. Add `?panel=side` (`rack.html?panel=side`) to preview the side panel layout,
 pins included, in a narrow window.
 
 ```bash

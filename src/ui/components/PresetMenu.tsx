@@ -389,8 +389,13 @@ export function PresetMenu({
                                     event.key === 'Escape' && setNaming(undefined)
                                 }
                             />
-                            <button type="submit" className="ghost">
-                                Save
+                            <button
+                                type="submit"
+                                className="ghost icon"
+                                title="Save the preset"
+                                aria-label="Save the preset"
+                            >
+                                <SaveIcon />
                             </button>
                         </form>
                     )}

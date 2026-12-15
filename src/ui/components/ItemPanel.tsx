@@ -15,7 +15,17 @@ import { ParallelEditor } from '../editors/ParallelEditor';
 import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../telemetry';
 import type { RackActions } from '../useRack';
 import { ColorPicker } from './ColorPicker';
-import { ContinuousIcon, GripIcon, PinIcon, PopOutIcon, Toggle } from './Controls';
+import {
+    BypassIcon,
+    ContinuousIcon,
+    FlattenIcon,
+    FreezeIcon,
+    GripIcon,
+    PinIcon,
+    PopOutIcon,
+    ResetIcon,
+    Toggle,
+} from './Controls';
 
 /**
  * Moving a panel among those stacked in the side panel: `grip` goes on the handle in its header,
@@ -56,9 +66,11 @@ function WindowControls({
                 active={item.bypass}
                 onChange={() => actions.toggleBypass(item.id)}
                 color="#ff5e7a"
+                label="Bypass"
                 title="Compare with the signal skipping this item"
+                className="small"
             >
-                Bypass
+                <BypassIcon />
             </Toggle>
         );
     }
@@ -128,8 +140,10 @@ function PanelHeader({
             <span className="panel-description">{info.description}</span>
             {item.bypass && <span className="badge">Bypassed</span>}
             <div className="header-spacer" />
-            {children}
-            <WindowControls item={item} placement={placement} actions={actions} />
+            <div className="panel-actions">
+                {children}
+                <WindowControls item={item} placement={placement} actions={actions} />
+            </div>
         </div>
     );
 }
@@ -191,15 +205,18 @@ function EffectPanel({
                         active={frozen}
                         onChange={onFreeze}
                         color={itemColor(effect)}
+                        label="Freeze"
                         title="Hold what the analyzer shows; it keeps measuring"
                         className="small"
                     >
-                        Freeze
+                        <FreezeIcon />
                     </Toggle>
                 )}
                 <button
                     type="button"
-                    className="ghost small"
+                    className="ghost small icon"
+                    title="Reset the settings to their defaults"
+                    aria-label="Reset the settings to their defaults"
                     onClick={() =>
                         actions.updateEffect(
                             effect.id,
@@ -208,7 +225,7 @@ function EffectPanel({
                         )
                     }
                 >
-                    Reset
+                    <ResetIcon />
                 </button>
             </PanelHeader>
             <TelemetryContext.Provider value={telemetry}>
@@ -252,7 +269,7 @@ export function ItemPanel({
             {!item && (
                 <div className="empty">
                     <p>The rack is empty.</p>
-                    <p>Use “+ Add” to insert an effect, or pick a preset.</p>
+                    <p>Use “+” to add an effect, or pick a preset.</p>
                 </div>
             )}
             {item && isParallelGroup(item) && (
@@ -260,11 +277,12 @@ export function ItemPanel({
                     <PanelHeader item={item} placement={placement} actions={actions}>
                         <button
                             type="button"
-                            className="ghost small"
+                            className="ghost small icon"
                             onClick={() => actions.ungroup(item.id)}
-                            title="Replace the group with its effects in series"
+                            title="Flatten: replace the group with its effects in series"
+                            aria-label="Flatten the group into a series chain"
                         >
-                            Flatten
+                            <FlattenIcon />
                         </button>
                     </PanelHeader>
                     <ParallelEditor

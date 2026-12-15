@@ -10,6 +10,7 @@ import {
 import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../shared/spectrum';
 import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
+import { NO_READING, useMissedFrames } from '../display/history';
 import { formatFrequency } from '../format';
 import { css, withAlpha } from '../graph';
 import { useTelemetry } from '../telemetry';
@@ -21,6 +22,15 @@ const COLUMNS = 480;
 const SILENT_COLUMN = new Array<number>(SPECTROGRAM_BINS).fill(SILENCE_DB);
 const FREQUENCIES = logFrequencies(SPECTROGRAM_BINS);
 const LABELS = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
+/**
+ * Columns without a frame, such as while the page was hidden, are hatched rather than drawn as
+ * silence: the audio went on, it just was not measured. Stripes run diagonally, so they cannot
+ * be taken for a tone or a click.
+ */
+const GAP_STRIPE_PERIOD = 8;
+const GAP_STRIPE_WIDTH = 2;
+const GAP_BACKGROUND = [0, 0, 0];
+const GAP_STRIPE = [52, 56, 64];
 
 const PALETTE_STOPS: Record<SpectrogramParams['palette'], number[][]> = {
     magma: [
@@ -77,7 +87,10 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
     const palette = useMemo(() => buildPalette(p.palette), [p.palette]);
     const history = useRef({
         values: new Float32Array(COLUMNS * SPECTROGRAM_BINS).fill(SILENCE_DB),
+        /** The ring slot the next column goes into, which holds the oldest one. */
         column: 0,
+        /** How many columns were ever added, for the hatching of gaps to line up. */
+        total: 0,
     });
     const image = useMemo(() => {
         const canvas = document.createElement('canvas');
@@ -87,46 +100,83 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
         return { canvas, context, pixels: context.createImageData(COLUMNS, SPECTROGRAM_BINS) };
     }, []);
 
-    const paintColumn = (source: number, target: number) => {
+    /** Paints ring slot `source`, the `index`th column ever added, at image column `target`. */
+    const paintColumn = (source: number, target: number, index: number) => {
         const { values } = history.current;
         const { pixels } = image;
         const span = Math.max(1, p.ceilingDb - p.floorDb);
+        const gap = Number.isNaN(values[source * SPECTROGRAM_BINS]);
         for (let bin = 0; bin < SPECTROGRAM_BINS; bin++) {
-            const level = tilted(values[source * SPECTROGRAM_BINS + bin], FREQUENCIES[bin], p.tilt);
-            const shade = Math.round(Math.min(1, Math.max(0, (level - p.floorDb) / span)) * 255);
-            const offset = ((SPECTROGRAM_BINS - 1 - bin) * COLUMNS + target) * 4;
-            pixels.data[offset] = palette[shade * 3];
-            pixels.data[offset + 1] = palette[shade * 3 + 1];
-            pixels.data[offset + 2] = palette[shade * 3 + 2];
+            const row = SPECTROGRAM_BINS - 1 - bin;
+            const offset = (row * COLUMNS + target) * 4;
+            let color: ArrayLike<number> = GAP_BACKGROUND;
+            let at = 0;
+            if (gap) {
+                const phase =
+                    (((index + row) % GAP_STRIPE_PERIOD) + GAP_STRIPE_PERIOD) % GAP_STRIPE_PERIOD;
+                color = phase < GAP_STRIPE_WIDTH ? GAP_STRIPE : GAP_BACKGROUND;
+            } else {
+                const level = tilted(
+                    values[source * SPECTROGRAM_BINS + bin],
+                    FREQUENCIES[bin],
+                    p.tilt,
+                );
+                color = palette;
+                at = Math.round(Math.min(1, Math.max(0, (level - p.floorDb) / span)) * 255) * 3;
+            }
+            pixels.data[offset] = color[at];
+            pixels.data[offset + 1] = color[at + 1];
+            pixels.data[offset + 2] = color[at + 2];
             pixels.data[offset + 3] = 255;
         }
     };
 
     /** Repaints the whole image so the newest column is at the right edge. */
     const repaint = () => {
-        const { column } = history.current;
+        const { column, total } = history.current;
         for (let x = 0; x < COLUMNS; x++) {
-            paintColumn((column + x) % COLUMNS, x);
+            paintColumn((column + x) % COLUMNS, x, total - COLUMNS + x);
         }
         image.context.putImageData(image.pixels, 0, 0);
     };
 
     useEffect(repaint, [palette, p.floorDb, p.ceilingDb, p.tilt]);
 
-    useTelemetry((telemetry) => {
+    const missedFrames = useMissedFrames();
+    useTelemetry((telemetry, frames) => {
+        const h = history.current;
+        // Frames missed meanwhile leave a gap, so the display keeps to time, unless it runs on
+        // continuously.
+        const missed = Math.min(missedFrames(frames), COLUMNS);
+        for (let gap = 0; gap < missed; gap++) {
+            h.values.fill(
+                NO_READING,
+                h.column * SPECTROGRAM_BINS,
+                (h.column + 1) * SPECTROGRAM_BINS,
+            );
+            h.column = (h.column + 1) % COLUMNS;
+        }
         // Without readings, as while bypassed, time keeps scrolling by in silence.
         const readings = telemetry.meters.effects[effect.id];
         const data = readings?.length === SPECTROGRAM_BINS ? readings : SILENT_COLUMN;
-        const h = history.current;
         h.values.set(data, h.column * SPECTROGRAM_BINS);
         h.column = (h.column + 1) % COLUMNS;
-        // Scroll the existing pixels left by one column and paint the newest at the edge.
+        h.total += missed + 1;
+        const added = missed + 1;
+        if (added >= COLUMNS) {
+            repaint();
+            return;
+        }
+        // Scroll the existing pixels left and paint the new columns at the edge.
         const { pixels } = image;
         for (let row = 0; row < SPECTROGRAM_BINS; row++) {
             const start = row * COLUMNS * 4;
-            pixels.data.copyWithin(start, start + 4, start + COLUMNS * 4);
+            pixels.data.copyWithin(start, start + added * 4, start + COLUMNS * 4);
         }
-        paintColumn((h.column + COLUMNS - 1) % COLUMNS, COLUMNS - 1);
+        for (let k = 0; k < added; k++) {
+            const source = (h.column - added + k + COLUMNS) % COLUMNS;
+            paintColumn(source, COLUMNS - added + k, h.total - added + k);
+        }
         image.context.putImageData(pixels, 0, 0);
     });
 

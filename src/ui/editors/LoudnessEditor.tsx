@@ -5,7 +5,7 @@ import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { formatLoudness } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
-import { drawLevelGrid, strokeHistory } from '../display/history';
+import { drawLevelGrid, skipHistory, strokeHistory, useMissedFrames } from '../display/history';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
 import { css, withAlpha } from '../graph';
@@ -229,9 +229,11 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
         shortTerm: new Float32Array(HISTORY_LENGTH).fill(-120),
         position: 0,
     });
-    useTelemetry((telemetry) => {
+    const missedFrames = useMissedFrames();
+    useTelemetry((telemetry, frames) => {
         const data = telemetry.meters.effects[effect.id];
         const h = history.current;
+        h.position = skipHistory([h.momentary, h.shortTerm], h.position, missedFrames(frames));
         if (!data || data.length <= LOUDNESS_FIELDS.seconds) {
             // Without readings, as while bypassed, nothing is measured: the readouts clear and
             // the history runs on in silence.

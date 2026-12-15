@@ -10,7 +10,7 @@ import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../
 import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { css, withAlpha } from '../graph';
-import { useTelemetry } from '../telemetry';
+import { settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
 
@@ -61,8 +61,11 @@ function FrequencyImage({ id }: { id: string }) {
             correlation: 1,
         })),
     );
-    useTelemetry((telemetry) => {
+    useTelemetry((telemetry, frames) => {
         const readings = telemetry.meters.effects[id];
+        // After missed frames, every band has moved as far as that time would have taken it.
+        const fall = settle(0.25, frames);
+        const follow = settle(0.3, frames);
         const complete =
             readings !== undefined &&
             readings.length >= STEREO_FIELDS.bands + STEREO_BANDS * STEREO_BAND_FIELDS.size;
@@ -73,10 +76,10 @@ function FrequencyImage({ id }: { id: string }) {
                 complete ? readings[start + offset] : SILENT_BAND[offset];
             const level = field(STEREO_BAND_FIELDS.level);
             // Fast rise, slower fall, like a meter.
-            band.level = level > band.level ? level : band.level + (level - band.level) * 0.25;
-            band.position += (field(STEREO_BAND_FIELDS.position) - band.position) * 0.3;
-            band.width += (field(STEREO_BAND_FIELDS.width) - band.width) * 0.3;
-            band.correlation += (field(STEREO_BAND_FIELDS.correlation) - band.correlation) * 0.3;
+            band.level = level > band.level ? level : band.level + (level - band.level) * fall;
+            band.position += (field(STEREO_BAND_FIELDS.position) - band.position) * follow;
+            band.width += (field(STEREO_BAND_FIELDS.width) - band.width) * follow;
+            band.correlation += (field(STEREO_BAND_FIELDS.correlation) - band.correlation) * follow;
         });
     });
     const ref = useCanvas(({ ctx, width, height }) => {
@@ -181,19 +184,23 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
     const size = useRef({ width: 0, height: 0 });
     const trail = useMemo(() => document.createElement('canvas'), []);
 
-    useTelemetry((telemetry) => {
+    useTelemetry((telemetry, frames) => {
         const latest = telemetry.meters.effects[effect.id];
+        // After missed frames, the meters, gain and trace have moved on as far as that time
+        // would have taken them.
+        const follow = settle(0.3, frames);
         // Without readings, as while bypassed, the meters settle at zero and the trace fades out.
         const data =
             latest !== undefined && latest.length > STEREO_FIELDS.points ? latest : undefined;
         const r = readings.current;
-        r.correlation += ((data?.[STEREO_FIELDS.correlation] ?? 0) - r.correlation) * 0.3;
-        r.balance += ((data?.[STEREO_FIELDS.balance] ?? 0) - r.balance) * 0.3;
-        r.width += ((data?.[STEREO_FIELDS.width] ?? 0) - r.width) * 0.3;
+        r.correlation += ((data?.[STEREO_FIELDS.correlation] ?? 0) - r.correlation) * follow;
+        r.balance += ((data?.[STEREO_FIELDS.balance] ?? 0) - r.balance) * follow;
+        r.width += ((data?.[STEREO_FIELDS.width] ?? 0) - r.width) * follow;
         if (data) {
             const peak = data[STEREO_FIELDS.peak];
             const target = p.autoGain ? Math.min(30, 0.85 / Math.max(peak, 0.03)) : 1;
-            gain.current += (target - gain.current) * (target < gain.current ? 0.5 : 0.05);
+            gain.current +=
+                (target - gain.current) * settle(target < gain.current ? 0.5 : 0.05, frames);
         }
 
         const { width, height } = size.current;
@@ -207,7 +214,8 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
         const ctx = trail.getContext('2d')!;
         // Fade older traces according to the persistence setting.
         ctx.globalCompositeOperation = 'destination-out';
-        ctx.fillStyle = `rgb(0 0 0 / ${Math.round((1 - (p.persistence / 100) * 0.92) * 100)}%)`;
+        const fade = settle(1 - (p.persistence / 100) * 0.92, frames);
+        ctx.fillStyle = `rgb(0 0 0 / ${Math.round(fade * 100)}%)`;
         ctx.fillRect(0, 0, width, height);
         if (!data) {
             ctx.globalCompositeOperation = 'source-over';

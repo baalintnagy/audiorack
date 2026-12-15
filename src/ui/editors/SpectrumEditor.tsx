@@ -51,17 +51,18 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
     const display = useRef(new Float32Array(SPECTRUM_BINS).fill(SILENCE_DB));
     const peaks = useRef(new Float32Array(SPECTRUM_BINS).fill(SILENCE_DB));
 
-    useTelemetry((telemetry) => {
+    useTelemetry((telemetry, frames) => {
         // Without readings, as while bypassed, the spectrum falls away as it does in silence.
+        // After missed frames it has fallen as far as that time would have taken it.
         const readings = telemetry.meters.effects[effect.id];
         const data = readings?.length === SPECTRUM_BINS ? readings : SILENT_SPECTRUM;
         // Rise instantly, fall according to the smoothing setting.
-        const keep = Math.min(0.97, (p.smoothing / 100) * 0.97);
+        const keep = Math.pow(Math.min(0.97, (p.smoothing / 100) * 0.97), frames);
         data.forEach((value, index) => {
             const previous = display.current[index];
             display.current[index] =
                 value > previous ? value : previous * keep + value * (1 - keep);
-            peaks.current[index] = Math.max(value, peaks.current[index] - PEAK_FALL_DB);
+            peaks.current[index] = Math.max(value, peaks.current[index] - PEAK_FALL_DB * frames);
         });
     });
 

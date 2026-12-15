@@ -196,6 +196,38 @@ export function PinIcon({ pinned }: { pinned: boolean }) {
     );
 }
 
+/**
+ * A trace over time, for history displays running on without gaps; while `continuous` is off it
+ * breaks for the time they did not see.
+ */
+export function ContinuousIcon({ continuous }: { continuous: boolean }) {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d={
+                    continuous
+                        ? 'M1.5 10 4 6.5l2.5 3 3-5 2.5 4 3-2'
+                        : 'M1.5 10 4 6.5l2 2.4M10.2 5.7l1.8 2.8 2.5-1.7'
+                }
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+            />
+            {!continuous && (
+                <path
+                    d="M7.2 12.5h1.6"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    strokeLinecap="round"
+                    opacity="0.6"
+                />
+            )}
+        </svg>
+    );
+}
+
 /** A list with an arrow turning back, for putting the panels back in chain order. */
 export function ResetOrderIcon() {
     return (

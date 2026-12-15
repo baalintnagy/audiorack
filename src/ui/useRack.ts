@@ -33,6 +33,8 @@ export interface RackActions {
     toggleBypass: (id: string) => void;
     /** Sets the accent color of an item; undefined restores its default. */
     setColor: (id: string, color: string | undefined) => void;
+    /** Makes an effect's history displays run on without gaps, or leave gaps again. */
+    setContinuous: (id: string, continuous: boolean) => void;
     /** Inserts at `position` (default: end of the main chain); false when over the limits. */
     addItem: (item: ChainItem, position?: ChainPosition) => boolean;
     removeItem: (id: string) => void;
@@ -181,6 +183,12 @@ export function useRack(backend: Backend | undefined): RackModel {
         [updateChain],
     );
 
+    const setContinuous = useCallback(
+        (id: string, continuous: boolean) =>
+            updateChain((chain) => Chain.setContinuous(chain, id, continuous)),
+        [updateChain],
+    );
+
     const addItem = useCallback(
         (item: ChainItem, position?: ChainPosition) => {
             if (!rack || !Chain.canInsert(rack.chain, item)) {
@@ -245,6 +253,7 @@ export function useRack(backend: Backend | undefined): RackModel {
             updateGroup,
             toggleBypass,
             setColor,
+            setContinuous,
             addItem,
             removeItem,
             moveItem,

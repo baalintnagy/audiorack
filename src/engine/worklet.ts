@@ -1,9 +1,8 @@
 import { RackProcessor } from '../dsp/rack';
 import type { RackState } from '../shared/effects';
+import { METER_RATE } from '../shared/messages';
 
 export const PROCESSOR_NAME = 'audiorack-processor';
-
-const METER_RATE = 30;
 
 /**
  * Runs the rack. While some view listens it gathers meters at {@link METER_RATE}, spread over
@@ -14,6 +13,8 @@ class AudioRackProcessor extends AudioWorkletProcessor {
     private readonly rack = new RackProcessor(sampleRate);
     private readonly meterInterval = Math.round(sampleRate / METER_RATE);
     private sinceMeter = 0;
+    /** The context time at which the frame being gathered began. */
+    private meterTime = 0;
     private listening = false;
     /** The first frame after listening starts holds what built up meanwhile; it is dropped. */
     private dropNext = false;
@@ -73,7 +74,10 @@ class AudioRackProcessor extends AudioWorkletProcessor {
     private meter(frames: number) {
         this.sinceMeter += frames;
         if (this.sinceMeter >= this.meterInterval && !this.rack.metering) {
-            this.sinceMeter = 0;
+            // Keep what is left over, so frames come at the meter rate on average even though
+            // they start on block boundaries; a frame that ran late does not make up for it.
+            this.sinceMeter = Math.min(this.sinceMeter - this.meterInterval, this.meterInterval);
+            this.meterTime = currentTime;
             this.rack.beginMeters();
         }
         const meters = this.rack.continueMeters();
@@ -83,7 +87,7 @@ class AudioRackProcessor extends AudioWorkletProcessor {
         if (this.dropNext) {
             this.dropNext = false;
         } else {
-            this.port.postMessage({ type: 'meters', meters });
+            this.port.postMessage({ type: 'meters', meters, time: this.meterTime });
         }
     }
 }

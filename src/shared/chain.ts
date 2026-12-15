@@ -229,6 +229,17 @@ export function setColor(chain: ChainItem[], id: string, color: string | undefin
     return mapGroup(mapEffect(chain, id, paint), id, paint);
 }
 
+/**
+ * Makes the history displays of the effect `id` run on without gaps, or leave a gap for the time
+ * they did not see again.
+ */
+export function setContinuous(chain: ChainItem[], id: string, continuous: boolean): ChainItem[] {
+    return mapEffect(chain, id, (effect) => {
+        const { continuous: _previous, ...rest } = effect;
+        return (continuous ? { ...rest, continuous: true } : rest) as Effect;
+    });
+}
+
 export function removeItem(chain: ChainItem[], id: string): ChainItem[] {
     return mapBranches(
         chain.filter((item) => item.id !== id),

@@ -288,6 +288,12 @@ export type EffectOf<T extends EffectType> = {
     bypass: boolean;
     /** Accent color chosen by the user (`#rrggbb`); the type's own color when absent. */
     color?: string;
+    /**
+     * Whether its history displays run on without gaps, leaving out the time they did not see,
+     * such as while the page was hidden; by default they leave a gap for it. Only for
+     * {@link HISTORY_EFFECTS}.
+     */
+    continuous?: true;
     params: EffectParamsMap[T];
 };
 
@@ -661,6 +667,17 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
 };
 
 export const EFFECT_TYPES = Object.keys(EFFECT_INFO) as EffectType[];
+
+/** Effects whose displays draw their readings over time, which can run on without gaps. */
+export const HISTORY_EFFECTS: ReadonlySet<EffectType> = new Set<EffectType>([
+    'compressor',
+    'limiter',
+    'leveler',
+    'gate',
+    'deesser',
+    'loudness',
+    'spectrogram',
+]);
 
 export const MAX_EQ_BANDS = 12;
 

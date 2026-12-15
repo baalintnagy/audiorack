@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { NumberSpec } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
 import { drawHandleLine } from '../display/draw';
+import { skipHistory, useMissedFrames } from '../display/history';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
 import { css } from '../graph';
@@ -173,9 +174,12 @@ export function DynamicsHistory({
         reductions: new Float32Array(HISTORY_LENGTH),
         position: 0,
     });
-    // Record every reading, even when several arrive between animation frames.
-    useTelemetry((telemetry) => {
+    // Record every reading, even when several arrive between animation frames, and leave a gap
+    // for the frames missed meanwhile unless the effect runs on continuously.
+    const missedFrames = useMissedFrames();
+    useTelemetry((telemetry, frames) => {
         const h = history.current;
+        h.position = skipHistory([h.levels, h.reductions], h.position, missedFrames(frames));
         h.levels[h.position] = gainToDbValue(level(telemetry));
         h.reductions[h.position] = reduction(telemetry);
         h.position = (h.position + 1) % HISTORY_LENGTH;
@@ -221,10 +225,19 @@ export function DynamicsHistory({
             }
             const step = width / (HISTORY_LENGTH - 1);
             const at = (index: number) => (h.position + index) % HISTORY_LENGTH;
+            // A missed frame draws as no level and no reduction, and breaks the reduction line.
+            const level = (index: number) => {
+                const value = h.levels[at(index)];
+                return Number.isNaN(value) ? -range : value;
+            };
+            const reduction = (index: number) => {
+                const value = h.reductions[at(index)];
+                return Number.isNaN(value) ? 0 : value;
+            };
             ctx.beginPath();
             ctx.moveTo(0, height);
             for (let index = 0; index < HISTORY_LENGTH; index++) {
-                ctx.lineTo(index * step, toY(h.levels[at(index)]));
+                ctx.lineTo(index * step, toY(level(index)));
             }
             ctx.lineTo(width, height);
             ctx.closePath();
@@ -236,19 +249,26 @@ export function DynamicsHistory({
             ctx.beginPath();
             ctx.moveTo(0, 0);
             for (let index = 0; index < HISTORY_LENGTH; index++) {
-                ctx.lineTo(index * step, toY(-h.reductions[at(index)]));
+                ctx.lineTo(index * step, toY(-reduction(index)));
             }
             ctx.lineTo(width, 0);
             ctx.closePath();
             ctx.fillStyle = `${color}33`;
             ctx.fill();
             ctx.beginPath();
+            let drawing = false;
             for (let index = 0; index < HISTORY_LENGTH; index++) {
-                const y = toY(-h.reductions[at(index)]);
-                if (index === 0) {
-                    ctx.moveTo(0, y);
-                } else {
+                const value = h.reductions[at(index)];
+                if (Number.isNaN(value)) {
+                    drawing = false;
+                    continue;
+                }
+                const y = toY(-value);
+                if (drawing) {
                     ctx.lineTo(index * step, y);
+                } else {
+                    ctx.moveTo(index * step, y);
+                    drawing = true;
                 }
             }
             ctx.strokeStyle = color;

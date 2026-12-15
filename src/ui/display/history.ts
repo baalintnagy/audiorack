@@ -1,13 +1,51 @@
+import { createContext, useContext } from 'react';
 import { css } from '../graph';
 
 /**
  * Drawing of rolling histories of readings, such as loudness over the last minute: one reading
- * per telemetry frame in a ring buffer, the oldest at the left.
+ * per meter period in a ring buffer, the oldest at the left. Periods without a frame, such as
+ * while the page was hidden, hold {@link NO_READING} and draw nothing.
  */
 
 /**
+ * Whether the history displays below leave a gap for the time they did not see; an effect set
+ * to run on continuously provides false, and its histories then go on as if no time had passed.
+ */
+export const HistoryGapsContext = createContext(true);
+
+/**
+ * How many slots a history of the effect being shown leaves empty before a frame that stands
+ * for `frames` meter periods: the missed ones, or none while it runs on continuously.
+ */
+export function useMissedFrames(): (frames: number) => number {
+    const gaps = useContext(HistoryGapsContext);
+    return (frames) => (gaps ? frames - 1 : 0);
+}
+
+/** What a history holds for a meter period it received no frame for. */
+export const NO_READING = Number.NaN;
+
+/**
+ * Fills the `missed` slots from `position` of each ring buffer with {@link NO_READING}, as for
+ * the frames before one that stands for `missed + 1` periods; returns the position after them.
+ */
+export function skipHistory(rings: Float32Array[], position: number, missed: number): number {
+    const length = rings[0]?.length ?? 0;
+    if (length === 0 || missed <= 0) {
+        return position;
+    }
+    const count = Math.min(missed, length);
+    rings.forEach((ring) => {
+        for (let index = 0; index < count; index++) {
+            ring[(position + index) % length] = NO_READING;
+        }
+    });
+    return (position + count) % length;
+}
+
+/**
  * Strokes a ring buffer whose oldest reading is at `position` across `width`. Readings at or
- * below `floor` leave a gap, so silence draws nothing.
+ * below `floor` leave a gap, so silence draws nothing, and so do missing readings.
  */
 export function strokeHistory(
     ctx: CanvasRenderingContext2D,
@@ -22,7 +60,7 @@ export function strokeHistory(
     let drawing = false;
     for (let index = 0; index < values.length; index++) {
         const value = values[(position + index) % values.length];
-        if (value <= floor) {
+        if (!(value > floor)) {
             drawing = false;
             continue;
         }

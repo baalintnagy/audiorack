@@ -1,7 +1,38 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import type { Levels, SignalReading, Telemetry } from '../shared/messages';
+import {
+    METER_PERIOD_MS,
+    type Levels,
+    type SignalReading,
+    type Telemetry,
+} from '../shared/messages';
 
-type Listener = (telemetry: Telemetry) => void;
+/**
+ * Receives a frame of telemetry and the number of meter periods it stands for: 1 for the frame
+ * right after the previous one, more when frames were missed, such as while the page was hidden
+ * or the display frozen. Displays that draw history leave a gap for the missed frames, and
+ * those that smooth or decay their readings advance as far as that time would have taken them.
+ */
+type Listener = (telemetry: Telemetry, frames: number) => void;
+
+/**
+ * The number of meter periods from the frame gathered at `previous` to the one gathered at
+ * `time`: at least 1, also for the first frame and after the clock went back, as when capture
+ * restarted.
+ */
+export function framesBetween(previous: number | undefined, time: number): number {
+    if (previous === undefined) {
+        return 1;
+    }
+    return Math.max(1, Math.round((time - previous) / METER_PERIOD_MS));
+}
+
+/**
+ * How far a reading smoothed by `rate` per frame moves towards a steady target over `frames`
+ * frames: `rate` for one, nearly all the way after many.
+ */
+export function settle(rate: number, frames: number): number {
+    return 1 - Math.pow(1 - rate, frames);
+}
 
 /**
  * Holds the latest engine readings outside React state, so 30 fps updates redraw only
@@ -9,6 +40,8 @@ type Listener = (telemetry: Telemetry) => void;
  */
 export class TelemetryStore {
     protected frame: Telemetry | undefined;
+    /** When the last frame this store passed on was gathered; kept when it is cleared. */
+    private lastTime: number | undefined;
     private listeners = new Set<Listener>();
     /** How many open displays show each effect; see {@link watch}. */
     private readonly watchers = new Map<string, number>();
@@ -19,8 +52,10 @@ export class TelemetryStore {
     }
 
     publish(telemetry: Telemetry) {
+        const frames = framesBetween(this.lastTime, telemetry.time);
+        this.lastTime = telemetry.time;
         this.frame = telemetry;
-        this.listeners.forEach((listener) => listener(telemetry));
+        this.listeners.forEach((listener) => listener(telemetry, frames));
     }
 
     clear() {
@@ -130,12 +165,18 @@ export function useTelemetryStore() {
     return useContext(TelemetryContext);
 }
 
-/** Calls `listener` for each telemetry frame while mounted, always using the latest closure. */
+/**
+ * Calls `listener` for each telemetry frame while mounted, always using the latest closure,
+ * with the number of meter periods the frame stands for; see {@link Listener}.
+ */
 export function useTelemetry(listener: Listener) {
     const store = useTelemetryStore();
     const ref = useRef(listener);
     ref.current = listener;
-    useEffect(() => store.subscribe((telemetry) => ref.current(telemetry)), [store]);
+    useEffect(
+        () => store.subscribe((telemetry, frames) => ref.current(telemetry, frames)),
+        [store],
+    );
 }
 
 /**

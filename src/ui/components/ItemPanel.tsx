@@ -2,18 +2,20 @@ import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react'
 import {
     defaultParams,
     EFFECT_INFO,
+    HISTORY_EFFECTS,
     isParallelGroup,
     itemColor,
     itemInfo,
     type ChainItem,
     type Effect,
 } from '../../shared/effects';
+import { HistoryGapsContext } from '../display/history';
 import { EffectEditor } from '../editors';
 import { ParallelEditor } from '../editors/ParallelEditor';
 import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../telemetry';
 import type { RackActions } from '../useRack';
 import { ColorPicker } from './ColorPicker';
-import { GripIcon, PinIcon, PopOutIcon, Toggle } from './Controls';
+import { ContinuousIcon, GripIcon, PinIcon, PopOutIcon, Toggle } from './Controls';
 
 /**
  * Moving a panel among those stacked in the side panel: `grip` goes on the handle in its header,
@@ -133,9 +135,33 @@ function PanelHeader({
 }
 
 /**
+ * Switches an effect's history displays between leaving a gap for the time they did not see,
+ * such as while the page was hidden, and running on without one.
+ */
+function ContinuousButton({ effect, actions }: { effect: Effect; actions: RackActions }) {
+    const continuous = effect.continuous === true;
+    const label = continuous
+        ? 'History runs on without gaps; click to leave a gap for time not shown'
+        : 'History leaves a gap for time not shown; click to run it on without gaps';
+    return (
+        <button
+            type="button"
+            className={`ghost small icon pin-button ${continuous ? 'on' : ''}`}
+            onClick={() => actions.setContinuous(effect.id, !continuous)}
+            title={label}
+            aria-label="Run the history on without gaps"
+            aria-pressed={continuous}
+        >
+            <ContinuousIcon continuous={continuous} />
+        </button>
+    );
+}
+
+/**
  * An effect's header and editor. An analyzer can be frozen from its header: its editor then gets
  * a telemetry store that holds still, so everything it shows stops on the last readings while
- * the engine, and any measurement such as loudness, carries on.
+ * the engine, and any measurement such as loudness, carries on. An effect with history displays
+ * can also make them run on without gaps from there.
  */
 function EffectPanel({
     effect,
@@ -157,6 +183,9 @@ function EffectPanel({
     return (
         <>
             <PanelHeader item={effect} placement={placement} actions={actions}>
+                {HISTORY_EFFECTS.has(effect.type) && (
+                    <ContinuousButton effect={effect} actions={actions} />
+                )}
                 {EFFECT_INFO[effect.type].category === 'analyzer' && (
                     <Toggle
                         active={frozen}
@@ -183,11 +212,13 @@ function EffectPanel({
                 </button>
             </PanelHeader>
             <TelemetryContext.Provider value={telemetry}>
-                <EffectEditor
-                    key={effect.id}
-                    effect={effect}
-                    setParams={(patch) => actions.setParams(effect.id, patch)}
-                />
+                <HistoryGapsContext.Provider value={effect.continuous !== true}>
+                    <EffectEditor
+                        key={effect.id}
+                        effect={effect}
+                        setParams={(patch) => actions.setParams(effect.id, patch)}
+                    />
+                </HistoryGapsContext.Provider>
             </TelemetryContext.Provider>
         </>
     );

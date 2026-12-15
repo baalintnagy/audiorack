@@ -21,17 +21,22 @@ export interface TelemetrySubscription {
 export class RackGraph {
     private readonly listeners = new Map<object, (telemetry: Telemetry) => void>();
     private readonly watches = new Watches<object>();
+    /** The wall-clock time, in milliseconds, at which the context's audio clock read zero. */
+    private readonly epoch: number;
 
     private constructor(
         readonly context: AudioContext,
         private readonly source: AudioNode,
         private readonly node: AudioWorkletNode,
     ) {
+        this.epoch = Date.now() - context.currentTime * 1000;
         source.connect(node);
         node.connect(context.destination);
-        node.port.onmessage = (event: MessageEvent<{ type: string; meters: MeterFrame }>) => {
+        node.port.onmessage = (
+            event: MessageEvent<{ type: string; meters: MeterFrame; time: number }>,
+        ) => {
             if (event.data.type === 'meters' && this.listeners.size > 0) {
-                const telemetry = this.telemetry(event.data.meters);
+                const telemetry = this.telemetry(event.data.meters, event.data.time);
                 this.listeners.forEach((listener) => listener(telemetry));
             }
         };
@@ -88,8 +93,9 @@ export class RackGraph {
         });
     }
 
-    private telemetry(meters: MeterFrame): Telemetry {
-        return { sampleRate: this.context.sampleRate, meters };
+    /** A frame of telemetry for meters gathered from `time` on the context's audio clock. */
+    private telemetry(meters: MeterFrame, time: number): Telemetry {
+        return { sampleRate: this.context.sampleRate, time: this.epoch + time * 1000, meters };
     }
 
     dispose() {

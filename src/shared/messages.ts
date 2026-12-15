@@ -32,8 +32,20 @@ export interface MeterFrame {
     signals: Record<string, SignalReading>;
 }
 
+/** How many meter frames the engine gathers per second while some view listens. */
+export const METER_RATE = 30;
+
+/** The time between two meter frames, in milliseconds. */
+export const METER_PERIOD_MS = 1000 / METER_RATE;
+
 export interface Telemetry {
     sampleRate: number;
+    /**
+     * When the frame was gathered, in milliseconds since the epoch, counted on the audio clock
+     * so frames are exactly as far apart as the audio between them. Displays that draw history
+     * use it to tell how many frames they did not receive, such as while the page was hidden.
+     */
+    time: number;
     meters: MeterFrame;
 }
 

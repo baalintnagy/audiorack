@@ -3,6 +3,7 @@ import {
     ANALYZER_CHANNELS,
     EFFECT_TYPES,
     FFT_SIZES,
+    HISTORY_EFFECTS,
     SPECTROGRAM_PALETTES,
     EQ_BAND_TYPES,
     FILTER_MODES,
@@ -312,6 +313,7 @@ export function normalizeEffect(raw: unknown): Effect | undefined {
         type,
         bypass: bool(raw.bypass, false),
         ...accentColor(raw.color),
+        ...(raw.continuous === true && HISTORY_EFFECTS.has(type) ? { continuous: true } : {}),
         params,
     } as Effect;
 }

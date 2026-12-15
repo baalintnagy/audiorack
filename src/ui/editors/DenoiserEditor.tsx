@@ -10,7 +10,7 @@ import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
 import { css, drawGrid, frequencyToX, withAlpha, xToFrequency } from '../graph';
-import { useTelemetry } from '../telemetry';
+import { settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
 
@@ -79,10 +79,12 @@ function NoiseDisplay({
         noise: new Float32Array(DENOISER_POINTS).fill(FLOOR_DB),
         gain: new Float32Array(DENOISER_POINTS),
     });
-    useTelemetry((telemetry) => {
+    useTelemetry((telemetry, frames) => {
         const readings = telemetry.meters.effects[id];
         // Without readings, as while bypassed, the curves settle as they do in silence: no
-        // input, no noise floor and no reduction.
+        // input, no noise floor and no reduction. After missed frames they have settled as far
+        // as that time would have taken them.
+        const follow = settle(0.5, frames);
         const data =
             readings !== undefined && readings.length >= DENOISER_FIELDS.gain + DENOISER_POINTS
                 ? readings
@@ -91,9 +93,9 @@ function NoiseDisplay({
         for (let i = 0; i < DENOISER_POINTS; i++) {
             const input = data ? data[DENOISER_FIELDS.input + i] : FLOOR_DB;
             const gain = data ? data[DENOISER_FIELDS.gain + i] : 0;
-            c.input[i] += (input - c.input[i]) * 0.5;
+            c.input[i] += (input - c.input[i]) * follow;
             c.noise[i] = data ? data[DENOISER_FIELDS.noise + i] : FLOOR_DB;
-            c.gain[i] += (gain - c.gain[i]) * 0.5;
+            c.gain[i] += (gain - c.gain[i]) * follow;
         }
     });
     const { handlers: pointer, hot } = useCanvasDrag(({ x, y, width, height }) => {

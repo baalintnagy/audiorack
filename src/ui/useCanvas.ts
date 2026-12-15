@@ -9,7 +9,10 @@ export interface CanvasFrame {
     telemetry: Telemetry | undefined;
     /** True when the frame was triggered by new engine readings. */
     live: boolean;
-    /** Number of telemetry frames received since the previous draw. */
+    /**
+     * Number of meter periods since the previous draw: the frames received, and those missed
+     * while the page was hidden or the display frozen.
+     */
     ticks: number;
 }
 
@@ -22,7 +25,8 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: DependencyLi
     const drawRef = useRef(draw);
     drawRef.current = draw;
     const store = useTelemetryStore();
-    const schedule = useRef<(live: boolean) => void>(() => {});
+    /** Asks for a redraw, counting `ticks` meter periods towards it. */
+    const schedule = useRef<(ticks: number) => void>(() => {});
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -64,18 +68,16 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: DependencyLi
                 ticks,
             });
         };
-        schedule.current = (live: boolean) => {
-            if (live) {
-                pendingTicks++;
-            }
+        schedule.current = (ticks: number) => {
+            pendingTicks += ticks;
             if (!frame) {
                 frame = requestAnimationFrame(render);
             }
         };
-        const observer = new ResizeObserver(() => schedule.current(false));
+        const observer = new ResizeObserver(() => schedule.current(0));
         observer.observe(canvas);
-        const unsubscribe = store.subscribe(() => schedule.current(true));
-        schedule.current(false);
+        const unsubscribe = store.subscribe((_, frames) => schedule.current(frames));
+        schedule.current(0);
         return () => {
             observer.disconnect();
             unsubscribe();
@@ -84,7 +86,7 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: DependencyLi
     }, [store]);
 
     useEffect(() => {
-        schedule.current(false);
+        schedule.current(0);
     }, deps);
 
     return canvasRef;

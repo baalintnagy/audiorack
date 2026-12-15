@@ -5,7 +5,7 @@ import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
-import { drawLevelGrid, strokeHistory } from '../display/history';
+import { drawLevelGrid, skipHistory, strokeHistory, useMissedFrames } from '../display/history';
 import { useCanvasDrag } from '../display/pointer';
 import { formatValue } from '../format';
 import { css, withAlpha } from '../graph';
@@ -208,12 +208,14 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
         position: 0,
     });
     const latest = useRef<Readings | undefined>(undefined);
-    useTelemetry((telemetry) => {
+    const missedFrames = useMissedFrames();
+    useTelemetry((telemetry, frames) => {
         const data = telemetry.meters.effects[effect.id];
         // Without readings, as while bypassed, nothing is levelled: the history runs on in
         // silence and the gain reads zero.
         latest.current = data && data.length > LEVELER_FIELDS.output ? data : undefined;
         const h = history.current;
+        h.position = skipHistory([h.input, h.output], h.position, missedFrames(frames));
         h.input[h.position] = latest.current?.[LEVELER_FIELDS.input] ?? SILENT;
         h.output[h.position] = latest.current?.[LEVELER_FIELDS.output] ?? SILENT;
         h.position = (h.position + 1) % HISTORY_LENGTH;

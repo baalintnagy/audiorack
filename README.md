@@ -1,5 +1,6 @@
 # AudioRack
 
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/audiorack/aekjaeimckneicbcffpcmejemikhcjgd)** ·
 **Website and live demo:** [baalintnagy.github.io/audiorack](https://baalintnagy.github.io/audiorack/)
 
 A Chrome extension that routes the audio of a browser tab through a configurable chain of

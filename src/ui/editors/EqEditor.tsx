@@ -9,7 +9,7 @@ import {
     type EqBand,
     type EqBandType,
 } from '../../shared/effects';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import { ControlGroup, PlusIcon, Segmented, Toggle, TrashIcon } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { drawRing, ringTurn } from '../display/draw';
 import { nodePart, specValue, wheelStep } from '../display/handles';
@@ -374,13 +374,15 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                     type="button"
                     className="band-chip add"
                     disabled={bands.length >= MAX_EQ_BANDS}
+                    title="Add a band"
+                    aria-label="Add a band"
                     onClick={() => {
                         const created = defaultEqBand({ frequency: 1000 });
                         setParams({ bands: [...bands, created] });
                         setSelectedId(created.id);
                     }}
                 >
-                    + Band
+                    <PlusIcon />
                 </button>
             </div>
             <div className="control-row">
@@ -444,10 +446,12 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             </Toggle>
                             <button
                                 type="button"
-                                className="ghost danger"
+                                className="ghost danger icon"
                                 onClick={() => removeBand(selected.id)}
+                                title="Delete the band"
+                                aria-label="Delete the band"
                             >
-                                Delete
+                                <TrashIcon />
                             </button>
                         </div>
                     </ControlGroup>

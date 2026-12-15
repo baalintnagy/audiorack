@@ -3,7 +3,14 @@ import { DENOISER_FIELDS, DENOISER_POINTS } from '../../dsp/kernels/denoiser';
 import { NOISE_PROFILE_BANDS, SPECS } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
 import { logFrequencies } from '../../shared/spectrum';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import {
+    ControlGroup,
+    FreezeIcon,
+    RecordIcon,
+    Segmented,
+    Toggle,
+    TrashIcon,
+} from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ReductionMeter } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
@@ -322,13 +329,15 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                 active={p.learning}
                                 onChange={learn}
                                 color={color}
+                                className="denoiser-learn-toggle"
+                                label={p.learning ? 'Stop learning' : 'Learn noise'}
                                 title={
                                     p.learning
                                         ? 'Stop and use what was learned as the noise profile'
                                         : 'Record the noise: start while only noise plays'
                                 }
                             >
-                                {p.learning ? 'Stop' : 'Learn noise'}
+                                <RecordIcon recording={p.learning} />
                                 {p.learning && (
                                     <span className="denoiser-seconds" ref={seconds}>
                                         0.0 s
@@ -338,11 +347,12 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                             {hasProfile && !p.learning && (
                                 <button
                                     type="button"
-                                    className="ghost small"
+                                    className="ghost small icon"
                                     title="Forget the learned noise profile"
+                                    aria-label="Forget the learned noise profile"
                                     onClick={() => setParams({ profile: [], mode: 'adaptive' })}
                                 >
-                                    Clear
+                                    <TrashIcon />
                                 </button>
                             )}
                         </div>
@@ -355,9 +365,10 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                 active={p.freeze}
                                 onChange={(freeze) => setParams({ freeze })}
                                 color={color}
-                                title="Stop following the noise floor and keep the current one"
+                                label="Freeze"
+                                title="Freeze: stop following the noise floor and keep the current one"
                             >
-                                Freeze
+                                <FreezeIcon />
                             </Toggle>
                         )}
                         <Toggle

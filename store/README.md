@@ -111,7 +111,7 @@ npm run store:assets
 
 It starts a Vite dev server, opens the rack in a headless Chrome, Brave or Edge (set `CHROME_PATH`
 to choose one), loads [`screenshot-rack.json`](screenshot-rack.json), plays the demo track and
-captures each editor at 1280×800. The page is dressed as the extension: the demo-only “Load audio”
+captures each editor at 1280×800. The page is dressed as the extension: the demo-only audio file
 button is hidden and the status shows a sample tab title. The same run then plays the demo
 through [`site/screenshot-rack.json`](../site/screenshot-rack.json), which holds every effect,
 analyzer and a parallel group, and saves one 800×600 picture of each module to `site/images/`,

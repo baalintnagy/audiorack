@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { LOUDNESS_FIELDS } from '../../dsp/kernels/loudness';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, ResetIcon, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { formatLoudness } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
@@ -287,11 +287,12 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
                 <ControlGroup title="Measurement">
                     <button
                         type="button"
-                        className="ghost"
+                        className="ghost icon"
                         title="Start the integrated loudness, range and maximum readings over"
+                        aria-label="Reset the measurement"
                         onClick={() => setParams({ resets: p.resets + 1 })}
                     >
-                        Reset
+                        <ResetIcon />
                     </button>
                 </ControlGroup>
                 <div className="control-note">

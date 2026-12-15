@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { ACCENT_COLOR_PATTERN, ACCENT_SWATCHES } from '../../shared/effects';
 import { useDismiss } from '../useDismiss';
+import { ResetIcon } from './Controls';
 
 const POPOVER_WIDTH = 188;
 
@@ -108,9 +109,10 @@ export function ColorPicker({
                         disabled={color === undefined}
                         onClick={() => pick(undefined)}
                         title="Use the default color of this effect"
+                        aria-label="Use the default color of this effect"
                     >
+                        <ResetIcon />
                         <span className="color-swatch small" style={{ background: fallback }} />
-                        Default
                     </button>
                 </div>
             )}

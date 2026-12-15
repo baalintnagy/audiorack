@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { EFFECT_INFO, EFFECT_TYPES, PARALLEL_INFO, type EffectType } from '../../shared/effects';
 import { useDismiss } from '../useDismiss';
+import { PlusIcon } from './Controls';
 
 /** What the add menu can create: an effect, or a parallel group in the main chain. */
 export type AddKind = EffectType | 'parallel';
@@ -30,7 +31,7 @@ function MenuItem({
 }
 
 /**
- * The "+ Add" button. `header` is the button in the app header, which adds to the main chain at
+ * The "+" button. `header` is the button in the app header, which adds to the main chain at
  * the selection; `lane` is the small one at the end of a parallel branch, which only offers
  * effects.
  */
@@ -81,8 +82,7 @@ export function AddMenu({
                 }}
                 title={title}
             >
-                <span className="add-plus">+</span>
-                {variant === 'header' && <span>Add</span>}
+                <PlusIcon />
             </button>
             {open && (
                 <div

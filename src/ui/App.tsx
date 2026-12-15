@@ -21,6 +21,7 @@ import { createBackend, type Backend, type BackendStatus } from './backend';
 import { AddMenu, type AddKind } from './components/AddMenu';
 import { ChainStrip } from './components/ChainStrip';
 import {
+    AudioFileIcon,
     BypassIcon,
     PopOutIcon,
     PowerIcon,
@@ -290,10 +291,12 @@ function RackWindow({ backend }: { backend: Backend }) {
                             <>
                                 <button
                                     type="button"
-                                    className="ghost header-load"
+                                    className="ghost icon header-load"
                                     onClick={() => fileInput.current?.click()}
+                                    title="Play an audio file"
+                                    aria-label="Play an audio file"
                                 >
-                                    Load audio…
+                                    <AudioFileIcon />
                                 </button>
                                 <input
                                     ref={fileInput}

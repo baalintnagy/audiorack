@@ -6,16 +6,20 @@
 A Chrome extension that routes the audio of a browser tab through a configurable chain of
 effects, with a dark, analyzer-driven interface inspired by modern plug-in suites.
 
-![The equalizer curve on a live spectrum](store/screenshots/1-equalizer.jpg)
-
 <table>
     <tr>
-        <td><img src="store/screenshots/2-compressor.jpg" alt="Compressor transfer curve and gain-reduction history"></td>
-        <td><img src="store/screenshots/3-spectrogram.jpg" alt="Spectrogram of the demo track"></td>
+        <td align="center" colspan="2">Equalizer</td>
+    </tr>
+    <tr>
+        <td colspan="2"><img src="store/screenshots/1-equalizer.jpg" alt="The equalizer curve on a live spectrum"></td>
     </tr>
     <tr>
         <td align="center">Compressor</td>
         <td align="center">Spectrogram</td>
+    </tr>
+    <tr>
+        <td><img src="store/screenshots/2-compressor.jpg" alt="Compressor transfer curve and gain-reduction history"></td>
+        <td><img src="store/screenshots/3-spectrogram.jpg" alt="Spectrogram of the demo track"></td>
     </tr>
 </table>
 
@@ -38,19 +42,14 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
 
 <table>
     <tr>
-        <td><img src="site/images/limiter.jpg" alt="Limiter"></td>
-        <td><img src="site/images/leveler.jpg" alt="Leveler"></td>
-        <td><img src="site/images/multiband.jpg" alt="Multiband compressor"></td>
-    </tr>
-    <tr>
         <td align="center">Limiter</td>
         <td align="center">Leveler</td>
         <td align="center">Multiband</td>
     </tr>
     <tr>
-        <td><img src="site/images/saturator.jpg" alt="Saturator"></td>
-        <td><img src="site/images/gate.jpg" alt="Gate"></td>
-        <td><img src="site/images/filter.jpg" alt="Filter"></td>
+        <td><img src="site/images/limiter.jpg" alt="Limiter"></td>
+        <td><img src="site/images/leveler.jpg" alt="Leveler"></td>
+        <td><img src="site/images/multiband.jpg" alt="Multiband compressor"></td>
     </tr>
     <tr>
         <td align="center">Saturator</td>
@@ -58,9 +57,9 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
         <td align="center">Filter</td>
     </tr>
     <tr>
-        <td><img src="site/images/deesser.jpg" alt="De-esser"></td>
-        <td><img src="site/images/denoiser.jpg" alt="Denoiser"></td>
-        <td><img src="site/images/utility.jpg" alt="Utility"></td>
+        <td><img src="site/images/saturator.jpg" alt="Saturator"></td>
+        <td><img src="site/images/gate.jpg" alt="Gate"></td>
+        <td><img src="site/images/filter.jpg" alt="Filter"></td>
     </tr>
     <tr>
         <td align="center">De-esser</td>
@@ -68,12 +67,17 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
         <td align="center">Utility</td>
     </tr>
     <tr>
-        <td><img src="site/images/bass-booster.jpg" alt="Bass Booster"></td>
+        <td><img src="site/images/deesser.jpg" alt="De-esser"></td>
+        <td><img src="site/images/denoiser.jpg" alt="Denoiser"></td>
+        <td><img src="site/images/utility.jpg" alt="Utility"></td>
+    </tr>
+    <tr>
+        <td align="center">Bass Booster</td>
         <td></td>
         <td></td>
     </tr>
     <tr>
-        <td align="center">Bass Booster</td>
+        <td><img src="site/images/bass-booster.jpg" alt="Bass Booster"></td>
         <td></td>
         <td></td>
     </tr>
@@ -93,14 +97,14 @@ that point (for example one before and one after the EQ).
 
 <table>
     <tr>
-        <td><img src="site/images/spectrum.jpg" alt="Spectrum analyzer"></td>
-        <td><img src="site/images/stereo.jpg" alt="Stereo image analyzer"></td>
-        <td><img src="site/images/loudness.jpg" alt="Loudness meter"></td>
-    </tr>
-    <tr>
         <td align="center">Spectrum</td>
         <td align="center">Stereo Image</td>
         <td align="center">Loudness</td>
+    </tr>
+    <tr>
+        <td><img src="site/images/spectrum.jpg" alt="Spectrum analyzer"></td>
+        <td><img src="site/images/stereo.jpg" alt="Stereo image analyzer"></td>
+        <td><img src="site/images/loudness.jpg" alt="Loudness meter"></td>
     </tr>
 </table>
 

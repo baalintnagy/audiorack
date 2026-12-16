@@ -1,4 +1,6 @@
 :root {
+    /* Removing things: the remove crosses of the chain and the panels. */
+    --danger: #ff5e7a;
     color-scheme: dark;
     font-family:
         Inter,
@@ -1114,28 +1116,47 @@ button:disabled {
     width: 18px;
     height: 18px;
     flex: none;
-    padding: 0 0 1px;
+    padding: 0;
     border: 0;
     border-radius: 4px;
     background: transparent;
-    color: var(--text-dim);
-    font-size: 17px;
-    font-weight: 600;
-    line-height: 1;
-    opacity: 0.55;
+    color: var(--danger);
+    opacity: 0.6;
     transition:
         opacity 0.15s,
         color 0.15s,
-        background 0.15s;
+        background 0.15s,
+        box-shadow 0.15s;
 }
 
+.slot-remove svg,
+.panel-remove svg {
+    display: block;
+}
+
+/* Over its slot it stands out more; over the button itself it fills red. */
 .slot:hover .slot-remove,
 .slot:focus-within .slot-remove,
 .group:hover > .slot-remove,
-.group:focus-within > .slot-remove,
-.slot-remove:hover {
-    color: #ff8090;
+.group:focus-within > .slot-remove {
+    opacity: 1;
     background: rgb(255 94 122 / 14%);
+}
+
+/* Named with its slot, group or strip, so it wins over the rule above. */
+:is(.slot, .group, .strip) .slot-remove:hover,
+:is(.slot, .group, .strip) .slot-remove:focus-visible,
+.panel-actions .panel-remove:hover:not(:disabled),
+.panel-actions .panel-remove:focus-visible {
+    opacity: 1;
+    color: #fff;
+    border-color: var(--danger);
+    background: var(--danger);
+    box-shadow: 0 0 8px rgb(255 94 122 / 55%);
+}
+
+.panel-remove {
+    color: var(--danger);
 }
 
 .slot-name {
@@ -2264,6 +2285,8 @@ button:disabled {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    /* The branch input switch keeps its own width rather than stretching across. */
+    align-items: flex-start;
     gap: 8px;
     flex: none;
     width: 220px;

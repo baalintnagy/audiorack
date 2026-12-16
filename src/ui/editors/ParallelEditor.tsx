@@ -12,7 +12,7 @@ import {
     type ParallelGroup,
 } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { PlusIcon, Segmented, Toggle } from '../components/Controls';
+import { CloseIcon, PlusIcon, Segmented, Toggle } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';
@@ -82,7 +82,7 @@ function ChannelStrip({
                         }
                         onClick={onRemove}
                     >
-                        ×
+                        <CloseIcon />
                     </button>
                 )}
             </div>

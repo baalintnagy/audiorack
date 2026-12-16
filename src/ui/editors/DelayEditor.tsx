@@ -1,14 +1,14 @@
 import { useState } from 'react';
 import { tapFilterCoefficients } from '../../dsp/kernels/delay';
 import { SPECS, type DelayTap } from '../../shared/effects';
-import { ControlGroup, Toggle } from '../components/Controls';
+import { BandChip, ControlGroup, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, type ControlNode } from '../display/node';
 import { useCanvasDrag } from '../display/pointer';
 import { css, withAlpha } from '../graph';
-import { formatValue } from '../format';
+import { formatValue, turnOnOff } from '../format';
 import { useCanvas } from '../useCanvas';
 import {
     drawAxisLabel,
@@ -17,7 +17,7 @@ import {
     formatSeconds,
     linearScale,
     readingOf,
-} from './specialDisplay';
+} from './effectDisplay';
 import { BAND_COLORS, type EditorProps } from './types';
 
 /** The timeline spans the longest delay and a little more. */
@@ -82,7 +82,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                 y: () => updateTap(index, { pan: 0 }),
             },
             across: { left: PAD, right: width - PAD },
-            down: { bottom: height },
+            down: { top: 0, bottom: height },
         };
     };
 
@@ -137,7 +137,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                     if (at > TIMELINE_SECONDS || strength < 0.02) {
                         break;
                     }
-                    const side = p.pingPong && repeat % 2 === 0 ? -item.pan : item.pan;
+                    const side = item.pingPong && repeat % 2 === 0 ? -item.pan : item.pan;
                     ctx.beginPath();
                     ctx.arc(
                         time.toPixel(at),
@@ -178,13 +178,25 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
     return (
         <div className="editor delay-editor">
             <div className="display split">
-                <canvas
-                    ref={ref}
-                    className="display-canvas interactive"
-                    title="Echoes over time · drag a tap sideways for its time, up or down for its position · its ring or the wheel for feedback · click a tap to edit it"
-                    {...pointer}
-                />
-                <div className="special-side-graph">
+                <div className="delay-timeline">
+                    <canvas
+                        ref={ref}
+                        className="display-canvas interactive"
+                        title="Echoes over time · drag a tap sideways for its time, up or down for its position · its ring or the wheel for feedback · click a tap to edit it"
+                        {...pointer}
+                    />
+                    <div className="display-overlay top-right">
+                        <Toggle
+                            active={tap.pingPong}
+                            onChange={(pingPong) => updateTap(tapIndex, { pingPong })}
+                            color={tint}
+                            title={`${turnOnOff('Ping-Pong', tap.pingPong)} for ${tapName(tapIndex)}\nIts repeats bounce between its position and its mirror image`}
+                        >
+                            Ping-Pong
+                        </Toggle>
+                    </div>
+                </div>
+                <div className="effect-side-graph">
                     <ResponseGraph
                         effectId={effect.id}
                         color={tint}
@@ -221,19 +233,17 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
             </div>
             <div className="band-strip">
                 {p.taps.map((item, index) => (
-                    <button
-                        type="button"
+                    <BandChip
                         key={index}
-                        className={`band-chip ${index === tapIndex ? 'on' : ''} ${item.enabled ? '' : 'off'}`}
-                        style={{ ['--chip-color' as string]: tapColor(index) }}
+                        color={tapColor(index)}
+                        selected={index === tapIndex}
+                        off={!item.enabled}
+                        number={index + 1}
+                        detail={`${formatValue(SPECS.pan, item.pan)}${item.pingPong ? ' ⇄' : ''}`}
                         onClick={() => setSelected(index)}
                     >
-                        <span className="band-chip-index">{index + 1}</span>
                         <span>{Math.round(item.timeMs)} ms</span>
-                        <span className="band-chip-frequency">
-                            {formatValue(SPECS.pan, item.pan)}
-                        </span>
-                    </button>
+                    </BandChip>
                 ))}
             </div>
             <div className="control-row">
@@ -293,16 +303,6 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                     />
                 </ControlGroup>
                 <ControlGroup title="Global">
-                    <div className="stack">
-                        <Toggle
-                            active={p.pingPong}
-                            onChange={(pingPong) => setParams({ pingPong })}
-                            color={color}
-                            title="Repeats bounce between each tap's position and its mirror image"
-                        >
-                            Ping-Pong
-                        </Toggle>
-                    </div>
                     <Knob
                         spec={SPECS.delayModulation}
                         value={p.modulation}

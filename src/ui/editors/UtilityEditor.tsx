@@ -7,7 +7,7 @@ import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import { useCanvasDrag } from '../display/pointer';
 import { formatValue, fromNormalized, toNormalized } from '../format';
-import { css, withAlpha } from '../graph';
+import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
 import { SILENT_LEVELS, signalOf } from '../telemetry';
@@ -125,13 +125,13 @@ function StereoField({
                 ctx.stroke();
             });
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(11);
             ctx.fillText('L', cx - radius - 12, cy);
             ctx.fillText('R', cx + radius + 5, cy);
             if (mute) {
                 ctx.fillStyle = css('--text-dim');
                 ctx.textAlign = 'center';
-                ctx.font = '600 14px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(14, 600);
                 ctx.fillText('MUTED', cx, cy - radius / 2);
                 ctx.textAlign = 'start';
                 return;
@@ -158,7 +158,7 @@ function StereoField({
             ctx.stroke();
             drawControlNode(ctx, stageNode(settings, w, height, onChange), color, hot);
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.fillText(
                 `${formatValue(SPECS.utilityGainDb, gainDb)} · width ${width.toFixed(0)}%`,
                 6,

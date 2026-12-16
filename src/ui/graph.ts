@@ -46,7 +46,7 @@ export function drawGrid(
     ctx.lineWidth = 1;
     ctx.strokeStyle = css('--grid');
     ctx.fillStyle = css('--grid-label');
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     GRID_FREQUENCIES.forEach((frequency) => {
         const x = Math.round(frequencyToX(frequency, width)) + 0.5;
         ctx.beginPath();
@@ -146,6 +146,27 @@ export function drawSignalSpectra(
     );
 }
 
+/** The interface font at `size` pixels, for text drawn on a canvas. */
+export function uiFont(size: number, weight?: number | 'bold'): string {
+    return `${weight === undefined ? '' : `${weight} `}${size}px ui-sans-serif, system-ui, sans-serif`;
+}
+
+/** Adds a line through `count` points to the current path, starting a new subpath at the first. */
+export function tracePath(
+    ctx: CanvasRenderingContext2D,
+    count: number,
+    x: (index: number) => number,
+    y: (index: number) => number,
+) {
+    for (let index = 0; index < count; index++) {
+        if (index === 0) {
+            ctx.moveTo(x(index), y(index));
+        } else {
+            ctx.lineTo(x(index), y(index));
+        }
+    }
+}
+
 export function strokeCurve(
     ctx: CanvasRenderingContext2D,
     frequencies: Float32Array,
@@ -156,15 +177,14 @@ export function strokeCurve(
 ) {
     ctx.save();
     ctx.beginPath();
-    frequencies.forEach((frequency, index) => {
-        const x = frequencyToX(frequency, width);
-        const y = toY(values[index]);
-        if (index === 0) {
-            ctx.moveTo(x, y);
-        } else {
-            ctx.lineTo(x, y);
-        }
-    });
+    const trace = () =>
+        tracePath(
+            ctx,
+            frequencies.length,
+            (index) => frequencyToX(frequencies[index], width),
+            (index) => toY(values[index]),
+        );
+    trace();
     if (style.fill !== undefined && style.baseline !== undefined) {
         ctx.save();
         ctx.lineTo(width, style.baseline);
@@ -174,15 +194,7 @@ export function strokeCurve(
         ctx.fill();
         ctx.restore();
         ctx.beginPath();
-        frequencies.forEach((frequency, index) => {
-            const x = frequencyToX(frequency, width);
-            const y = toY(values[index]);
-            if (index === 0) {
-                ctx.moveTo(x, y);
-            } else {
-                ctx.lineTo(x, y);
-            }
-        });
+        trace();
     }
     if (style.glow) {
         ctx.shadowColor = style.stroke;
@@ -201,4 +213,16 @@ export function withAlpha(hex: string, alpha: number): string {
     const g = parseInt(value.slice(2, 4), 16);
     const b = parseInt(value.slice(4, 6), 16);
     return `rgb(${r} ${g} ${b} / ${Math.round(alpha * 100)}%)`;
+}
+
+/** The color moved `amount` (0–1) of the way toward white, as a hex color. */
+export function lighten(hex: string, amount: number): string {
+    const value = hex.replace('#', '');
+    const channel = (offset: number) => {
+        const c = parseInt(value.slice(offset, offset + 2), 16);
+        return Math.round(c + (255 - c) * amount)
+            .toString(16)
+            .padStart(2, '0');
+    };
+    return `#${channel(0)}${channel(2)}${channel(4)}`;
 }

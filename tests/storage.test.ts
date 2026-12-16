@@ -2,8 +2,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createEffect, createParallelGroup, defaultRack, type Effect } from '../src/shared/effects';
 import {
+    copiedStackStore,
     forgetTab,
     loadUserPresets,
+    normalizeCopiedStack,
     panelOrderStore,
     panelPinsStore,
     presetPanelOrder,
@@ -118,5 +120,50 @@ describe('rack storage', () => {
         expect(custom.order).toEqual([limiter.id, eq.id]);
         expect(chain.order).toBeUndefined();
         expect(presetPanelOrder(rack, 'nope')).toEqual([]);
+    });
+});
+
+describe('copied stack', () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    it('keeps the rack with its on/off, the pins, the order and the processing state', async () => {
+        const eq = { ...createEffect('eq'), bypass: true };
+        const comp = createEffect('compressor');
+        const rack = { ...defaultRack(), bypass: true, chain: [eq, comp] };
+        expect(await copiedStackStore.load()).toBeUndefined();
+        await copiedStackStore.save({
+            rack,
+            pins: [comp.id],
+            order: [comp.id, eq.id],
+            processing: true,
+            view: 'sidePanel',
+        });
+        const pasted = await copiedStackStore.load();
+        expect(pasted?.rack.bypass).toBe(true);
+        expect(pasted?.rack.chain.map((item) => item.bypass)).toEqual([true, false]);
+        expect(pasted?.pins).toEqual([comp.id]);
+        expect(pasted?.order).toEqual([comp.id, eq.id]);
+        expect(pasted?.processing).toBe(true);
+        expect(pasted?.view).toBe('sidePanel');
+    });
+
+    it('treats anything else as nothing copied, and cleans up what it can use', () => {
+        expect(normalizeCopiedStack(undefined)).toBeUndefined();
+        expect(normalizeCopiedStack('rack')).toBeUndefined();
+        expect(normalizeCopiedStack({ pins: [] })).toBeUndefined();
+        const eq = createEffect('eq');
+        const stack = normalizeCopiedStack({
+            rack: { ...defaultRack(), chain: [eq] },
+            pins: [eq.id, 'gone', 4],
+            order: 'nope',
+            processing: 'yes',
+            view: 'tab',
+        });
+        expect(stack?.pins).toEqual([eq.id]);
+        expect(stack?.order).toEqual([]);
+        expect(stack?.processing).toBe(false);
+        expect(stack && 'view' in stack).toBe(false);
     });
 });

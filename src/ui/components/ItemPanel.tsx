@@ -1,3 +1,4 @@
+import { turnOnOff } from '../format';
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react';
 import {
     defaultParams,
@@ -16,14 +17,15 @@ import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../t
 import type { RackActions } from '../useRack';
 import { ColorPicker } from './ColorPicker';
 import {
-    BypassIcon,
     ContinuousIcon,
     FlattenIcon,
     FreezeIcon,
     GripIcon,
+    IconButton,
     PinIcon,
     CloseIcon,
     PopOutIcon,
+    PowerIcon,
     ResetIcon,
     Toggle,
 } from './Controls';
@@ -40,8 +42,8 @@ export interface PanelReorder {
 
 /**
  * Where the panel is shown: the rack window can pop the item out, a rack in the side panel can
- * also pin it open and move it among the others, and a window of the item's own replaces the
- * chain strip's power button with a bypass toggle.
+ * also pin it open and move it among the others, and a window of the item's own has no chain
+ * strip. Every panel can bypass its item from its header.
  */
 export type PanelPlacement =
     | {
@@ -52,6 +54,54 @@ export type PanelPlacement =
       }
     | { kind: 'window' };
 
+/**
+ * An on/off button of a panel header, showing only its icon. Plain, it lights the icon in the
+ * effect's color while on, as for pinning; with a `tint` it fills with that color instead, as
+ * for the switches that change what the panel shows or plays, such as freeze and bypass.
+ */
+function PanelToggle({
+    pressed,
+    onChange,
+    label,
+    hint,
+    tint,
+    children,
+}: {
+    pressed: boolean;
+    onChange: (pressed: boolean) => void;
+    label: string;
+    hint?: string;
+    tint?: string;
+    children: ReactNode;
+}) {
+    if (tint) {
+        return (
+            <Toggle
+                active={pressed}
+                onChange={onChange}
+                color={tint}
+                label={label}
+                title={hint}
+                className="small"
+            >
+                {children}
+            </Toggle>
+        );
+    }
+    return (
+        <IconButton
+            small
+            pressed={pressed}
+            className="pin-button"
+            label={label}
+            hint={hint}
+            onClick={() => onChange(!pressed)}
+        >
+            {children}
+        </IconButton>
+    );
+}
+
 function WindowControls({
     item,
     placement,
@@ -61,56 +111,44 @@ function WindowControls({
     placement: PanelPlacement;
     actions: RackActions;
 }) {
+    const bypass = (
+        <PanelToggle
+            pressed={item.bypass}
+            onChange={() => actions.toggleBypass(item.id)}
+            tint="#ff5e7a"
+            label="Bypass"
+            hint={`${turnOnOff('Bypass', item.bypass)}\nCompare with the signal skipping this item`}
+        >
+            <PowerIcon />
+        </PanelToggle>
+    );
     if (placement.kind === 'window') {
-        return (
-            <Toggle
-                active={item.bypass}
-                onChange={() => actions.toggleBypass(item.id)}
-                color="#ff5e7a"
-                label="Bypass"
-                title="Compare with the signal skipping this item"
-                className="small"
-            >
-                <BypassIcon />
-            </Toggle>
-        );
+        return bypass;
     }
     const { pin, onPopOut } = placement;
-    const pinLabel = pin?.pinned ? 'Unpin from the side panel' : 'Keep open in the side panel';
+    const pinLabel = pin?.pinned ? 'Unpin from the side panel' : 'Pin to the side panel';
     return (
         <>
-            {pin && (
-                <button
-                    type="button"
-                    className={`ghost small icon pin-button ${pin.pinned ? 'on' : ''}`}
-                    onClick={pin.onToggle}
-                    title={pinLabel}
-                    aria-label={pinLabel}
-                    aria-pressed={pin.pinned}
-                >
-                    <PinIcon pinned={pin.pinned} />
-                </button>
-            )}
+            {bypass}
             {onPopOut && (
-                <button
-                    type="button"
-                    className="ghost small icon"
-                    onClick={onPopOut}
-                    title="Open in a window of its own"
-                    aria-label="Open in a window of its own"
-                >
+                <IconButton small label="Open in a window of its own" onClick={onPopOut}>
                     <PopOutIcon />
-                </button>
+                </IconButton>
             )}
-            <button
-                type="button"
-                className="ghost small icon panel-remove"
+            {pin && (
+                <PanelToggle pressed={pin.pinned} onChange={pin.onToggle} label={pinLabel}>
+                    <PinIcon pinned={pin.pinned} />
+                </PanelToggle>
+            )}
+            <IconButton
+                small
+                className="panel-remove"
+                label={`Remove ${itemInfo(item).label}`}
+                hint={`Remove ${itemInfo(item).label} from the rack`}
                 onClick={() => actions.removeItem(item.id)}
-                title={`Remove ${itemInfo(item).label} from the rack`}
-                aria-label={`Remove ${itemInfo(item).label}`}
             >
                 <CloseIcon size={12} />
-            </button>
+            </IconButton>
         </>
     );
 }
@@ -131,15 +169,15 @@ function PanelHeader({
     return (
         <div className="panel-header">
             {reorder && (
-                <button
-                    type="button"
-                    className="ghost small icon panel-grip"
-                    title="Drag to reorder the panels · Alt+↑/↓ to move"
-                    aria-label={`Move the ${info.label} panel`}
+                <IconButton
+                    small
+                    className="panel-grip"
+                    label={`Move the ${info.label} panel`}
+                    hint="Drag to reorder the panels · Alt+↑/↓ to move"
                     {...reorder.grip}
                 >
                     <GripIcon />
-                </button>
+                </IconButton>
             )}
             <ColorPicker
                 color={item.color}
@@ -164,20 +202,19 @@ function PanelHeader({
  */
 function ContinuousButton({ effect, actions }: { effect: Effect; actions: RackActions }) {
     const continuous = effect.continuous === true;
-    const label = continuous
-        ? 'History runs on without gaps; click to leave a gap for time not shown'
-        : 'History leaves a gap for time not shown; click to run it on without gaps';
     return (
-        <button
-            type="button"
-            className={`ghost small icon pin-button ${continuous ? 'on' : ''}`}
-            onClick={() => actions.setContinuous(effect.id, !continuous)}
-            title={label}
-            aria-label="Run the history on without gaps"
-            aria-pressed={continuous}
+        <PanelToggle
+            pressed={continuous}
+            onChange={(next) => actions.setContinuous(effect.id, next)}
+            label="Run the history on without gaps"
+            hint={`${turnOnOff('Measurement history', continuous)}\n${
+                continuous
+                    ? 'History runs on without gaps; click to leave a gap for time not shown'
+                    : 'History leaves a gap for time not shown; click to run it on without gaps'
+            }`}
         >
             <ContinuousIcon continuous={continuous} />
-        </button>
+        </PanelToggle>
     );
 }
 
@@ -211,22 +248,19 @@ function EffectPanel({
                     <ContinuousButton effect={effect} actions={actions} />
                 )}
                 {EFFECT_INFO[effect.type].category === 'analyzer' && (
-                    <Toggle
-                        active={frozen}
+                    <PanelToggle
+                        pressed={frozen}
                         onChange={onFreeze}
-                        color={itemColor(effect)}
+                        tint={itemColor(effect)}
                         label="Freeze"
-                        title="Hold what the analyzer shows; it keeps measuring"
-                        className="small"
+                        hint={`${turnOnOff('Freeze', frozen)}\nHold what the analyzer shows; it keeps measuring`}
                     >
                         <FreezeIcon />
-                    </Toggle>
+                    </PanelToggle>
                 )}
-                <button
-                    type="button"
-                    className="ghost small icon"
-                    title="Reset the settings to their defaults"
-                    aria-label="Reset the settings to their defaults"
+                <IconButton
+                    small
+                    label="Reset the settings to their defaults"
                     onClick={() =>
                         actions.updateEffect(
                             effect.id,
@@ -236,7 +270,7 @@ function EffectPanel({
                     }
                 >
                     <ResetIcon />
-                </button>
+                </IconButton>
             </PanelHeader>
             <TelemetryContext.Provider value={telemetry}>
                 <HistoryGapsContext.Provider value={effect.continuous !== true}>
@@ -285,15 +319,14 @@ export function ItemPanel({
             {item && isParallelGroup(item) && (
                 <>
                     <PanelHeader item={item} placement={placement} actions={actions}>
-                        <button
-                            type="button"
-                            className="ghost small icon"
+                        <IconButton
+                            small
+                            label="Flatten the group into a series chain"
+                            hint="Flatten: replace the group with its effects in series"
                             onClick={() => actions.ungroup(item.id)}
-                            title="Flatten: replace the group with its effects in series"
-                            aria-label="Flatten the group into a series chain"
                         >
                             <FlattenIcon />
-                        </button>
+                        </IconButton>
                     </PanelHeader>
                     <ParallelEditor
                         group={item}

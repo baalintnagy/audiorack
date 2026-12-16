@@ -1,10 +1,23 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import { ANALYZER_CHANNELS, FFT_SIZES, SPECS, type AnalyzerChannel } from '../../shared/effects';
+import {
+    ANALYZER_CHANNELS,
+    FFT_SIZES,
+    SPECS,
+    SPECTRUM_SCALES,
+    type AnalyzerChannel,
+    type SpectrumScale,
+} from '../../shared/effects';
 import { SILENCE_DB, SPECTRUM_BINS, SPECTRUM_FREQUENCIES } from '../../shared/spectrum';
 import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { formatFrequency } from '../format';
-import { css, drawGrid, frequencyToX, withAlpha, xToFrequency } from '../graph';
+import {
+    drawFrequencyGrid,
+    plotHeight,
+    scaleToFrequency,
+    scaleToX,
+} from '../display/frequencyScale';
+import { css, tracePath, uiFont, withAlpha } from '../graph';
 import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
@@ -15,6 +28,12 @@ export const CHANNEL_LABELS: Record<AnalyzerChannel, string> = {
     right: 'R',
     mid: 'Mid',
     side: 'Side',
+};
+
+const SCALE_LABELS: Record<SpectrumScale, { label: string; title: string }> = {
+    linear: { label: 'Lin', title: 'Linear: every kilohertz takes the same width' },
+    log: { label: 'Log', title: 'Logarithmic: every octave takes the same width' },
+    semitone: { label: 'ST', title: 'Semitones: octaves marked out by note, with a keyboard' },
 };
 
 const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
@@ -69,10 +88,13 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
     const ref = useCanvas(
         ({ ctx, width, height }) => {
             const range = p.rangeDb;
-            const toY = (db: number) => Math.min(height, Math.max(0, (-db / range) * height));
-            drawGrid(ctx, width, height);
+            // The semitone scale keeps its keyboard below the spectrum.
+            const plot = plotHeight(p.scale, height);
+            const toY = (db: number) => Math.min(plot, Math.max(0, (-db / range) * plot));
+            const toX = (frequency: number) => scaleToX(p.scale, frequency, width);
+            drawFrequencyGrid(ctx, p.scale, width, height);
             ctx.save();
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             for (let db = -12; db > -range; db -= 12) {
                 const y = Math.round(toY(db)) + 0.5;
                 ctx.strokeStyle = css('--grid');
@@ -87,15 +109,15 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
 
             const points = Array.from(display.current, (value, index) => {
                 const frequency = SPECTRUM_FREQUENCIES[index];
-                return [frequencyToX(frequency, width), toY(tilted(value, frequency, p.tilt))];
+                return [toX(frequency), toY(tilted(value, frequency, p.tilt))];
             });
-            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            const gradient = ctx.createLinearGradient(0, 0, 0, plot);
             gradient.addColorStop(0, withAlpha(color, 0.55));
             gradient.addColorStop(1, withAlpha(color, 0.04));
             ctx.beginPath();
-            ctx.moveTo(0, height);
+            ctx.moveTo(0, plot);
             points.forEach(([x, y]) => ctx.lineTo(x, y));
-            ctx.lineTo(width, height);
+            ctx.lineTo(width, plot);
             ctx.closePath();
             ctx.fillStyle = gradient;
             ctx.fill();
@@ -110,33 +132,30 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
 
             if (p.peakHold) {
                 ctx.beginPath();
-                peaks.current.forEach((value, index) => {
-                    const frequency = SPECTRUM_FREQUENCIES[index];
-                    const x = frequencyToX(frequency, width);
-                    const y = toY(tilted(value, frequency, p.tilt));
-                    if (index === 0) {
-                        ctx.moveTo(x, y);
-                    } else {
-                        ctx.lineTo(x, y);
-                    }
-                });
+                tracePath(
+                    ctx,
+                    peaks.current.length,
+                    (index) => toX(SPECTRUM_FREQUENCIES[index]),
+                    (index) =>
+                        toY(tilted(peaks.current[index], SPECTRUM_FREQUENCIES[index], p.tilt)),
+                );
                 ctx.strokeStyle = withAlpha('#ffffff', 0.45);
                 ctx.lineWidth = 1;
                 ctx.stroke();
             }
 
             if (hover) {
-                const frequency = xToFrequency(hover.x, width);
+                const frequency = scaleToFrequency(p.scale, hover.x, width);
                 const level = tilted(valueAt(display.current, frequency), frequency, p.tilt);
                 ctx.strokeStyle = withAlpha('#ffffff', 0.35);
                 ctx.setLineDash([3, 3]);
                 ctx.beginPath();
                 ctx.moveTo(Math.round(hover.x) + 0.5, 0);
-                ctx.lineTo(Math.round(hover.x) + 0.5, height);
+                ctx.lineTo(Math.round(hover.x) + 0.5, plot);
                 ctx.stroke();
                 ctx.setLineDash([]);
                 const label = `${formatFrequency(frequency)} · ${noteName(frequency)} · ${level.toFixed(1)} dB`;
-                ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(11, 600);
                 const textWidth = ctx.measureText(label).width;
                 const boxX = Math.min(width - textWidth - 16, hover.x + 10);
                 ctx.fillStyle = 'rgb(10 12 16 / 85%)';
@@ -208,6 +227,16 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                         color={color}
                     />
                     <div className="stack">
+                        <Segmented
+                            label="Scale"
+                            value={p.scale}
+                            options={SPECTRUM_SCALES.map((value) => ({
+                                value,
+                                ...SCALE_LABELS[value],
+                            }))}
+                            onChange={(scale) => setParams({ scale })}
+                            color={color}
+                        />
                         <Toggle
                             active={p.peakHold}
                             onChange={(peakHold) => setParams({ peakHold })}

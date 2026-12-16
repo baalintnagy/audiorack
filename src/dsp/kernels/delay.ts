@@ -46,6 +46,8 @@ class Tap {
     readonly panLeft: Smoother;
     readonly panRight: Smoother;
     readonly drift: Smoother;
+    /** Whether the repeats bounce between the tap's position and its mirror image. */
+    pingPong = false;
     peak = 0;
 
     /** The sine and cosine of the tap's offsets, which turn the shared wobble to its own phase. */
@@ -82,8 +84,8 @@ class Tap {
 
 /**
  * Filter delay: three echoes of the input, each with its own time, feedback, band-pass filter in
- * the loop (every repeat is filtered again) and position in the stereo field. In ping-pong the
- * repeats alternate between the tap's position and its mirror image.
+ * the loop (every repeat is filtered again) and position in the stereo field. A tap in ping-pong
+ * alternates its repeats between its position and its mirror image.
  */
 export class DelayKernel implements Kernel<DelayParams> {
     private readonly taps: Tap[];
@@ -120,6 +122,11 @@ export class DelayKernel implements Kernel<DelayParams> {
             tap.panLeft.set(pan.left);
             tap.panRight.set(pan.right);
             tap.drift.set(settings.drift / 100);
+            if (settings.pingPong && !tap.pingPong) {
+                // The far line sat idle; start it empty rather than with old repeats.
+                tap.far.reset();
+            }
+            tap.pingPong = settings.pingPong;
         });
     }
 
@@ -128,7 +135,6 @@ export class DelayKernel implements Kernel<DelayParams> {
         if (!p) {
             return;
         }
-        const pingPong = p.pingPong;
         const driftDepth = ((p.modulation / 100) * DRIFT_MS * this.sampleRate) / 1000;
         const driftStep = DRIFT_RATE / this.sampleRate;
         const flutterStep = FLUTTER_RATE / this.sampleRate;
@@ -168,7 +174,7 @@ export class DelayKernel implements Kernel<DelayParams> {
                 // Filter the repeat on its way out and around the loop.
                 const near = tap.lowPass.tick(tap.highPass.tick(tap.near.read(time), 0), 0);
                 // Soft saturation keeps high feedback from running away.
-                if (pingPong) {
+                if (tap.pingPong) {
                     const far = tap.lowPass.tick(tap.highPass.tick(tap.far.read(time), 1), 1);
                     tap.near.write(input + Math.tanh(far * feedback));
                     tap.far.write(Math.tanh(near * feedback));

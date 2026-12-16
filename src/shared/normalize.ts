@@ -1,6 +1,7 @@
 import {
     ACCENT_COLOR_PATTERN,
     ANALYZER_CHANNELS,
+    SPECTRUM_SCALES,
     CHORUS_VOICES,
     DELAY_TAPS,
     DISTORTION_STYLES,
@@ -117,7 +118,11 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
     };
 }
 
-function normalizeDelayTap(raw: unknown, fallback: DelayTap): DelayTap {
+/**
+ * A tap of the filter delay. `pingPong` is the delay's own switch from before each tap had one,
+ * which a stored tap without its own takes over.
+ */
+function normalizeDelayTap(raw: unknown, fallback: DelayTap, pingPong: boolean): DelayTap {
     const tap = isObject(raw) ? raw : {};
     return {
         enabled: bool(tap.enabled, fallback.enabled),
@@ -128,6 +133,7 @@ function normalizeDelayTap(raw: unknown, fallback: DelayTap): DelayTap {
         pan: num(tap.pan, 'pan', fallback.pan),
         levelDb: num(tap.levelDb, 'branchGainDb', fallback.levelDb),
         drift: num(tap.drift, 'tapDrift', fallback.drift),
+        pingPong: bool(tap.pingPong, pingPong),
     };
 }
 
@@ -144,10 +150,17 @@ function noiseProfile(raw: unknown): number[] {
 }
 
 const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
-    eq: (raw) => ({
-        bands: Array.isArray(raw.bands) ? raw.bands.slice(0, MAX_EQ_BANDS).map(normalizeBand) : [],
-        outputDb: num(raw.outputDb, 'outputDb'),
-    }),
+    eq: (raw) => {
+        const bands = Array.isArray(raw.bands)
+            ? raw.bands.slice(0, MAX_EQ_BANDS).map(normalizeBand)
+            : [];
+        return {
+            bands,
+            outputDb: num(raw.outputDb, 'outputDb'),
+            // Only a band the EQ has can be listened to.
+            listen: bands.find((band) => band.id === raw.listen)?.id ?? '',
+        };
+    },
     compressor: (raw) => {
         const base = defaultParams('compressor');
         return {
@@ -284,6 +297,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         rangeDb: num(raw.rangeDb, 'analyzerRange'),
         smoothing: num(raw.smoothing, 'smoothing'),
         peakHold: bool(raw.peakHold, true),
+        scale: oneOf(raw.scale, SPECTRUM_SCALES, 'log'),
     }),
     spectrogram: (raw) => {
         const floorDb = num(raw.floorDb, 'floorDb');
@@ -325,9 +339,12 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         const taps = Array.isArray(raw.taps) ? raw.taps : [];
         return {
             taps: Array.from({ length: DELAY_TAPS }, (_, index) =>
-                normalizeDelayTap(taps[index], base.taps[index] ?? defaultDelayTap()),
+                normalizeDelayTap(
+                    taps[index],
+                    base.taps[index] ?? defaultDelayTap(),
+                    bool(raw.pingPong, false),
+                ),
             ),
-            pingPong: bool(raw.pingPong, false),
             modulation: num(raw.modulation, 'delayModulation'),
             mix: num(raw.mix, 'wetMix'),
         };
@@ -379,10 +396,15 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
     vinyl: (raw) => ({
         mode: oneOf(raw.mode, ['vinyl', 'tape'] as const, 'vinyl'),
         wow: num(raw.wow, 'wow'),
+        wowRate: num(raw.wowRate, 'wowRate'),
         flutter: num(raw.flutter, 'flutter'),
+        flutterRate: num(raw.flutterRate, 'flutterRate'),
+        warp: num(raw.warp, 'warp'),
+        warpRate: num(raw.warpRate, 'warpRate'),
         saturation: num(raw.saturation, 'saturation'),
         noise: num(raw.noise, 'noise'),
         crackle: num(raw.crackle, 'crackle'),
+        dropoutRate: num(raw.dropoutRate, 'dropoutRate'),
         age: num(raw.age, 'age'),
         width: num(raw.width, 'width'),
         mix: num(raw.mix, 'mix'),

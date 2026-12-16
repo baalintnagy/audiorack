@@ -26,6 +26,11 @@ const SAVE_DELAY_MS = 300;
 
 export interface RackActions {
     setRack: (rack: RackState) => void;
+    /**
+     * Replaces the rack and saves and sends it at once rather than after the usual short wait,
+     * for a page that may close right after, such as one moving to another view.
+     */
+    replaceRack: (rack: RackState) => void;
     update: (updater: (rack: RackState) => RackState) => void;
     updateEffect: (id: string, updater: (effect: Effect) => Effect) => void;
     setParams: <T extends EffectType>(id: string, patch: Partial<EffectParamsMap[T]>) => void;
@@ -241,12 +246,24 @@ export function useRack(backend: Backend | undefined): RackModel {
 
     const setRack = useCallback((next: RackState) => setRackState(normalizeRack(next)), []);
 
+    const replaceRack = useCallback(
+        (next: RackState) => {
+            const normalized = normalizeRack(next);
+            lastSaved.current = JSON.stringify(normalized);
+            setRackState(normalized);
+            void store.save(normalized);
+            backend?.pushRack(normalized, scope);
+        },
+        [store, backend, scope],
+    );
+
     return {
         rack,
         scope,
         canScopeToTab: tabId !== undefined,
         actions: {
             setRack,
+            replaceRack,
             update,
             updateEffect,
             setParams,

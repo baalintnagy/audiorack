@@ -8,7 +8,7 @@ import { LINE_GRAB, settingHandle } from '../display/handles';
 import { drawLevelGrid, skipHistory, strokeHistory, useMissedFrames } from '../display/history';
 import { useCanvasDrag } from '../display/pointer';
 import { formatValue } from '../format';
-import { css, withAlpha } from '../graph';
+import { css, uiFont, withAlpha } from '../graph';
 import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
@@ -85,7 +85,7 @@ function HistoryView({
         ({ ctx, width, height }) => {
             const y = (lufs: number) => toY(lufs, height);
             drawLevelGrid(ctx, width, y, { min: LEVEL_MIN, max: LEVEL_MAX, step: 6 });
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             const lineAt = (lufs: number) => {
                 const at = Math.round(y(lufs)) + 0.5;
                 return [
@@ -190,7 +190,7 @@ function GainMeter({
             });
             ctx.setLineDash([]);
             ctx.fillStyle = css('--text');
-            ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(11, 600);
             ctx.textAlign = 'center';
             ctx.fillText(formatValue(SPECS.utilityGainDb, gain), width / 2, 16);
             ctx.textAlign = 'start';

@@ -10,15 +10,23 @@ import { DelayLine } from '../delay';
 import { Smoother } from '../util';
 import type { Kernel } from './kernel';
 
-/** Center delay the wow and flutter swing around, in ms. */
-const BASE_DELAY_MS = 8;
-/** Pitch deviation at full wow and full flutter, as a share of the pitch. */
-const WOW_DEVIATION = 0.008;
-const FLUTTER_DEVIATION = 0.003;
-/** A record at 33⅓ rpm turns this often per second; an off-center one wobbles at this rate. */
-const RECORD_RATE = 33.333 / 60;
-const TAPE_WOW_RATE = 0.9;
-const FLUTTER_RATE = 7.5;
+/** Center delay the wow, flutter and warp swing around, in ms. */
+const BASE_DELAY_MS = 36;
+/**
+ * Pitch deviation at full wow, flutter, warp and stretch, as a share of the pitch. Slow motion
+ * can bend less where the delay line runs out (see `VinylKernel.process`).
+ */
+const WOW_DEVIATION = 0.04;
+const FLUTTER_DEVIATION = 0.015;
+const WARP_DEVIATION = 0.15;
+const STRETCH_DEVIATION = 0.085;
+/** How much slower than its warble a stretched tape's depth changes. */
+const STRETCH_SWELL = 0.23;
+/** Where the record's second, smaller warp sits, in turns after the first. */
+const SECOND_WARP = 0.4;
+/** The delay line's length as a multiple of the center delay, and the room kept at its ends. */
+const LINE_LENGTH = 2.6;
+const LINE_MARGIN = 4;
 const HEAD_BUMP_HZ = 90;
 
 /** Corners of the band-limiting filters at an age from 0 to 100. */
@@ -50,6 +58,39 @@ export function vinylCoefficients(
           ]
         : sections;
 }
+
+/**
+ * How high the stylus rides over a warped record at a point of the turn given by the cosine and
+ * sine of its angle: a ridge and a lower one {@link SECOND_WARP} of a turn later, each a raised
+ * cosine sharpened by a power, so the stylus rests flat between them.
+ */
+export function warpHeight(cos: number, sin: number): number {
+    const first = 0.5 + 0.5 * cos;
+    const second =
+        0.5 +
+        0.5 *
+            (cos * Math.cos(2 * Math.PI * SECOND_WARP) + sin * Math.sin(2 * Math.PI * SECOND_WARP));
+    const firstCubed = first * first * first;
+    const secondSquared = second * second;
+    const secondFourth = secondSquared * secondSquared;
+    return firstCubed * firstCubed + 0.45 * secondFourth * secondFourth;
+}
+
+/** The steepest slope of {@link warpHeight} per turn, which sets how deep the bends go. */
+const WARP_SLOPE = (() => {
+    const steps = 4096;
+    const heights = Array.from({ length: steps + 1 }, (_, index) => {
+        const angle = (2 * Math.PI * index) / steps;
+        return warpHeight(Math.cos(angle), Math.sin(angle));
+    });
+    return heights
+        .slice(1)
+        .reduce(
+            (steepest, height, index) =>
+                Math.max(steepest, Math.abs(height - heights[index]) * steps),
+            0,
+        );
+})();
 
 /** Deterministic random numbers, so the noise and the crackle are cheap and repeatable. */
 class Random {
@@ -95,11 +136,13 @@ class Drift {
 }
 
 /**
- * Vinyl and tape: wow and flutter bend the pitch through a moving delay, the signal saturates,
+ * Vinyl and tape: wow, flutter and warp bend the pitch through a moving delay, the signal saturates,
  * the band narrows with age, and the medium adds its noise: hiss and rumble with clicks and pops
  * on vinyl, hiss and dropouts on tape.
  */
 export class VinylKernel implements Kernel<VinylParams> {
+    /** The center delay in whole samples: the chain compensates it around bypass and branches. */
+    readonly latency: number;
     private readonly lines: DelayLine[];
     private readonly tone = new BiquadCascade();
     private readonly hissFilter = new BiquadCascade();
@@ -107,6 +150,8 @@ export class VinylKernel implements Kernel<VinylParams> {
     private readonly random = new Random();
     private readonly wowDrift: Drift;
     private readonly flutterDrift: Drift;
+    private readonly stretchDrift: Drift;
+    private readonly swellDrift: Drift;
     private readonly mix: Smoother;
     private readonly width: Smoother;
     private readonly dropout: Smoother;
@@ -114,6 +159,8 @@ export class VinylKernel implements Kernel<VinylParams> {
     private params?: VinylParams;
     private wowPhase = 0;
     private flutterPhase = 0;
+    private warpPhase = 0;
+    private readonly warpLfo = new Phasor();
     private readonly wowLfo = new Phasor();
     private readonly flutterLfo = new Phasor();
     private dropoutLeft = 0;
@@ -126,10 +173,13 @@ export class VinylKernel implements Kernel<VinylParams> {
     private cents = 0;
 
     constructor(private readonly sampleRate: number) {
-        const maxDelay = (BASE_DELAY_MS * 3 * sampleRate) / 1000;
+        this.latency = Math.round((BASE_DELAY_MS * sampleRate) / 1000);
+        const maxDelay = this.latency * LINE_LENGTH;
         this.lines = [0, 1].map(() => new DelayLine(maxDelay));
         this.wowDrift = new Drift(this.random);
         this.flutterDrift = new Drift(this.random);
+        this.stretchDrift = new Drift(this.random);
+        this.swellDrift = new Drift(this.random);
         this.mix = new Smoother(1, 20, sampleRate);
         this.width = new Smoother(1, 20, sampleRate);
         this.dropout = new Smoother(1, 25, sampleRate);
@@ -140,7 +190,7 @@ export class VinylKernel implements Kernel<VinylParams> {
         this.rumbleFilter.setCoefficients([
             biquadCoefficients('lowpass', 40, BUTTERWORTH_Q, 0, sampleRate),
         ]);
-        this.delay = (BASE_DELAY_MS * sampleRate) / 1000;
+        this.delay = this.latency;
     }
 
     setParams(p: VinylParams) {
@@ -158,44 +208,80 @@ export class VinylKernel implements Kernel<VinylParams> {
         const sampleRate = this.sampleRate;
         const random = this.random;
         const tape = p.mode === 'tape';
-        const base = (BASE_DELAY_MS * sampleRate) / 1000;
-        const wowRate = tape ? TAPE_WOW_RATE : RECORD_RATE;
-        const flutterRate = tape ? FLUTTER_RATE * 1.4 : FLUTTER_RATE;
-        // Delay swing that bends the pitch by the deviation: A = deviation / (2π f).
-        const wowSwing = (((p.wow / 100) * WOW_DEVIATION) / (2 * Math.PI * wowRate)) * sampleRate;
-        const flutterSwing =
-            (((p.flutter / 100) * FLUTTER_DEVIATION) / (2 * Math.PI * flutterRate)) * sampleRate;
+        const base = this.latency;
+        const { wowRate, flutterRate, warpRate } = p;
+        // Delay swing that bends the pitch by the deviation: A = deviation / (2π f) for a sine.
+        // A warped record bends by the ridge's slope as it turns; a stretched tape warbles at
+        // random, shallow for a while and deep now and then, by its drift's steepest slope, π f.
+        const swings = {
+            wow: (((p.wow / 100) * WOW_DEVIATION) / (2 * Math.PI * wowRate)) * sampleRate,
+            flutter:
+                (((p.flutter / 100) * FLUTTER_DEVIATION) / (2 * Math.PI * flutterRate)) *
+                sampleRate,
+            warp: tape
+                ? (((p.warp / 100) * STRETCH_DEVIATION) / (Math.PI * warpRate)) * sampleRate
+                : (((p.warp / 100) * WARP_DEVIATION) / (warpRate * WARP_SLOPE)) * sampleRate,
+        };
+        // How far the delay can move below and above its center, so slow, deep motion bends less
+        // rather than running off the line. The record's warp rides mostly above the center.
+        const below = 1.3 * swings.wow + swings.flutter + (tape ? 1 : 0.2) * swings.warp;
+        const above = 1.3 * swings.wow + swings.flutter + (tape ? 1 : 0.85) * swings.warp;
+        const fit = Math.min(
+            1,
+            (base - LINE_MARGIN) / Math.max(1e-9, below),
+            (base * (LINE_LENGTH - 1) - LINE_MARGIN) / Math.max(1e-9, above),
+        );
+        const wowSwing = swings.wow * fit;
+        const flutterSwing = swings.flutter * fit;
+        const warpSwing = swings.warp * fit;
+        const stretchStep = warpRate / sampleRate;
+        const swellStep = (warpRate * STRETCH_SWELL) / sampleRate;
         const drive = 0.5 + (p.saturation / 100) * 3.5;
         const noiseLevel = p.noise > 0 ? Math.pow(10, (-80 + (p.noise / 100) * 42) / 20) : 0;
         const clickRate = tape ? 0 : ((p.crackle / 100) * 30) / sampleRate;
         const popRate = tape ? 0 : ((p.crackle / 100) * 1.2) / sampleRate;
-        const dropoutRate = tape ? ((p.crackle / 100) * 0.5) / sampleRate : 0;
+        const dropoutRate = tape && p.crackle > 0 ? p.dropoutRate / sampleRate : 0;
+        const dropoutDepth = p.crackle / 100;
         const clickDecay = Math.exp(-1 / (0.00025 * sampleRate));
         const popDecay = Math.exp(-1 / (0.0025 * sampleRate));
         const startDelay = this.delay;
         const wowLfo = this.wowLfo;
         const flutterLfo = this.flutterLfo;
+        const warpLfo = this.warpLfo;
         wowLfo.start(this.wowPhase, wowRate / sampleRate);
         flutterLfo.start(this.flutterPhase, flutterRate / sampleRate);
+        warpLfo.start(this.warpPhase, warpRate / sampleRate);
         this.wowPhase = (this.wowPhase + (wowRate / sampleRate) * frames) % 1;
         this.flutterPhase = (this.flutterPhase + (flutterRate / sampleRate) * frames) % 1;
+        this.warpPhase = (this.warpPhase + (warpRate / sampleRate) * frames) % 1;
         for (let i = 0; i < frames; i++) {
             wowLfo.advance();
             flutterLfo.advance();
-            // The record's second harmonic: sin 2θ = 2 sin θ cos θ.
+            warpLfo.advance();
+            // An off-center record adds its second harmonic: sin 2θ = 2 sin θ cos θ.
             const wow = tape
                 ? 0.6 * this.wowDrift.next(wowRate / sampleRate) + 0.4 * wowLfo.sin
                 : wowLfo.sin + 0.3 * wowLfo.sin * wowLfo.cos;
             const flutter =
                 0.7 * flutterLfo.sin +
                 0.3 * this.flutterDrift.next((flutterRate * 1.7) / sampleRate);
-            const delay = base + wowSwing * wow + flutterSwing * flutter;
+            let warp = 0;
+            if (warpSwing > 0) {
+                if (tape) {
+                    const swell = Math.abs(this.swellDrift.next(swellStep));
+                    warp = this.stretchDrift.next(stretchStep) * (0.5 + 0.5 * swell);
+                } else {
+                    // Centered on the stylus' average height, so the delay stays near its base.
+                    warp = warpHeight(warpLfo.cos, warpLfo.sin) - 0.2;
+                }
+            }
+            const delay = base + wowSwing * wow + flutterSwing * flutter + warpSwing * warp;
             this.delay = delay;
 
             // Tape dropouts: the level dips for a moment where the coating is worn.
             if (dropoutRate > 0 && random.next() < dropoutRate) {
                 this.dropoutLeft = Math.round((0.04 + random.next() * 0.12) * sampleRate);
-                this.dropout.set(0.25 + random.next() * 0.45);
+                this.dropout.set(1 - dropoutDepth * (0.4 + 0.6 * random.next()));
             }
             if (this.dropoutLeft > 0) {
                 this.dropoutLeft--;

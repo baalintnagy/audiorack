@@ -5,7 +5,7 @@ import { drawHandleLine } from '../display/draw';
 import { skipHistory, useMissedFrames } from '../display/history';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css } from '../graph';
+import { css, uiFont } from '../graph';
 import { gainToDbValue } from '../format';
 import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
@@ -214,7 +214,7 @@ export function DynamicsHistory({
             const toY = (db: number) => (-Math.max(-range, Math.min(0, db)) / range) * height;
             ctx.strokeStyle = css('--grid');
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             for (let db = -6; db > -range; db -= 6) {
                 const y = Math.round(toY(db)) + 0.5;
                 ctx.beginPath();

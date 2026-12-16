@@ -37,7 +37,7 @@ export interface Backend {
      */
     connect(store: TelemetryStore): () => void;
     /** Moves the whole rack into a larger window. */
-    popOut?(): void;
+    popOut?(): Promise<void>;
     /** Docks the rack of this tab in the browser's side panel. */
     dockToSidePanel?(): void;
     /** Opens one effect or parallel group in a window of its own, or focuses the open one. */
@@ -149,14 +149,25 @@ class ExtensionBackend implements Backend {
         };
     }
 
-    popOut() {
-        void chrome.windows.create({
+    /**
+     * Opens the rack in a window of its own, focused and in its normal state, and closes this
+     * page once the window is there.
+     */
+    async popOut() {
+        // The service worker opens it, since this page is gone before it could raise it again.
+        const message: BackgroundMessage = {
+            target: 'background',
+            type: 'open-window',
+            tabId: this.tabId,
             url: chrome.runtime.getURL(pagePath({ tabId: this.tabId })),
-            type: 'popup',
             width: 1180,
             height: 760,
-        });
-        this.close();
+        };
+        try {
+            await chrome.runtime.sendMessage(message);
+        } finally {
+            this.close();
+        }
     }
 
     dockToSidePanel() {
@@ -190,10 +201,32 @@ class ExtensionBackend implements Backend {
             documentUrls: [url],
         });
         if (open) {
-            await chrome.windows.update(open.windowId, { focused: true });
+            const window = await chrome.windows.get(open.windowId);
+            await chrome.windows.update(open.windowId, {
+                focused: true,
+                ...(window.state === 'minimized' ? { state: 'normal' as const } : {}),
+            });
             return;
         }
-        await chrome.windows.create({ url, type: 'popup', width: 760, height: 520 });
+        await openWindow(url, 760, 520);
+    }
+}
+
+/**
+ * Opens a popup window, focused and in its normal state, even where the browser would restore the
+ * last such window minimized.
+ */
+async function openWindow(url: string, width: number, height: number) {
+    const window = await chrome.windows.create({
+        url,
+        type: 'popup',
+        width,
+        height,
+        focused: true,
+        state: 'normal',
+    });
+    if (window?.id !== undefined && window.state !== 'normal') {
+        await chrome.windows.update(window.id, { state: 'normal', focused: true });
     }
 }
 

@@ -33,6 +33,16 @@ describe('rack normalization', () => {
         );
     });
 
+    it('gives a spectrum without a valid scale the log scale', () => {
+        const scales = [undefined, 'bark', 'semitone'].map((scale) => {
+            const [effect] = normalizeRack({
+                chain: [{ type: 'spectrum', id: 's', params: { scale } }],
+            }).chain;
+            return effect.type === 'spectrum' ? effect.params.scale : undefined;
+        });
+        expect(scales).toEqual(['log', 'log', 'semitone']);
+    });
+
     it('recovers from malformed input', () => {
         expect(normalizeRack(null).chain.length).toBeGreaterThan(0);
         const rack = normalizeRack({
@@ -80,6 +90,34 @@ describe('rack normalization', () => {
     it('drops names that only look like a legacy one', () => {
         const rack = normalizeRack({ chain: [{ type: 'toString' }, { type: 'Volume' }] });
         expect(rack.chain).toEqual([]);
+    });
+
+    it('keeps the bands of a stored EQ and listens only to a band it has', () => {
+        const stored = {
+            version: 2,
+            chain: [
+                {
+                    id: 'eq1',
+                    type: 'eq',
+                    bypass: false,
+                    params: {
+                        bands: [{ id: 'low', type: 'lowshelf', frequency: 120, q: 0.71 }],
+                        outputDb: 0,
+                    },
+                },
+            ],
+        };
+        const [eq] = normalizeRack(stored).chain;
+        const params = (eq as { params: { bands: { type: string }[]; listen: string } }).params;
+        expect(params.bands.map((band) => band.type)).toEqual(['lowshelf']);
+        expect(params.listen).toBe('');
+        const listening = structuredClone(stored);
+        Object.assign(listening.chain[0].params, { listen: 'low' });
+        const [heard] = normalizeRack(listening).chain;
+        expect((heard as { params: { listen: string } }).params.listen).toBe('low');
+        Object.assign(listening.chain[0].params, { listen: 'gone' });
+        const [gone] = normalizeRack(listening).chain;
+        expect((gone as { params: { listen: string } }).params.listen).toBe('');
     });
 
     it('limits the chain length', () => {

@@ -19,12 +19,16 @@ import {
     type EffectType,
 } from '../shared/effects';
 import { MAX_CHAIN_LENGTH } from '../shared/normalize';
+import { presetPanelOrder, presetPins, type RackView } from '../shared/storage';
 import { createBackend, type Backend, type BackendStatus } from './backend';
 import { AddMenu, type AddKind } from './components/AddMenu';
 import { ChainStrip } from './components/ChainStrip';
 import {
     AudioFileIcon,
-    BypassIcon,
+    CheckIcon,
+    CopyIcon,
+    IconButton,
+    PasteIcon,
     PopOutIcon,
     PowerIcon,
     ResetOrderIcon,
@@ -37,12 +41,13 @@ import { Knob } from './components/Knob';
 import { LevelMeter } from './components/Meters';
 import { PresetMenu } from './components/PresetMenu';
 import { ItemWindow } from './ItemWindow';
-import { shortTabTitle } from './format';
+import { turnOnOff, shortTabTitle } from './format';
 import { pageParams } from './page';
 import { TelemetryContext } from './telemetry';
 import { useEngine } from './useEngine';
 import { usePanelOrder } from './usePanelOrder';
 import { usePanelPins } from './usePanelPins';
+import { useCopiedStack } from './useCopiedStack';
 import { useReorder } from './useReorder';
 import { useRack } from './useRack';
 
@@ -159,6 +164,8 @@ function RackWindow({ backend }: { backend: Backend }) {
     } = usePanelPins(backend.tabId ?? -1, rack ? displayOrder(rack.chain) : []);
     // The side panel can stack its panels in an order of the tab's own, saved with presets too.
     const { order, replace: replaceOrder } = usePanelOrder(backend.tabId ?? -1);
+    // A stack copied here or in any other rack window, to paste.
+    const stack = useCopiedStack();
     // The panel moved with the keyboard, to give its grip focus again in its new place.
     const refocus = useRef<string | undefined>(undefined);
 
@@ -234,6 +241,62 @@ function RackWindow({ backend }: { backend: Backend }) {
         }
     };
 
+    const windowButtons =
+        (!isSidePanel && backend.dockToSidePanel !== undefined) ||
+        customOrder ||
+        ((isPopup || isSidePanel) && backend.popOut !== undefined);
+
+    /** Where this rack is shown, which a copy takes along; none outside the extension. */
+    const view: RackView | undefined =
+        backend.kind !== 'extension'
+            ? undefined
+            : isSidePanel
+              ? 'sidePanel'
+              : isPopup
+                ? 'popup'
+                : 'window';
+
+    /**
+     * Copies the whole stack: the rack, its pins and panel order, whether it processes and the
+     * view it is shown in.
+     */
+    const copyStack = () =>
+        void stack.copy({
+            rack,
+            pins: presetPins(rack, pins),
+            order: presetPanelOrder(rack, order),
+            processing: status.active,
+            ...(view ? { view } : {}),
+        });
+
+    /**
+     * Replaces this stack with the copied one, starts or stops processing to match, and moves to
+     * the view it was copied from: the side panel, or a window of its own. Nothing here waits
+     * before the move, which the side panel only allows within the click. A popup cannot be
+     * opened from a page, so a stack copied in one stays in the view it is pasted into.
+     */
+    const pasteStack = () => {
+        const copied = stack.paste();
+        if (!copied) {
+            return;
+        }
+        actions.replaceRack(copied.rack);
+        replacePins(copied.pins);
+        replaceOrder(copied.order);
+        setSelectedId(undefined);
+        if (copied.processing !== status.active) {
+            void run(() => (copied.processing ? backend.start() : backend.stop()));
+        }
+        if (copied.view === view) {
+            return;
+        }
+        if (copied.view === 'sidePanel') {
+            backend.dockToSidePanel?.();
+        } else if (copied.view === 'window') {
+            void backend.popOut?.();
+        }
+    };
+
     const run = async (action: () => Promise<BackendStatus>) => {
         setBusy(true);
         try {
@@ -301,15 +364,13 @@ function RackWindow({ backend }: { backend: Backend }) {
                         )}
                         {backend.loadFile && (
                             <>
-                                <button
-                                    type="button"
-                                    className="ghost icon header-load"
+                                <IconButton
+                                    className="header-load"
+                                    label="Play an audio file"
                                     onClick={() => fileInput.current?.click()}
-                                    title="Play an audio file"
-                                    aria-label="Play an audio file"
                                 >
                                     <AudioFileIcon />
-                                </button>
+                                </IconButton>
                                 <input
                                     ref={fileInput}
                                     type="file"
@@ -331,38 +392,68 @@ function RackWindow({ backend }: { backend: Backend }) {
                             </span>
                         )}
                         <div className="header-spacer" />
-                        {!isSidePanel && backend.dockToSidePanel && (
-                            <button
-                                type="button"
-                                className="ghost icon header-window"
-                                onClick={() => backend.dockToSidePanel?.()}
-                                title="Dock in the side panel"
-                                aria-label="Dock in the side panel"
+                        <div className="header-actions">
+                            <IconButton
+                                className="header-window"
+                                label="Copy the stack"
+                                hint={
+                                    stack.done === 'copy'
+                                        ? 'Copied'
+                                        : 'Copy the stack\nThe effects with their settings and on/off, the side panel pins and whether this tab is processing'
+                                }
+                                onClick={copyStack}
                             >
-                                <SidePanelIcon />
-                            </button>
-                        )}
-                        {customOrder && (
-                            <button
-                                type="button"
-                                className="ghost icon header-window"
-                                onClick={() => replaceOrder([])}
-                                title="Reset the panel order to the chain order"
-                                aria-label="Reset the panel order to the chain order"
+                                {stack.done === 'copy' ? <CheckIcon /> : <CopyIcon />}
+                            </IconButton>
+                            <IconButton
+                                className="header-window"
+                                label="Paste the copied stack"
+                                hint={
+                                    stack.done === 'paste'
+                                        ? 'Pasted'
+                                        : stack.available
+                                          ? 'Paste the copied stack\nReplaces this rack, its side panel pins and whether this tab is processing'
+                                          : 'Nothing copied yet: copy a stack here or in another tab first'
+                                }
+                                disabled={!stack.available || busy}
+                                onClick={pasteStack}
                             >
-                                <ResetOrderIcon />
-                            </button>
-                        )}
-                        {(isPopup || isSidePanel) && backend.popOut && (
-                            <button
-                                type="button"
-                                className="ghost icon header-window"
-                                onClick={() => backend.popOut?.()}
-                                title="Open in a larger window"
-                                aria-label="Open in a larger window"
-                            >
-                                <PopOutIcon />
-                            </button>
+                                {stack.done === 'paste' ? <CheckIcon /> : <PasteIcon />}
+                            </IconButton>
+                        </div>
+                        {windowButtons && (
+                            <>
+                                <div className="header-separator" aria-hidden="true" />
+                                <div className="header-actions">
+                                    {!isSidePanel && backend.dockToSidePanel && (
+                                        <IconButton
+                                            className="header-window"
+                                            label="Dock in the side panel"
+                                            onClick={() => backend.dockToSidePanel?.()}
+                                        >
+                                            <SidePanelIcon />
+                                        </IconButton>
+                                    )}
+                                    {customOrder && (
+                                        <IconButton
+                                            className="header-window"
+                                            label="Reset the panel order to the chain order"
+                                            onClick={() => replaceOrder([])}
+                                        >
+                                            <ResetOrderIcon />
+                                        </IconButton>
+                                    )}
+                                    {(isPopup || isSidePanel) && backend.popOut && (
+                                        <IconButton
+                                            className="header-window"
+                                            label="Open in a larger window"
+                                            onClick={() => void backend.popOut?.()}
+                                        >
+                                            <PopOutIcon />
+                                        </IconButton>
+                                    )}
+                                </div>
+                            </>
                         )}
                     </div>
                     <div className="header-row">
@@ -390,9 +481,9 @@ function RackWindow({ backend }: { backend: Backend }) {
                                 actions.update((previous) => ({ ...previous, bypass }))
                             }
                             color="#ff5e7a"
-                            title="Bypass the whole rack to compare with the unprocessed signal"
+                            title={`${turnOnOff('Bypass', rack.bypass)}\nBypass the whole rack to compare with the unprocessed signal`}
                         >
-                            <BypassIcon />
+                            <PowerIcon />
                         </Toggle>
                     </div>
                 </header>
@@ -490,6 +581,7 @@ function RackWindow({ backend }: { backend: Backend }) {
                                 actions.update((previous) => ({ ...previous, inputDb }))
                             }
                         />
+                        <div className="master-divider" />
                         <Knob
                             spec={SPECS.masterDb}
                             label="Output"

@@ -16,7 +16,7 @@ import {
     formatSeconds,
     levelShare,
     readingOf,
-} from './specialDisplay';
+} from './effectDisplay';
 import { BAND_COLORS, type EditorProps } from './types';
 
 const PAD = 14;
@@ -84,7 +84,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                 y: () => setParams({ depth: SPECS.chorusDepth.default }),
             },
             across: { left: 0, right: width },
-            down: { bottom: height },
+            down: { top: 0, bottom: height },
         };
     };
 

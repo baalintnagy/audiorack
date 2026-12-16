@@ -10,8 +10,8 @@ import {
 import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
-import { css, frequencyToX, withAlpha } from '../graph';
-import { levelShare } from './specialDisplay';
+import { css, frequencyToX, tracePath, uiFont, withAlpha } from '../graph';
+import { levelShare } from './effectDisplay';
 import type { EditorProps } from './types';
 
 /** Meter frames of the LFO's sweep the trail behind the cutoff keeps. */
@@ -98,15 +98,12 @@ function drawLfoScope(
     ctx.strokeStyle = withAlpha(color, 0.7);
     ctx.lineWidth = 1.5;
     ctx.beginPath();
-    for (let step = 0; step <= 48; step++) {
-        const t = step / 48;
-        const x = left + 4 + t * (SCOPE.width - 8);
-        if (step === 0) {
-            ctx.moveTo(x, at(t));
-        } else {
-            ctx.lineTo(x, at(t));
-        }
-    }
+    tracePath(
+        ctx,
+        49,
+        (step) => left + 4 + (step / 48) * (SCOPE.width - 8),
+        (step) => at(step / 48),
+    );
     ctx.stroke();
     ctx.lineWidth = 1;
     ctx.save();
@@ -118,7 +115,7 @@ function drawLfoScope(
     ctx.fill();
     ctx.restore();
     ctx.fillStyle = css('--grid-label');
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     ctx.fillText(`LFO ${p.lfoRate.toFixed(2)} Hz`, left + 2, top + height + 12);
 }
 

@@ -11,7 +11,7 @@ import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../dis
 import { useCanvasDrag, type CanvasPoint, type DragHandle } from '../display/pointer';
 import { drawTransferGrid, transferScale, transferTop } from '../display/transfer';
 import { fromNormalized, toNormalized } from '../format';
-import { css } from '../graph';
+import { css, uiFont } from '../graph';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
 import { outputPeak } from '../telemetry';
@@ -210,7 +210,7 @@ export function TransferCurve({
                 drawControlNode(ctx, curveNode(curve, width, height, onChange), color, hot);
                 const ratioText = ratio >= SPECS.ratio.max ? '∞' : ratio.toFixed(1);
                 ctx.fillStyle = css('--grid-label');
-                ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(10);
                 ctx.fillText(
                     `${thresholdDb.toFixed(1)} dB · ${ratioText}:1 · knee ${kneeDb.toFixed(1)}`,
                     6,

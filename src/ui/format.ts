@@ -89,3 +89,8 @@ export function shortTabTitle(title: string): string {
     const [first] = withoutCount.split(/\s+[-–—|·•]\s+/);
     return first.length >= 3 ? first : withoutCount;
 }
+
+/** A toggle's tooltip heading: what a click does, "Turn … On" while it is off and the reverse. */
+export function turnOnOff(name: string, on: boolean): string {
+    return `Turn ${name} ${on ? 'Off' : 'On'}`;
+}

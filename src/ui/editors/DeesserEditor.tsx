@@ -6,7 +6,7 @@ import { Knob } from '../components/Knob';
 import { DynamicsHistory, ReductionMeter } from '../components/Meters';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { specValue } from '../display/handles';
-import { css, frequencyToX } from '../graph';
+import { css, frequencyToX, uiFont } from '../graph';
 import type { EditorProps } from './types';
 import { outputPeak } from '../telemetry';
 
@@ -31,7 +31,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                             ctx.fillStyle = css('--overlay-band');
                             ctx.fillRect(x, 0, width - x, height);
                             ctx.fillStyle = css('--grid-label');
-                            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+                            ctx.font = uiFont(10);
                             ctx.fillText('processed band', x + 6, 14);
                         }
                     }}

@@ -17,8 +17,8 @@ const MENU_WIDTH = 290;
 
 /** The groups of the menu, in order, with their headings. */
 const CATEGORIES: { category: EffectInfo['category']; heading: string }[] = [
+    { category: 'processor', heading: 'Processors' },
     { category: 'effect', heading: 'Effects' },
-    { category: 'special', heading: 'Special Effects' },
     { category: 'analyzer', heading: 'Analyzers' },
 ];
 

@@ -84,6 +84,7 @@ export function Knob({
                 width={size}
                 height={size}
                 viewBox={`0 0 ${size} ${size}`}
+                style={{ ['--knob-color' as string]: color }}
                 {...control.aria}
                 aria-label={name}
                 onPointerDown={onPointerDown}

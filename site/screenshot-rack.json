@@ -196,7 +196,7 @@
         },
         {
             "type": "spectrum",
-            "params": {}
+            "params": { "scale": "semitone" }
         },
         {
             "type": "spectrogram",

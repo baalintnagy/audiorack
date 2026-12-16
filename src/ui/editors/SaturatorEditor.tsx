@@ -13,7 +13,7 @@ import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue, wheelStep } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
+import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { BandStrip } from './BandStrip';
 import {
@@ -144,7 +144,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                     : item.bypass
                       ? 'BYPASS'
                       : STYLE_LABELS[item.style];
-                ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(11, 600);
                 ctx.textAlign = 'center';
                 ctx.fillStyle = css('--grid-label');
                 ctx.fillText(

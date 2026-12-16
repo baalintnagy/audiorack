@@ -96,8 +96,8 @@ user activity or website content data. Tick all three certifications:
 
 > No account or setup is needed. Open any tab that plays audio (for example a video), click the
 > AudioRack toolbar icon and press “Process tab”. The audio now runs through the rack: drag the EQ
-> points, change the compressor threshold or press the bypass button (the arc icon at the right end
-> of the second header row) to hear the difference. Press the
+> points, change the compressor threshold or press the bypass button (the on/off icon at the right
+> end of the second header row) to hear the difference. Press the
 > button again to stop. The same interface also runs as a web demo at
 > https://baalintnagy.github.io/audiorack/demo/rack.html.
 

@@ -59,7 +59,16 @@ export type BackgroundMessage =
     | { target: 'background'; type: 'start-capture'; tabId: number }
     | { target: 'background'; type: 'stop-capture'; tabId: number }
     | { target: 'background'; type: 'get-status'; tabId: number }
-    | { target: 'background'; type: 'session-ended'; tabId: number };
+    | { target: 'background'; type: 'session-ended'; tabId: number }
+    | {
+          target: 'background';
+          type: 'open-window';
+          tabId: number;
+          /** A page of this extension. */
+          url: string;
+          width: number;
+          height: number;
+      };
 
 /**
  * `rack` with scope `shared` replaces the shared rack and makes the tab follow it; with scope

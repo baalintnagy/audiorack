@@ -1,7 +1,7 @@
 {
     "name": "audiorack",
     "private": true,
-    "version": "1.3.0",
+    "version": "1.4.0",
     "description": "Audio effect rack for browser tabs",
     "type": "module",
     "license": "MIT",
@@ -16,7 +16,8 @@
         "package": "node scripts/package.mjs",
         "site": "vite build --mode demo && node scripts/build-site.mjs",
         "site:preview": "vite preview --outDir site-dist --host 127.0.0.1",
-        "store:assets": "node scripts/store-assets.mjs"
+        "store:assets": "node scripts/store-assets.mjs",
+        "amend-release": "node scripts/amend-release.mjs"
     },
     "dependencies": {
         "react": "^19.2.0",

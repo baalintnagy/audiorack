@@ -108,6 +108,41 @@ async function stopCapture(tabId: number): Promise<CaptureStatus> {
     return status();
 }
 
+/** How long after opening a window it is focused again, once the page that asked has closed. */
+const REFOCUS_MS = 400;
+
+/** Brings a window to the front in its normal state, unless it is already maximized or full. */
+async function raiseWindow(windowId: number) {
+    const window = await chrome.windows.get(windowId);
+    await chrome.windows.update(windowId, {
+        focused: true,
+        ...(window.state === 'minimized' ? { state: 'normal' as const } : {}),
+    });
+}
+
+/**
+ * Opens a page of the extension in a popup window for a page that closes right after asking,
+ * such as the side panel. Closing it hands the focus back to the browser window, which can leave
+ * the new window minimized or behind, so the window is raised again once the page is gone.
+ */
+async function openWindow(url: string, width: number, height: number) {
+    if (!url.startsWith(chrome.runtime.getURL(''))) {
+        throw new Error('Only pages of the extension open in a window.');
+    }
+    const window = await chrome.windows.create({
+        url,
+        type: 'popup',
+        width,
+        height,
+        focused: true,
+        state: 'normal',
+    });
+    const windowId = window?.id;
+    if (windowId !== undefined) {
+        setTimeout(() => void raiseWindow(windowId).catch(() => undefined), REFOCUS_MS);
+    }
+}
+
 async function handle(message: BackgroundMessage): Promise<CaptureStatus> {
     switch (message.type) {
         case 'start-capture':
@@ -118,6 +153,9 @@ async function handle(message: BackgroundMessage): Promise<CaptureStatus> {
             return status();
         case 'session-ended':
             await removeSession(message.tabId);
+            return status();
+        case 'open-window':
+            await openWindow(message.url, message.width, message.height);
             return status();
     }
 }

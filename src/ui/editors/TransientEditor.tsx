@@ -10,7 +10,7 @@ import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import { useCanvasDrag, type CanvasPoint, type DragHandle } from '../display/pointer';
 import { gainToDbValue } from '../format';
-import { css, withAlpha } from '../graph';
+import { css, tracePath, uiFont, withAlpha } from '../graph';
 import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
@@ -189,15 +189,12 @@ function traceCurve(
     width: number,
     height: number,
 ) {
-    times.forEach((ms, index) => {
-        const x = timeToX(ms, width);
-        const y = dbToY(levels[index], height);
-        if (index === 0) {
-            ctx.moveTo(x, y);
-        } else {
-            ctx.lineTo(x, y);
-        }
-    });
+    tracePath(
+        ctx,
+        times.length,
+        (index) => timeToX(times[index], width),
+        (index) => dbToY(levels[index], height),
+    );
 }
 
 /** A soft halo behind a node that grows with the gain its setting applies now. */
@@ -267,7 +264,7 @@ function ShapeDisplay({
                     sustain: fade(glow.current.sustain, readings[TRANSIENT_FIELDS.sustain] ?? 0),
                 };
             }
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.lineWidth = 1;
             ctx.strokeStyle = css('--grid');
             ctx.fillStyle = css('--grid-label');
@@ -389,7 +386,7 @@ function TransientHistory({ effectId, color }: { effectId: string; color: string
                 Math.sign(db) * Math.sqrt(Math.min(1, Math.abs(db) / HISTORY_GAIN_DB)) * laneHalf;
             const step = width / HISTORY_LENGTH;
             const at = (index: number) => (h.position + index) % HISTORY_LENGTH;
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.strokeStyle = css('--grid');
             ctx.fillStyle = css('--grid-label');
             const levelTicks = [-12, -24, -36];

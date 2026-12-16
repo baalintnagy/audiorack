@@ -1,11 +1,15 @@
+import { defaultParams } from '../src/shared/effects';
 import { describe, expect, it } from 'vitest';
-import { SPECS, type NumberSpec } from '../src/shared/effects';
+import { SPECS, SPECTRUM_SCALES, type NumberSpec } from '../src/shared/effects';
 import { outsideCircle, ringTurn } from '../src/ui/display/draw';
 import { nodePart, ringHandle, specValue, wheelStep } from '../src/ui/display/handles';
+import { midiNote, plotHeight, scaleToFrequency, scaleToX } from '../src/ui/display/frequencyScale';
 import { nodeHandle, type ControlNode } from '../src/ui/display/node';
 import { type CanvasPoint } from '../src/ui/display/pointer';
 import { frequencyToX } from '../src/ui/graph';
 import { bandHandle, type BandNode, type NodeValue } from '../src/ui/editors/bandDisplay';
+import { gateCurveMin } from '../src/ui/editors/GateEditor';
+import { traceSpan } from '../src/ui/editors/vinylTrace';
 import { toNormalized } from '../src/ui/format';
 
 const WIDTH = 600;
@@ -330,5 +334,72 @@ describe('control nodes', () => {
         down.drag?.(at(center.x + 2 - 15, HEIGHT - 40));
         expect(calls.patches[1].patch).toEqual({ x: expect.any(Number) });
         expect(calls.patches[1].patch.x).toBeLessThan(6);
+    });
+});
+
+describe('spectrum frequency scales', () => {
+    it('maps frequencies across the display and back on every scale', () => {
+        SPECTRUM_SCALES.forEach((scale) => {
+            [20, 100, 440, 1000, 5000, 20000].forEach((frequency) => {
+                const x = scaleToX(scale, frequency, WIDTH);
+                expect(x).toBeGreaterThanOrEqual(-1e-9);
+                expect(x).toBeLessThanOrEqual(WIDTH + 1e-9);
+                expect(scaleToFrequency(scale, x, WIDTH)).toBeCloseTo(frequency, 6);
+            });
+        });
+    });
+
+    it('spaces kilohertz evenly on the linear scale and octaves evenly on the others', () => {
+        const step = (scale: (typeof SPECTRUM_SCALES)[number], from: number, to: number) =>
+            scaleToX(scale, to, WIDTH) - scaleToX(scale, from, WIDTH);
+        expect(step('linear', 1000, 2000)).toBeCloseTo(step('linear', 10000, 11000), 9);
+        expect(step('log', 100, 200)).toBeCloseTo(step('log', 5000, 10000), 9);
+        expect(step('semitone', 100, 200)).toBeCloseTo(step('log', 100, 200), 9);
+    });
+
+    it('names notes from A4 and keeps room for the keyboard only on the semitone scale', () => {
+        expect(midiNote(440)).toBeCloseTo(69, 9);
+        expect(midiNote(261.6256)).toBeCloseTo(60, 3);
+        expect(plotHeight('semitone', HEIGHT)).toBeLessThan(HEIGHT);
+        expect(plotHeight('log', HEIGHT)).toBe(HEIGHT);
+        expect(plotHeight('linear', HEIGHT)).toBe(HEIGHT);
+    });
+});
+
+describe('gate curve span', () => {
+    const span = (thresholdDb: number, rangeDb: number, hysteresisDb: number) =>
+        gateCurveMin({ thresholdDb, rangeDb, hysteresisDb });
+
+    it('narrows for a gate near full scale and widens for a quiet one, in 12 dB steps', () => {
+        expect(span(-8, 24, 3)).toBe(-48);
+        expect(span(-20, 24, 3)).toBe(-60);
+        expect(span(-45, 40, 4)).toBe(-84);
+        [span(-8, 24, 3), span(-20, 24, 3), span(-30, 12, 0)].forEach((min) =>
+            expect(Math.abs(min % 12)).toBe(0),
+        );
+    });
+
+    it('stays between -84 and -36 dB and always shows where the gate closes', () => {
+        expect(span(0, 0, 0)).toBe(-36);
+        expect(span(-80, 80, 12)).toBe(-84);
+        for (let threshold = -80; threshold <= 0; threshold += 5) {
+            for (const hysteresis of [0, 4, 12]) {
+                const min = span(threshold, 40, hysteresis);
+                expect(min).toBeLessThanOrEqual(-36);
+                expect(min).toBeGreaterThanOrEqual(-84);
+                expect(min).toBeLessThanOrEqual(Math.max(-84, threshold - hysteresis));
+            }
+        }
+    });
+});
+
+describe('vinyl pitch trace', () => {
+    it('widens its span to fit the bends the settings can make', () => {
+        const base = { ...defaultParams('vinyl'), warp: 0 };
+        expect(traceSpan({ ...base, wow: 10, flutter: 10 })).toBe(15);
+        expect(traceSpan(base)).toBe(30);
+        expect(traceSpan({ ...base, warp: 30 })).toBe(120);
+        expect(traceSpan({ ...base, warp: 50 })).toBe(250);
+        expect(traceSpan({ ...base, wow: 100, flutter: 100, warp: 100 })).toBe(500);
     });
 });

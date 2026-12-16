@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { css } from '../graph';
+import { css, uiFont } from '../graph';
 
 /**
  * Drawing of rolling histories of readings, such as loudness over the last minute: one reading
@@ -82,7 +82,7 @@ export function drawLevelGrid(
     { min, max, step }: { min: number; max: number; step: number },
 ) {
     ctx.save();
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     ctx.lineWidth = 1;
     for (let value = max - step; value > min; value -= step) {
         const y = Math.round(toY(value)) + 0.5;

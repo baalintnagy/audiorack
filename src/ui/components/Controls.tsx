@@ -1,4 +1,154 @@
-import type { ReactNode } from 'react';
+import type { ButtonHTMLAttributes, ReactNode } from 'react';
+
+/**
+ * A button that shows only an icon. Its `label` names it for screen readers and is also its
+ * tooltip, unless a longer `hint` is given. With `pressed` it is an on/off button: the `on` class
+ * shows the state and `aria-pressed` tells it.
+ */
+export function IconButton({
+    label,
+    hint,
+    small = false,
+    pressed,
+    className = '',
+    type = 'button',
+    children,
+    ...rest
+}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'aria-label' | 'aria-pressed'> & {
+    label: string;
+    hint?: string;
+    small?: boolean;
+    pressed?: boolean;
+    children: ReactNode;
+}) {
+    const classes = ['ghost', small ? 'small' : '', 'icon', pressed ? 'on' : '', className]
+        .filter(Boolean)
+        .join(' ');
+    return (
+        <button
+            type={type}
+            className={classes}
+            title={hint ?? label}
+            aria-label={label}
+            aria-pressed={pressed}
+            {...rest}
+        >
+            {children}
+        </button>
+    );
+}
+
+/**
+ * The small red cross that removes something it sits on, such as a chain slot or a mixer branch.
+ * `label` names it; `hint`, if given, is its tooltip instead.
+ */
+export function RemoveButton({
+    label,
+    hint,
+    onClick,
+}: {
+    label: string;
+    hint?: string;
+    onClick: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
+}) {
+    return (
+        <button
+            type="button"
+            className="slot-remove"
+            aria-label={label}
+            title={hint ?? label}
+            onClick={onClick}
+        >
+            <CloseIcon />
+        </button>
+    );
+}
+
+/**
+ * A chip that selects one of an effect's bands or taps, drawn in its color. `number`, if given,
+ * leads it in a colored dot and `detail` trails it in a dimmer face; `off` dims a band that is
+ * switched off.
+ */
+export function BandChip({
+    color,
+    selected,
+    off = false,
+    number,
+    detail,
+    listening = false,
+    onClick,
+    onContextMenu,
+    remove,
+    children,
+}: {
+    color: string;
+    selected: boolean;
+    off?: boolean;
+    number?: number;
+    detail?: ReactNode;
+    /** Marks the band being listened to on its own with headphones. */
+    listening?: boolean;
+    onClick: () => void;
+    onContextMenu?: ButtonHTMLAttributes<HTMLButtonElement>['onContextMenu'];
+    /** With it, a small red cross at the chip's end removes the band. */
+    remove?: { label: string; onClick: () => void };
+    children: ReactNode;
+}) {
+    const chip = (
+        <button
+            type="button"
+            className={`band-chip ${selected ? 'on' : ''} ${off ? 'off' : ''} ${listening ? 'listening' : ''}`}
+            style={{ ['--chip-color' as string]: color }}
+            onClick={onClick}
+            onContextMenu={onContextMenu}
+        >
+            {number !== undefined && <span className="band-chip-index">{number}</span>}
+            {children}
+            {detail !== undefined && <span className="band-chip-frequency">{detail}</span>}
+            {listening && <HeadphonesIcon />}
+        </button>
+    );
+    if (!remove) {
+        return chip;
+    }
+    return (
+        <span className="band-chip-item">
+            {chip}
+            <button
+                type="button"
+                className="slot-remove band-chip-remove"
+                aria-label={remove.label}
+                title={remove.label}
+                onClick={remove.onClick}
+            >
+                <CloseIcon />
+            </button>
+        </span>
+    );
+}
+
+/** Headphones: listening to one band on its own. */
+export function HeadphonesIcon() {
+    return (
+        <svg
+            className="headphones-icon"
+            viewBox="0 0 16 16"
+            width="12"
+            height="12"
+            aria-hidden="true"
+        >
+            <path
+                d="M2.5 11V8.5a5.5 5.5 0 0 1 11 0V11"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+            />
+            <rect x="2" y="9.5" width="3" height="4.5" rx="1" fill="currentColor" />
+            <rect x="11" y="9.5" width="3" height="4.5" rx="1" fill="currentColor" />
+        </svg>
+    );
+}
 
 /** With a `label`, the toggle shows an icon as its children and the label is its accessible name. */
 export function Toggle({
@@ -153,23 +303,6 @@ export function FileArrowIcon({ up = false }: { up?: boolean }) {
     );
 }
 
-/** The signal path detouring around an effect. */
-export function BypassIcon() {
-    return (
-        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-            <rect x="5.5" y="9" width="5" height="5" rx="1" fill="currentColor" opacity="0.5" />
-            <path
-                d="M1 11.5h2.5C3.5 3.5 12.5 3.5 12.5 11.5H15"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                strokeLinejoin="round"
-                strokeLinecap="round"
-            />
-        </svg>
-    );
-}
-
 /** A box with an arrow leaving it, for opening something in a window of its own. */
 /**
  * A remove cross, drawn rather than typed: a text "×" sits on the font's baseline and is never
@@ -197,6 +330,77 @@ export function PopOutIcon() {
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.6"
+            />
+        </svg>
+    );
+}
+
+/** Two sheets, one over the other: copy. */
+export function CopyIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <rect
+                x="5.5"
+                y="5.5"
+                width="8"
+                height="8.5"
+                rx="1.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+            <path
+                d="M3.5 10.5h-.5A1 1 0 0 1 2 9.5V3a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+        </svg>
+    );
+}
+
+/** A clipboard: paste. */
+export function PasteIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M5.5 3H4a1 1 0 0 0-1 1v9.5a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V4a1 1 0 0 0-1-1h-1.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+            <rect
+                x="5.5"
+                y="1.5"
+                width="5"
+                height="3"
+                rx="1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+            <path
+                d="M5.5 8h5M5.5 11h3.5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.4"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
+/** A tick, for an action that just worked. */
+export function CheckIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="m3 8.5 3.2 3.2L13 4.8"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
             />
         </svg>
     );
@@ -325,11 +529,12 @@ export function FreezeIcon() {
 }
 
 /** An arrow turning back on itself, for returning something to its starting state. */
+/** A knob turned back to its default, pointing straight up: settings or readings start over. */
 export function ResetIcon() {
     return (
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
             <path
-                d="M3 8a5 5 0 1 0 1.6-3.7M4.6 1.8v2.6h2.6"
+                d="M4.2 12.8a5.4 5.4 0 1 1 7.6 0M8 8.4V4.6M6.6 6 8 4.6 9.4 6"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.6"

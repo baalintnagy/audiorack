@@ -12,9 +12,10 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Hands-on displays: drag curves, lines and nodes right on the displays. A node sets two settings as you move it and a third with its ring, like the threshold, ratio and knee of the compressor.
 • Your colors: give every effect in the chain an accent color of its own.
 • Global bypass for instant before/after comparison, plus input and output gain with level meters.
+• Copy a whole stack, side panel pins, processing and view included, and paste it into another tab.
 
-★ TWELVE EFFECTS
-• Equalizer: up to 12 bands (bell, shelves, notch, band pass and 12–48 dB/oct cuts), dragged right on top of a live spectrum, with a ring on each point for its width.
+★ TWELVE PROCESSORS
+• Equalizer: up to 12 bands (bell, shelves, notch, band pass and 12–48 dB/oct cuts), dragged right on top of a live spectrum, with a ring on each point for its width; right-click a point to hear its band alone.
 • Compressor: soft knee, peak or RMS detection, sidechain high-pass, auto makeup and a parallel mix knob, with a transfer curve and gain-reduction history.
 • Limiter: a lookahead brickwall that keeps the output under the ceiling you set.
 • Leveler: rides the volume towards a loudness target, so quiet and loud videos end up at the same level, without pumping in pauses. Slow over seconds, or fast like a compressor that also lifts.
@@ -27,18 +28,18 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Utility: pan, stereo width, gain, mute and per-channel polarity, with a loudness bar.
 • Bass Booster: a low boost plus generated harmonics, so bass comes through even on small speakers.
 
-★ EIGHT SPECIAL EFFECTS
+★ EIGHT EFFECTS
 • Reverb: an algorithmic room from booth to hall, with predelay, early reflections, a tail whose lows, mids and highs decay at their own rates, and freeze.
-• Filter Delay: three echoes, each with its own time, feedback, pan, level, drift and a band-pass filter on every repeat; ping-pong.
+• Filter Delay: three echoes, each with its own time, feedback, pan, level, drift and a band-pass filter on every repeat, and ping-pong for any of them.
 • Chorus: one to four voices spread across the stereo field, with feedback and tone.
 • Phaser / Flanger: 2 to 12 swept all-pass stages or a flanger, with feedback and a stereo sweep, on a live response display.
 • Filter: resonant low pass, high pass, band pass or notch, with drive and a sweeping LFO whose trail and phase you can watch.
 • Pitch Shifter: transpose by semitones and cents, or shift every frequency by a fixed number of hertz.
 • Distortion: overdrive, distortion, fuzz or bit crusher, with bias, tone and oversampling.
-• Vinyl & Tape: wow, flutter, saturation, worn bandwidth, hiss, rumble, crackle or tape dropouts.
+• Vinyl & Tape: wow, flutter, warped-record and stretched-tape pitch bends with their own rates, saturation, worn bandwidth, hiss, rumble, crackle or tape dropouts.
 
 ★ FOUR ANALYZERS
-• Spectrum: mono, left, right, mid or side, with peak hold, freeze and a frequency, note and level readout.
+• Spectrum: mono, left, right, mid or side on a linear, log or semitone scale with a keyboard, with peak hold, freeze and a frequency, note and level readout.
 • Spectrogram: frequency over time, with adjustable levels, three color schemes and freeze.
 • Stereo Image: a stereo scope next to the image by frequency, with phase correlation, balance and width meters, and freeze.
 • Loudness: an EBU R128 meter with momentary, short-term and integrated loudness, loudness range and true peak, against a target such as −14 LUFS for streaming or −23 LUFS for broadcast. Freeze holds the readings while it keeps measuring.

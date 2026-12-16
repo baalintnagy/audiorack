@@ -19,7 +19,7 @@ import {
 } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { drawCaption, readingOf } from './specialDisplay';
+import { drawCaption, readingOf } from './effectDisplay';
 import type { EditorProps } from './types';
 
 const RANGE = 24;

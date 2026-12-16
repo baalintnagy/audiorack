@@ -16,6 +16,7 @@ import {
     css,
     drawGrid,
     frequencyToX,
+    lighten,
     pixelFrequencies,
     strokeCurve,
     withAlpha,
@@ -31,7 +32,7 @@ import {
     linearScale,
     logScale,
     readingOf,
-} from './specialDisplay';
+} from './effectDisplay';
 import type { EditorProps } from './types';
 
 /** Decay times the decay graph spans, in seconds. */
@@ -85,7 +86,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                 y: () => setParams({ decayS: SPECS.reverbDecayS.default }),
             },
             across: { left: 0, right: width },
-            down: { bottom: height },
+            down: { top: 0, bottom: height },
         };
     };
 
@@ -204,7 +205,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                 y: () => setParams({ early: SPECS.early.default }),
             },
             across: { left: x.toPixel(predelay), right: width },
-            down: { bottom: height },
+            down: { top: 0, bottom: height },
         };
         return { x, level, node, predelayX: x.toPixel(predelay) };
     };
@@ -270,12 +271,13 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
             ctx.strokeStyle = withAlpha(color, 0.7);
             ctx.lineWidth = 1.5;
             ctx.stroke();
-            // Early reflections, each at its time and level.
+            // Early reflections, each at its time and level, in a lighter shade than the tail.
+            const earlyColor = lighten(color, 0.35);
             EARLY_REFLECTIONS.forEach(([time, gain]) => {
                 const rx = x.toPixel(predelay + (time / 1000) * scale);
                 const db = 20 * Math.log10(gain * (p.early / 100) + 1e-4);
                 const top = toY(Math.max(ENVELOPE_FLOOR_DB, db));
-                ctx.fillStyle = withAlpha(color, 0.85);
+                ctx.fillStyle = withAlpha(earlyColor, 0.9);
                 ctx.fillRect(rx - 0.75, top, 1.5, height - top);
             });
             // The reverb's own output level now, as a bar at the right edge.
@@ -302,38 +304,12 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                 />
                 <canvas
                     ref={envelopeRef}
-                    className="special-side-canvas"
+                    className="effect-side-canvas"
                     title="The first 400 ms · drag the line for predelay · drag the node sideways for size, up for early reflections · its ring for diffusion"
                     {...envelopePointer}
                 />
             </div>
             <div className="control-row">
-                <ControlGroup title="Space">
-                    <Knob
-                        spec={SPECS.reverbPredelayMs}
-                        value={p.predelayMs}
-                        onChange={(predelayMs) => setParams({ predelayMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.reverbSize}
-                        value={p.size}
-                        onChange={(size) => setParams({ size })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.early}
-                        value={p.early}
-                        onChange={(early) => setParams({ early })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.diffusion}
-                        value={p.diffusion}
-                        onChange={(diffusion) => setParams({ diffusion })}
-                        color={color}
-                    />
-                </ControlGroup>
                 <ControlGroup title="Decay">
                     <Knob
                         spec={SPECS.reverbDecayS}
@@ -370,6 +346,32 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                             <FreezeIcon /> Freeze
                         </Toggle>
                     </div>
+                </ControlGroup>
+                <ControlGroup title="Space">
+                    <Knob
+                        spec={SPECS.reverbPredelayMs}
+                        value={p.predelayMs}
+                        onChange={(predelayMs) => setParams({ predelayMs })}
+                        color={color}
+                    />
+                    <Knob
+                        spec={SPECS.reverbSize}
+                        value={p.size}
+                        onChange={(size) => setParams({ size })}
+                        color={color}
+                    />
+                    <Knob
+                        spec={SPECS.early}
+                        value={p.early}
+                        onChange={(early) => setParams({ early })}
+                        color={color}
+                    />
+                    <Knob
+                        spec={SPECS.diffusion}
+                        value={p.diffusion}
+                        onChange={(diffusion) => setParams({ diffusion })}
+                        color={color}
+                    />
                 </ControlGroup>
                 <ControlGroup title="Output">
                     <Knob

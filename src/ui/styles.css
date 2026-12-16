@@ -2386,3 +2386,14 @@ button:disabled {
 .distortion-styles .segmented-options button:nth-child(-n + 2) {
     border-bottom: 1px solid var(--border);
 }
+
+/* The transient shaper's controls fill a narrow editor; its note then gives way to them. */
+.transient-editor .control-row {
+    container: transient-controls / inline-size;
+}
+
+@container transient-controls (max-width: 779px) {
+    .transient-editor .control-note {
+        display: none;
+    }
+}

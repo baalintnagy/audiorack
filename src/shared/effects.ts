@@ -6,6 +6,7 @@ export type EffectType =
     | 'multiband'
     | 'saturator'
     | 'gate'
+    | 'transient'
     | 'filter'
     | 'deesser'
     | 'denoiser'
@@ -149,6 +150,24 @@ export interface GateParams {
     /** The gate closes this far below the threshold, so it does not chatter. */
     hysteresisDb: number;
     sidechainHpHz: number;
+}
+
+/** Boosts or tames the start and the tail of each hit; see the transient kernel. */
+export interface TransientParams {
+    /** How far the start of each hit is raised (positive) or softened (negative), in percent. */
+    attack: number;
+    /** The same for the tail that follows it. */
+    sustain: number;
+    /** How long the start of a hit counts as its attack. */
+    speedMs: number;
+    /** How long the tail of a hit counts as its sustain. */
+    releaseMs: number;
+    /** High-pass on the detector, so only the brighter hits, such as snares, are shaped. */
+    focusHz: number;
+    outputDb: number;
+    mix: number;
+    /** Soft-clips the output, so boosted attacks do not overshoot full scale. */
+    clip: boolean;
 }
 
 export type FilterMode = 'lowpass' | 'highpass' | 'bandpass' | 'notch';
@@ -418,6 +437,7 @@ export interface EffectParamsMap {
     multiband: MultibandParams;
     saturator: SaturatorParams;
     gate: GateParams;
+    transient: TransientParams;
     filter: FilterParams;
     deesser: DeesserParams;
     denoiser: DenoiserParams;
@@ -682,6 +702,26 @@ export const SPECS = {
         decimals: 2,
     },
     holdMs: { label: 'Hold', min: 0, max: 500, default: 50, unit: 'ms' },
+    transientAttack: { label: 'Attack', min: -100, max: 100, default: 40, unit: '%' },
+    transientSustain: { label: 'Sustain', min: -100, max: 100, default: 0, unit: '%' },
+    transientSpeedMs: {
+        label: 'Speed',
+        min: 1,
+        max: 30,
+        default: 10,
+        unit: 'ms',
+        scale: 'log',
+        decimals: 1,
+    },
+    transientReleaseMs: {
+        label: 'Length',
+        min: 80,
+        max: 2000,
+        default: 250,
+        unit: 'ms',
+        scale: 'log',
+    },
+    transientFocusHz: { label: 'Focus', min: 20, max: 2000, default: 20, unit: 'Hz', scale: 'log' },
     gateReleaseMs: { label: 'Release', min: 5, max: 2000, default: 150, unit: 'ms', scale: 'log' },
     hysteresisDb: { label: 'Hysteresis', min: 0, max: 12, default: 4, unit: 'dB', decimals: 1 },
     denoiseReductionDb: {
@@ -911,6 +951,13 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         color: '#62f08a',
         category: 'effect',
     },
+    transient: {
+        label: 'Transient Shaper',
+        short: 'TRANS',
+        description: 'Punches up or softens the attack and the sustain of every hit',
+        color: '#ff5fa2',
+        category: 'effect',
+    },
     deesser: {
         label: 'De-esser',
         short: 'DS',
@@ -1026,6 +1073,7 @@ export const HISTORY_EFFECTS: ReadonlySet<EffectType> = new Set<EffectType>([
     'limiter',
     'leveler',
     'gate',
+    'transient',
     'deesser',
     'loudness',
     'spectrogram',
@@ -1211,6 +1259,16 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             releaseMs: 150,
             hysteresisDb: 4,
             sidechainHpHz: 20,
+        },
+        transient: {
+            attack: SPECS.transientAttack.default,
+            sustain: SPECS.transientSustain.default,
+            speedMs: SPECS.transientSpeedMs.default,
+            releaseMs: SPECS.transientReleaseMs.default,
+            focusHz: SPECS.transientFocusHz.default,
+            outputDb: 0,
+            mix: 100,
+            clip: false,
         },
         filter: {
             mode: 'lowpass',

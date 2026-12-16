@@ -242,6 +242,16 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         learning: bool(raw.learning, false),
         profile: noiseProfile(raw.profile),
     }),
+    transient: (raw) => ({
+        attack: num(raw.attack, 'transientAttack'),
+        sustain: num(raw.sustain, 'transientSustain'),
+        speedMs: num(raw.speedMs, 'transientSpeedMs'),
+        releaseMs: num(raw.releaseMs, 'transientReleaseMs'),
+        focusHz: num(raw.focusHz, 'transientFocusHz'),
+        outputDb: num(raw.outputDb, 'outputDb'),
+        mix: num(raw.mix, 'mix'),
+        clip: bool(raw.clip, false),
+    }),
     leveler: (raw) => ({
         targetLufs: num(raw.targetLufs, 'levelerTargetLufs'),
         fast: bool(raw.fast, false),

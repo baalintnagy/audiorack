@@ -21,6 +21,7 @@ import { SaturatorEditor } from './SaturatorEditor';
 import { SpectrogramEditor } from './SpectrogramEditor';
 import { SpectrumEditor } from './SpectrumEditor';
 import { StereoEditor } from './StereoEditor';
+import { TransientEditor } from './TransientEditor';
 import { UtilityEditor } from './UtilityEditor';
 import { VinylEditor } from './VinylEditor';
 
@@ -47,6 +48,8 @@ export function EffectEditor({
             return <SaturatorEditor effect={effect} setParams={setParams} color={color} />;
         case 'gate':
             return <GateEditor effect={effect} setParams={setParams} color={color} />;
+        case 'transient':
+            return <TransientEditor effect={effect} setParams={setParams} color={color} />;
         case 'denoiser':
             return <DenoiserEditor effect={effect} setParams={setParams} color={color} />;
         case 'loudness':

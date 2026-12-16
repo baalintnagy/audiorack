@@ -52,8 +52,26 @@
             }
         },
         {
+            "type": "transient",
+            "params": {
+                "attack": 60,
+                "sustain": 35,
+                "speedMs": 10,
+                "releaseMs": 220,
+                "focusHz": 20,
+                "outputDb": -1.5,
+                "mix": 100,
+                "clip": false
+            }
+        },
+        {
             "type": "limiter",
-            "params": { "inputDb": 0, "ceilingDb": -1, "releaseMs": 80, "lookaheadMs": 3 }
+            "params": {
+                "inputDb": 0,
+                "ceilingDb": -1,
+                "releaseMs": 80,
+                "lookaheadMs": 3
+            }
         }
     ]
 }

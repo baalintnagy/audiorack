@@ -52,7 +52,7 @@
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
                 "name": "AudioRack",
-                "description": "A Chrome extension that routes any tab's audio through a configurable chain of EQ, compressors, saturator, limiter, leveler, gate, denoiser, filter, de-esser, bass booster, reverb, delay, chorus, phaser, pitch shifter, distortion, vinyl and tape effects and analyzers, in series or in parallel.",
+                "description": "A Chrome extension that routes any tab's audio through a configurable chain of EQ, compressors, saturator, limiter, leveler, gate, transient shaper, denoiser, filter, de-esser, bass booster, reverb, delay, chorus, phaser, pitch shifter, distortion, vinyl and tape effects and analyzers, in series or in parallel.",
                 "url": "https://baalintnagy.github.io/audiorack/",
                 "applicationCategory": "MultimediaApplication",
                 "applicationSubCategory": "Browser extension",
@@ -113,10 +113,10 @@
                     <h1>An effect rack for <span class="gradient">every tab</span>.</h1>
                     <p class="lead">
                         Route the sound of any browser tab through a chain of EQ, compressors, a
-                        saturator, limiter, leveler, gate, denoiser, filter, de-esser and bass
-                        booster, add reverb, echoes, chorus or vinyl crackle, and see it on live
-                        analyzers and a loudness meter. Even out loud and quiet videos, clarify
-                        podcasts or make laptop speakers sound bigger.
+                        saturator, limiter, leveler, gate, transient shaper, denoiser, filter,
+                        de-esser and bass booster, add reverb, echoes, chorus or vinyl crackle, and
+                        see it on live analyzers and a loudness meter. Even out loud and quiet
+                        videos, clarify podcasts or make laptop speakers sound bigger.
                     </p>
                     <div class="actions">
                         <a
@@ -156,7 +156,7 @@
             </section>
 
             <section id="effects" class="section">
-                <h2>Twelve effects, any order</h2>
+                <h2>Thirteen effects, any order</h2>
                 <p class="section-lead">
                     Add effects, drag them into the order you want, or side by side in parallel
                     branches, and bypass any of them with a click. Bypassing crossfades, so there
@@ -282,6 +282,23 @@
                             it from chattering, and the sidechain filter keeps rumble from opening
                             it. Its transfer curve shows where it opens and closes: drag the node
                             for the threshold and range, its ring for the hysteresis.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #ff5fa2">
+                        <h3>Transient Shaper</h3>
+                        <img
+                            src="images/transient.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Transient shaper with a hit's envelope before and after shaping, and the attack and sustain gain over time"
+                        />
+                        <p>
+                            Punches up drums or softens them, lengthens a tail or dries it out, at
+                            any level and without a threshold. The display runs a hit through the
+                            shaper: drag the attack node up for more punch and sideways for its
+                            speed, the sustain node for its amount and length; their rings set the
+                            detector's focus and the mix, and they glow with the gain they apply.
                         </p>
                     </article>
                     <article class="module" style="--tint: #3fe0c5">

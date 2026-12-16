@@ -1,6 +1,7 @@
 import type { FilterParams } from '../../shared/effects';
 import {
     BUTTERWORTH_Q,
+    Biquad,
     BiquadCascade,
     biquadCoefficients,
     cutFilterCoefficients,
@@ -10,6 +11,11 @@ import { Smoother, dbToGain, ensureCapacity } from '../util';
 import type { Kernel } from './kernel';
 
 const UPDATE_INTERVAL = 32;
+/** Width of the band around the cutoff whose level the display glows with. */
+const WATCH_Q = 4;
+
+/** Layout of the readings produced by {@link FilterKernel}. */
+export const FILTER_READINGS = { cutoff: 0, phase: 1, atCutoff: 2 };
 
 export function filterCoefficients(
     p: Pick<FilterParams, 'mode' | 'q' | 'slope'>,
@@ -43,6 +49,10 @@ export class FilterKernel implements Kernel<FilterParams> {
     private dryLeft = new Float32Array(128);
     private dryRight = new Float32Array(128);
     private currentCutoff = 1000;
+    /** A band-pass at the cutoff on the output, for the level the filter leaves there. */
+    private readonly watch = new Biquad();
+    private watchEnergy = 0;
+    private watchFrames = 0;
     /** Whether the coefficients must be designed again even if the cutoff holds still. */
     private stale = true;
 
@@ -71,6 +81,20 @@ export class FilterKernel implements Kernel<FilterParams> {
         this.stale = false;
         this.currentCutoff = cutoff;
         this.filter.setCoefficients(filterCoefficients(p, cutoff, this.sampleRate));
+        this.watch.setCoefficients(
+            biquadCoefficients('bandpass', cutoff, WATCH_Q, 0, this.sampleRate),
+        );
+    }
+
+    /** Adds the output's energy around the cutoff, from `start` up to `end` (exclusive). */
+    private watchOutput(left: Float32Array, right: Float32Array, start: number, end: number) {
+        let energy = 0;
+        for (let i = start; i < end; i++) {
+            const band = this.watch.tick((left[i] + right[i]) * 0.5, 0);
+            energy += band * band;
+        }
+        this.watchEnergy += energy;
+        this.watchFrames += end - start;
     }
 
     process(left: Float32Array, right: Float32Array, frames: number) {
@@ -102,22 +126,31 @@ export class FilterKernel implements Kernel<FilterParams> {
             this.filter.process(left, end, 0, start);
             this.filter.process(right, end, 1, start);
         }
-        if (wet) {
-            return;
+        if (!wet) {
+            for (let i = 0; i < frames; i++) {
+                const mix = this.mix.next();
+                left[i] = left[i] * mix + this.dryLeft[i] * (1 - mix);
+                right[i] = right[i] * mix + this.dryRight[i] * (1 - mix);
+            }
         }
-        for (let i = 0; i < frames; i++) {
-            const mix = this.mix.next();
-            left[i] = left[i] * mix + this.dryLeft[i] * (1 - mix);
-            right[i] = right[i] * mix + this.dryRight[i] * (1 - mix);
-        }
+        this.watchOutput(left, right, 0, frames);
     }
 
     reset() {
         this.filter.reset();
+        this.watch.reset();
+        this.watchEnergy = 0;
+        this.watchFrames = 0;
     }
 
-    /** Current modulated cutoff, for the editor display. */
+    /**
+     * The current modulated cutoff, the LFO's phase (0 to 1) and the output's RMS level around
+     * the cutoff since the previous call, for the editor display; see {@link FILTER_READINGS}.
+     */
     takeMeters() {
-        return [this.currentCutoff];
+        const atCutoff = this.watchFrames > 0 ? Math.sqrt(this.watchEnergy / this.watchFrames) : 0;
+        this.watchEnergy = 0;
+        this.watchFrames = 0;
+        return [this.currentCutoff, this.phase, Math.round(atCutoff * 10000) / 10000];
     }
 }

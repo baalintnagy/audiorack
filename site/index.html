@@ -17,7 +17,7 @@
         <meta property="og:title" content="AudioRack — an effect rack for your browser tabs" />
         <meta
             property="og:description"
-            content="EQ, compressors, limiter, gate, denoiser, saturator and analyzers for the sound of any browser tab. Free, open source, and everything stays on your device."
+            content="EQ, compressors, limiter, gate, denoiser, saturator, reverb, delay and analyzers for the sound of any browser tab. Free, open source, and everything stays on your device."
         />
         <meta property="og:url" content="https://baalintnagy.github.io/audiorack/" />
         <meta
@@ -34,7 +34,7 @@
         <meta name="twitter:title" content="AudioRack — an effect rack for your browser tabs" />
         <meta
             name="twitter:description"
-            content="EQ, compressors, limiter, gate, denoiser, saturator and analyzers for the sound of any browser tab. Free and open source."
+            content="EQ, compressors, limiter, gate, denoiser, saturator, reverb, delay and analyzers for the sound of any browser tab. Free and open source."
         />
         <meta
             name="twitter:image"
@@ -52,7 +52,7 @@
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
                 "name": "AudioRack",
-                "description": "A Chrome extension that routes any tab's audio through a configurable chain of EQ, compressors, saturator, limiter, leveler, gate, denoiser, filter, de-esser, bass booster and analyzers, in series or in parallel.",
+                "description": "A Chrome extension that routes any tab's audio through a configurable chain of EQ, compressors, saturator, limiter, leveler, gate, denoiser, filter, de-esser, bass booster, reverb, delay, chorus, phaser, pitch shifter, distortion, vinyl and tape effects and analyzers, in series or in parallel.",
                 "url": "https://baalintnagy.github.io/audiorack/",
                 "applicationCategory": "MultimediaApplication",
                 "applicationSubCategory": "Browser extension",
@@ -66,7 +66,8 @@
                     "https://baalintnagy.github.io/audiorack/images/equalizer.jpg",
                     "https://baalintnagy.github.io/audiorack/images/compressor.jpg",
                     "https://baalintnagy.github.io/audiorack/images/side-panel.jpg",
-                    "https://baalintnagy.github.io/audiorack/images/spectrogram.jpg"
+                    "https://baalintnagy.github.io/audiorack/images/spectrogram.jpg",
+                    "https://baalintnagy.github.io/audiorack/images/reverb.jpg"
                 ],
                 "featureList": [
                     "Parametric equalizer with up to 12 bands",
@@ -74,6 +75,7 @@
                     "Leveler that rides the volume towards a loudness target",
                     "Noise gate, spectral denoiser and de-esser",
                     "Multiband saturator, resonant filter and bass booster",
+                    "Reverb, filter delay, chorus, phaser and flanger, pitch and frequency shifter, distortion, vinyl and tape",
                     "Spectrum, spectrogram, stereo image and EBU R128 loudness meters",
                     "Series and parallel routing, with a separate rack per tab",
                     "Side panel and pop-out window"
@@ -89,6 +91,7 @@
             </a>
             <nav>
                 <a href="#effects">Effects</a>
+                <a href="#special">Special</a>
                 <a href="#routing">Routing</a>
                 <a href="#side-panel">Side panel</a>
                 <a href="#analyzers">Analyzers</a>
@@ -111,8 +114,9 @@
                     <p class="lead">
                         Route the sound of any browser tab through a chain of EQ, compressors, a
                         saturator, limiter, leveler, gate, denoiser, filter, de-esser and bass
-                        booster, and see it on live analyzers and a loudness meter. Even out loud
-                        and quiet videos, clarify podcasts or make laptop speakers sound bigger.
+                        booster, add reverb, echoes, chorus or vinyl crackle, and see it on live
+                        analyzers and a loudness meter. Even out loud and quiet videos, clarify
+                        podcasts or make laptop speakers sound bigger.
                     </p>
                     <div class="actions">
                         <a
@@ -362,6 +366,132 @@
                             even on laptop and phone speakers. Drag the handle for frequency and
                             boost, its ring for the harmonics. A rumble filter keeps the boost
                             clean, and mono bass centers the low end.
+                        </p>
+                    </article>
+                </div>
+            </section>
+
+            <section id="special" class="section">
+                <h2>Space, movement and character</h2>
+                <p class="section-lead">
+                    Seven special effects, in their own group of the add menu: room, echoes,
+                    modulation, pitch, drive and lo-fi. Each shows its own sound live, and its
+                    displays are controls like the others.
+                </p>
+                <div class="modules">
+                    <article class="module" style="--tint: #7aa2ff">
+                        <h3>Reverb</h3>
+                        <img
+                            src="images/reverb.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Reverb with the decay time by frequency and the first 400 ms of the room"
+                        />
+                        <p>
+                            An algorithmic room, from a small booth to a long hall: predelay, early
+                            reflections and a dense tail whose lows, mids and highs die away at
+                            their own rates, with freeze to hold it forever. The decay curve lights
+                            up where the tail rings. Drag its node for the decay and damping, its
+                            ring for the bass, and the envelope's node for the size, early
+                            reflections and diffusion.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #5ad1ff">
+                        <h3>Filter Delay</h3>
+                        <img
+                            src="images/filter-delay.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Filter delay with three echo taps placed by time and pan, and a tap's band-pass filter"
+                        />
+                        <p>
+                            Three echoes, each with its own time, feedback, position and a band-pass
+                            filter that shapes every repeat, so they grow darker or thinner as they
+                            fade. Ping-pong bounces them across, and tape-like drift makes them
+                            wobble, by a share of its own on each tap. Drag a tap's node for its
+                            time and pan, its ring for the feedback.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #c38bff">
+                        <h3>Chorus</h3>
+                        <img
+                            src="images/chorus.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Chorus with the delay of three voices sweeping over two LFO cycles"
+                        />
+                        <p>
+                            One to four voices that sweep around a short delay, spread across the
+                            stereo field, with feedback and a tone control. The display draws each
+                            voice's sweep, and the voices glow with the sound. Drag the node for the
+                            depth and rate, its ring for the delay.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #f08bff">
+                        <h3>Phaser / Flanger</h3>
+                        <img
+                            src="images/phaser.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Phaser response with six stages over the live output spectrum"
+                        />
+                        <p>
+                            Swept all-pass notches with 2 to 12 stages, or the jet sweep of a
+                            flanger, with feedback and the left and right sweeps apart. The live
+                            response moves over the output spectrum as it sweeps. Drag the node for
+                            the center and feedback, its ring for the depth.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #6ff0c0">
+                        <h3>Pitch Shifter</h3>
+                        <img
+                            src="images/pitch-shifter.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Pitch shifter moving the harmonics of a note up a fifth over the input and output spectra"
+                        />
+                        <p>
+                            Transposes by semitones and cents, or shifts every frequency by the same
+                            number of hertz for bell-like and robotic tones. The harmonic ladder
+                            shows the difference: pitch keeps a note in tune, frequency pulls it
+                            apart. Feedback spirals the sound up or down.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #ff6a4f">
+                        <h3>Distortion</h3>
+                        <img
+                            src="images/distortion.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Distortion with low cut and tone lines over the spectra, and its transfer curve"
+                        />
+                        <p>
+                            Overdrive, distortion, fuzz or a bit crusher, with bias for uneven
+                            harmonics, a low cut before and a tone control after the curve, and
+                            oversampling against aliasing. Drag the filter lines on the spectrum,
+                            and the curve for the drive; the dots show how hard the sound hits it.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #e8b46b">
+                        <h3>Vinyl &amp; Tape</h3>
+                        <img
+                            src="images/vinyl-tape.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Vinyl effect with the worn bandwidth, a spinning record and the pitch wobble"
+                        />
+                        <p>
+                            The sound of a worn record or cassette: wow and flutter, saturation, a
+                            narrowing bandwidth, hiss and rumble, with clicks and pops on vinyl or
+                            dropouts and a head bump on tape. The record spins with the wobble and
+                            sparks at each click.
                         </p>
                     </article>
                 </div>

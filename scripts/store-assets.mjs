@@ -64,6 +64,24 @@ const EXTRA_SHOTS = [
     { file: 'leveler.jpg', slot: 'LVL', settle: 25000 },
 ].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }));
 
+// The special effects, from a rack of their own in which each is bypassed except while its own
+// picture is taken, so each display shows that effect alone on the demo track.
+const SPECIAL_RACK = readFileSync(join(ROOT, 'site', 'special-rack.json'), 'utf8');
+const SPECIAL_SHOTS = [
+    { file: 'reverb.jpg', slot: 'VERB', settle: 6000 },
+    { file: 'filter-delay.jpg', slot: 'DLY', settle: 6000 },
+    { file: 'chorus.jpg', slot: 'CHO', settle: 5000 },
+    { file: 'phaser.jpg', slot: 'PHAS', settle: 5000 },
+    { file: 'pitch-shifter.jpg', slot: 'PITCH', settle: 5000 },
+    { file: 'distortion.jpg', slot: 'DIST', settle: 5000 },
+    { file: 'vinyl-tape.jpg', slot: 'LOFI', settle: 6000 },
+].map(({ file, ...shot }) => ({
+    path: join(SITE_IMAGE_DIR, file),
+    enable: true,
+    ...shot,
+    ...SITE,
+}));
+
 // Renders the demo track with white hiss and a 50 Hz hum into a WAV file and loads it with
 // the audio file button. Runs in the page, where Vite serves the module that renders the track.
 const LOAD_NOISY_DEMO = `(async () => {
@@ -439,6 +457,7 @@ async function captureScreenshots(page, origin) {
     for (const [rack, shots] of [
         [SITE_RACK, wanted(SITE_SHOTS)],
         [EXTRA_RACK, wanted(EXTRA_SHOTS)],
+        [SPECIAL_RACK, wanted(SPECIAL_SHOTS)],
     ]) {
         if (shots.length) {
             await captureRack(page, origin, rack, shots);

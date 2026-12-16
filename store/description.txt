@@ -1,4 +1,4 @@
-AudioRack puts a studio effect rack on any browser tab. Run the sound of a video, stream, podcast, call or music player through a chain of EQ, compressors, a saturator, limiter, leveler, gate, denoiser, de-esser and bass booster, and watch the result on live analyzers and a loudness meter.
+AudioRack puts a studio effect rack on any browser tab. Run the sound of a video, stream, podcast, call or music player through a chain of EQ, compressors, a saturator, limiter, leveler, gate, denoiser, de-esser and bass booster, add reverb, echoes, chorus or vinyl crackle, and watch the result on live analyzers and a loudness meter.
 
 Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum out of a recording, soften a harsh voice, warm up a thin-sounding mix, or give small laptop speakers more bass. Everything runs on your device, with no account and no uploads.
 
@@ -25,6 +25,15 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Denoiser: reduces steady noise such as hiss, hum and fans. Let it follow the noise floor by itself, or play a few seconds of noise alone, press the learn button (●) and it removes exactly that profile. Listen mode lets you hear what it takes out.
 • Utility: pan, stereo width, gain, mute and per-channel polarity, with a loudness bar.
 • Bass Booster: a low boost plus generated harmonics, so bass comes through even on small speakers.
+
+★ SEVEN SPECIAL EFFECTS
+• Reverb: an algorithmic room from booth to hall, with predelay, early reflections, a tail whose lows, mids and highs decay at their own rates, and freeze.
+• Filter Delay: three echoes, each with its own time, feedback, pan, level, drift and a band-pass filter on every repeat; ping-pong.
+• Chorus: one to four voices spread across the stereo field, with feedback and tone.
+• Phaser / Flanger: 2 to 12 swept all-pass stages or a flanger, with feedback and a stereo sweep, on a live response display.
+• Pitch Shifter: transpose by semitones and cents, or shift every frequency by a fixed number of hertz.
+• Distortion: overdrive, distortion, fuzz or bit crusher, with bias, tone and oversampling.
+• Vinyl & Tape: wow, flutter, saturation, worn bandwidth, hiss, rumble, crackle or tape dropouts.
 
 ★ FOUR ANALYZERS
 • Spectrum: mono, left, right, mid or side, with peak hold, freeze and a frequency, note and level readout.

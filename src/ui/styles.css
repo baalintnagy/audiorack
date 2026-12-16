@@ -232,17 +232,6 @@ html.side-panel .main.reordering .panel-header {
     border-bottom: none;
 }
 
-/* The mixer strips keep their width and scroll sideways, with the note after them. */
-html.side-panel .mixer {
-    overflow-x: auto;
-    scrollbar-width: thin;
-}
-
-html.side-panel .parallel-note {
-    flex: none;
-    width: 220px;
-}
-
 /* Too narrow for a column beside the rack: the master section goes below it. */
 @media (max-width: 560px) {
     html.side-panel .body {
@@ -2087,11 +2076,14 @@ button:disabled {
     padding: 8px;
 }
 
+/* The mixer strips keep their width and scroll sideways, with the note after them. */
 .mixer {
     display: flex;
     gap: 6px;
     flex: 1;
     min-height: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
 }
 
 .strip {
@@ -2197,8 +2189,9 @@ button:disabled {
 }
 
 .parallel-note {
+    flex: none;
     align-self: flex-end;
-    max-width: 260px;
+    width: 220px;
     margin: 0;
     padding: 0 4px;
     line-height: 1.5;

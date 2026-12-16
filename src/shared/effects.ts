@@ -1021,7 +1021,7 @@ export const HISTORY_EFFECTS: ReadonlySet<EffectType> = new Set<EffectType>([
 export const MAX_EQ_BANDS = 12;
 
 export const MIN_BRANCHES = 2;
-export const MAX_BRANCHES = 4;
+export const MAX_BRANCHES = 12;
 
 /** Display metadata for a parallel group, shaped like the effects' own. */
 export const PARALLEL_INFO = {

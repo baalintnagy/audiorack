@@ -189,6 +189,7 @@ Buttons show an icon only; hover one for its name and what it does.
 | Bin           | EQ band, Denoiser         | Deletes the selected band, or forgets the learned noise profile.        |
 | ● / ■         | Denoiser                  | Starts and stops learning the noise profile.                            |
 | Pin, pop-out  | Effect and group header   | Keeps a panel open in the side panel, or opens it in its own window.    |
+| Red ×         | Chain slots, panel header | Removes the effect or group (a group with its effects).                 |
 | Bypass        | Header, pop-out window    | Bypasses the whole rack, or the item shown in a pop-out window.         |
 | Note          | Header (demo only)        | Plays a local audio file instead of the demo track.                     |
 

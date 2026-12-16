@@ -23,7 +23,7 @@ import { outputPeak } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { useChainDrag, type ChainDrag } from '../useChainDrag';
 import { AddMenu, type AddKind } from './AddMenu';
-import { ChevronIcon, PinIcon, PowerIcon } from './Controls';
+import { ChevronIcon, CloseIcon, PinIcon, PowerIcon } from './Controls';
 
 export interface ChainHandlers {
     onSelect: (id: string) => void;
@@ -110,12 +110,13 @@ function RemoveButton({
             type="button"
             className="slot-remove"
             aria-label={`Remove ${label}`}
+            title={`Remove ${label}`}
             onClick={(event) => {
                 event.stopPropagation();
                 onRemove(item.id);
             }}
         >
-            ×
+            <CloseIcon />
         </button>
     );
 }

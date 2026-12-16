@@ -171,6 +171,24 @@ export function BypassIcon() {
 }
 
 /** A box with an arrow leaving it, for opening something in a window of its own. */
+/**
+ * A remove cross, drawn rather than typed: a text "×" sits on the font's baseline and is never
+ * quite centered, while these two strokes cross at the middle of their box.
+ */
+export function CloseIcon({ size = 10 }: { size?: number }) {
+    return (
+        <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
+            <path
+                d="M3.5 3.5l9 9M12.5 3.5l-9 9"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+            />
+        </svg>
+    );
+}
+
 export function PopOutIcon() {
     return (
         <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">

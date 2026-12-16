@@ -22,6 +22,7 @@ import {
     FreezeIcon,
     GripIcon,
     PinIcon,
+    CloseIcon,
     PopOutIcon,
     ResetIcon,
     Toggle,
@@ -101,6 +102,15 @@ function WindowControls({
                     <PopOutIcon />
                 </button>
             )}
+            <button
+                type="button"
+                className="ghost small icon panel-remove"
+                onClick={() => actions.removeItem(item.id)}
+                title={`Remove ${itemInfo(item).label} from the rack`}
+                aria-label={`Remove ${itemInfo(item).label}`}
+            >
+                <CloseIcon size={12} />
+            </button>
         </>
     );
 }

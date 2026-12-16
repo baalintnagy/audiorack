@@ -1,0 +1,143 @@
+{
+    "version": 2,
+    "bypass": false,
+    "inputDb": 0,
+    "outputDb": 0,
+    "chain": [
+        {
+            "type": "reverb",
+            "bypass": true,
+            "params": {
+                "predelayMs": 25,
+                "size": 70,
+                "decayS": 3.2,
+                "dampingHz": 4500,
+                "bassRatio": 1.3,
+                "diffusion": 75,
+                "modulation": 30,
+                "early": 60,
+                "width": 100,
+                "lowCutHz": 120,
+                "highCutHz": 11000,
+                "freeze": false,
+                "mix": 35
+            }
+        },
+        {
+            "type": "delay",
+            "bypass": true,
+            "params": {
+                "taps": [
+                    {
+                        "enabled": true,
+                        "timeMs": 250,
+                        "feedback": 45,
+                        "frequency": 1200,
+                        "bandwidth": 2.5,
+                        "pan": -60,
+                        "levelDb": 0,
+                        "drift": 100
+                    },
+                    {
+                        "enabled": true,
+                        "timeMs": 375,
+                        "feedback": 25,
+                        "frequency": 700,
+                        "bandwidth": 2,
+                        "pan": 0,
+                        "levelDb": -4,
+                        "drift": 50
+                    },
+                    {
+                        "enabled": true,
+                        "timeMs": 500,
+                        "feedback": 40,
+                        "frequency": 2800,
+                        "bandwidth": 3,
+                        "pan": 60,
+                        "levelDb": -1,
+                        "drift": 150
+                    }
+                ],
+                "pingPong": false,
+                "modulation": 20,
+                "mix": 35
+            }
+        },
+        {
+            "type": "chorus",
+            "bypass": true,
+            "params": {
+                "voices": 3,
+                "rate": 0.6,
+                "depth": 50,
+                "delayMs": 14,
+                "feedback": 10,
+                "spread": 80,
+                "highCutHz": 12000,
+                "mix": 50
+            }
+        },
+        {
+            "type": "phaser",
+            "bypass": true,
+            "params": {
+                "mode": "phaser",
+                "rate": 0.4,
+                "depth": 70,
+                "feedback": 55,
+                "stereo": 90,
+                "stages": 6,
+                "frequency": 700,
+                "delayMs": 1.5,
+                "lfoShape": "sine",
+                "mix": 50
+            }
+        },
+        {
+            "type": "pitch",
+            "bypass": true,
+            "params": {
+                "mode": "pitch",
+                "semitones": 7,
+                "cents": 0,
+                "shiftHz": 100,
+                "windowMs": 40,
+                "feedback": 0,
+                "spread": 20,
+                "mix": 50
+            }
+        },
+        {
+            "type": "distortion",
+            "bypass": true,
+            "params": {
+                "style": "overdrive",
+                "driveDb": 20,
+                "bias": 10,
+                "toneHz": 5000,
+                "lowCutHz": 80,
+                "bits": 8,
+                "downsample": 4,
+                "oversampling": 4,
+                "mix": 100,
+                "outputDb": -6
+            }
+        },
+        {
+            "type": "vinyl",
+            "bypass": true,
+            "params": {
+                "mode": "vinyl",
+                "wow": 35,
+                "flutter": 20,
+                "saturation": 40,
+                "noise": 25,
+                "crackle": 40,
+                "age": 35,
+                "width": 100,
+                "mix": 100
+            }
+        }
+    ]
+}

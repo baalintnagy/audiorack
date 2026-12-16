@@ -97,6 +97,39 @@ Creative effects that add space, movement or character, in their own group of th
 | Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a tone control after the curve; 1×/2×/4× oversampling.                                                                                                            |
 | Vinyl & Tape     | Wow and flutter, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts and a head bump on tape. Clicks spark at the needle; dropouts darken the tape head.                                                         |
 
+<table>
+    <tr>
+        <td align="center">Reverb</td>
+        <td align="center">Filter Delay</td>
+        <td align="center">Chorus</td>
+    </tr>
+    <tr>
+        <td><img src="site/images/reverb.jpg" alt="Reverb"></td>
+        <td><img src="site/images/filter-delay.jpg" alt="Filter Delay"></td>
+        <td><img src="site/images/chorus.jpg" alt="Chorus"></td>
+    </tr>
+    <tr>
+        <td align="center">Phaser / Flanger</td>
+        <td align="center">Pitch Shifter</td>
+        <td align="center">Distortion</td>
+    </tr>
+    <tr>
+        <td><img src="site/images/phaser.jpg" alt="Phaser / Flanger"></td>
+        <td><img src="site/images/pitch-shifter.jpg" alt="Pitch Shifter"></td>
+        <td><img src="site/images/distortion.jpg" alt="Distortion"></td>
+    </tr>
+    <tr>
+        <td align="center">Vinyl &amp; Tape</td>
+        <td></td>
+        <td></td>
+    </tr>
+    <tr>
+        <td><img src="site/images/vinyl-tape.jpg" alt="Vinyl and Tape"></td>
+        <td></td>
+        <td></td>
+    </tr>
+</table>
+
 ### Analyzers
 
 Analyzers are pass-through modules: insert them anywhere in the chain to see the signal at
@@ -338,7 +371,9 @@ Other scripts: `npm test` (Vitest DSP and state tests), `npm run check` (TypeScr
 `site/` holds the GitHub Pages site: a landing page, the privacy policy (rendered from
 `PRIVACY.md` at build time) and screenshots. Every picture, one per module plus the side panel,
 is captured with the store screenshots by `npm run store:assets` from
-[`site/screenshot-rack.json`](site/screenshot-rack.json) (see [`store/`](store/README.md)). `npm run site` builds it into `site-dist/`,
+[`site/screenshot-rack.json`](site/screenshot-rack.json), and the modules that no longer fit it from
+[`site/extra-rack.json`](site/extra-rack.json) and
+[`site/special-rack.json`](site/special-rack.json) (see [`store/`](store/README.md)). `npm run site` builds it into `site-dist/`,
 including the in-browser demo (`vite build --mode demo`, the rack UI with relative URLs).
 `npm run site:preview` serves the result locally.
 

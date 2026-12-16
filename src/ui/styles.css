@@ -2073,7 +2073,21 @@ button:disabled {
 /* Parallel editor: a small mixer */
 
 .parallel-editor {
+    gap: 8px;
     padding: 8px;
+}
+
+/* A band split shares its height between the band display and the mixer. */
+/* The mixer keeps the room its faders need; the display takes what is left. */
+.parallel-editor .band-split-display {
+    flex: 1 1 0;
+    min-height: 90px;
+    margin: 0;
+}
+
+.parallel-editor.band-split .mixer {
+    flex: 1.4 1 0;
+    min-height: 190px;
 }
 
 /* The mixer strips keep their width and scroll sideways, with the note after them. */
@@ -2084,6 +2098,7 @@ button:disabled {
     min-height: 0;
     overflow-x: auto;
     scrollbar-width: thin;
+    container: mixer / size;
 }
 
 .strip {
@@ -2099,6 +2114,62 @@ button:disabled {
     border-top: 2px solid var(--strip-color);
     border-radius: 6px;
     background: var(--display);
+}
+
+.strip.selected {
+    border-color: color-mix(in srgb, var(--strip-color) 55%, #262c36);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--strip-color) 35%, transparent) inset;
+}
+
+.strip-controls {
+    display: contents;
+}
+
+/*
+ * A short mixer, such as a band split's under its display in a small window, puts each strip's
+ * knobs and buttons beside its fader, so the fader keeps a usable length.
+ */
+@container mixer (max-height: 299px) {
+    .strip:not(.sum) {
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-rows: auto auto auto minmax(0, 1fr);
+        justify-items: center;
+        column-gap: 4px;
+        width: max-content;
+    }
+
+    .strip:not(.sum) .strip-buttons .toggle {
+        min-width: 26px;
+        padding: 0 4px;
+    }
+
+    .strip:not(.sum) .strip-fader {
+        align-self: stretch;
+    }
+
+    .strip:not(.sum) > :not(.strip-fader, .strip-controls) {
+        grid-column: 1 / -1;
+    }
+
+    .strip-controls {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+    }
+}
+
+.strip-knobs {
+    display: flex;
+    gap: 4px;
+}
+
+.strip-range {
+    margin-top: -4px;
+    color: var(--strip-color);
+    font-size: 10px;
+    white-space: nowrap;
 }
 
 .strip.silenced .strip-fader {
@@ -2188,13 +2259,21 @@ button:disabled {
     border-color: var(--accent);
 }
 
-.parallel-note {
+/* Beside the strips: the branch input switch at the top, the note at the bottom. */
+.parallel-side {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
     flex: none;
-    align-self: flex-end;
     width: 220px;
-    margin: 0;
     padding: 0 4px;
+}
+
+.parallel-side .control-note {
+    margin: 0;
     line-height: 1.5;
+    overflow: hidden;
 }
 
 /* Fader */

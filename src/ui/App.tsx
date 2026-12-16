@@ -12,9 +12,11 @@ import {
 import {
     SPECS,
     createEffect,
+    createBandSplit,
     createParallelGroup,
     type ChainItem,
     type Effect,
+    type EffectType,
 } from '../shared/effects';
 import { MAX_CHAIN_LENGTH } from '../shared/normalize';
 import { createBackend, type Backend, type BackendStatus } from './backend';
@@ -221,8 +223,11 @@ function RackWindow({ backend }: { backend: Backend }) {
     };
 
     const add = (kind: AddKind, position?: ChainPosition) => {
-        const item: ChainItem =
-            kind === 'parallel' ? createParallelGroup() : (createEffect(kind) as Effect);
+        const groups: Record<string, () => ChainItem> = {
+            parallel: () => createParallelGroup(),
+            bandsplit: () => createBandSplit(),
+        };
+        const item: ChainItem = groups[kind]?.() ?? (createEffect(kind as EffectType) as Effect);
         if (actions.addItem(item, position ?? insertionPoint(rack.chain, item, selected?.id))) {
             setSelectedId(item.id);
             pin(item.id, known);

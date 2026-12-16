@@ -7,16 +7,17 @@ import {
 } from '../../shared/chain';
 import {
     EFFECT_INFO,
-    PARALLEL_INFO,
+    isBandSplit,
     isParallelGroup,
     itemColor,
+    itemInfo,
     type ChainItem,
     type Effect,
     type ParallelGroup,
 } from '../../shared/effects';
 import { MAX_CHAIN_LENGTH } from '../../shared/normalize';
 import { BAND_COLORS } from '../editors/types';
-import { branchName, gainToDbValue } from '../format';
+import { branchName, formatBandRange, gainToDbValue } from '../format';
 import { css } from '../graph';
 import { outputPeak } from '../telemetry';
 import { useCanvas } from '../useCanvas';
@@ -211,6 +212,7 @@ function BranchLane({
     const branch = group.branches[index];
     const ref: BranchRef = { groupId: group.id, branchId: branch.id };
     const end: ChainPosition = { branch: ref, index: branch.effects.length };
+    const range = group.crossovers && formatBandRange(group.crossovers, index);
     return (
         <div
             className={[
@@ -224,7 +226,13 @@ function BranchLane({
             onDragOver={(event) => drag.over(event, ref)}
             onDrop={drag.drop}
         >
-            <span className="lane-label" title={branch.mute ? 'Muted' : undefined}>
+            <span
+                className="lane-label"
+                title={
+                    [range, branch.mute ? 'Muted' : undefined].filter(Boolean).join(' · ') ||
+                    undefined
+                }
+            >
                 {branchName(index)}
             </span>
             {branch.effects.map((effect, effectIndex) => (
@@ -239,7 +247,7 @@ function BranchLane({
                     drag={drag}
                 />
             ))}
-            {branch.effects.length === 0 && <span className="lane-dry">Dry</span>}
+            {branch.effects.length === 0 && <span className="lane-dry">{range ?? 'Dry'}</span>}
             <AddMenu
                 variant="lane"
                 disabled={full}
@@ -269,6 +277,7 @@ function GroupBlock({
     handlers: ChainHandlers;
     drag: ChainDrag;
 }) {
+    const info = itemInfo(group);
     return (
         <div
             role="listitem"
@@ -284,15 +293,15 @@ function GroupBlock({
             onDragStart={(event) => drag.start(event, group.id, true)}
             onDragEnd={drag.end}
             onClick={() => handlers.onSelect(group.id)}
-            title="Parallel group — drag effects into its branches"
+            title={
+                isBandSplit(group)
+                    ? 'Band split — each branch gets one frequency band; drag effects into them'
+                    : 'Parallel group — drag effects into its branches'
+            }
         >
             <div className="group-head">
-                <PowerButton
-                    item={group}
-                    label={PARALLEL_INFO.label}
-                    onToggle={handlers.onToggle}
-                />
-                <span className="group-name">{PARALLEL_INFO.short}</span>
+                <PowerButton item={group} label={info.label} onToggle={handlers.onToggle} />
+                <span className="group-name">{info.short}</span>
                 {pinnedIds.has(group.id) && <PinBadge />}
             </div>
             <div className="group-lanes">
@@ -309,7 +318,7 @@ function GroupBlock({
                     />
                 ))}
             </div>
-            <RemoveButton item={group} label={PARALLEL_INFO.label} onRemove={handlers.onRemove} />
+            <RemoveButton item={group} label={info.label} onRemove={handlers.onRemove} />
         </div>
     );
 }

@@ -82,6 +82,13 @@ const SPECIAL_SHOTS = [
     ...SITE,
 }));
 
+// A band split, from a small rack of its own: a compressor on the lows, the mids dry and a
+// reverb on the highs.
+const BAND_SPLIT_RACK = readFileSync(join(ROOT, 'site', 'bandsplit-rack.json'), 'utf8');
+const BAND_SPLIT_SHOTS = [{ file: 'band-split.jpg', slot: 'SPLIT', settle: 6000 }].map(
+    ({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }),
+);
+
 // Renders the demo track with white hiss and a 50 Hz hum into a WAV file and loads it with
 // the audio file button. Runs in the page, where Vite serves the module that renders the track.
 const LOAD_NOISY_DEMO = `(async () => {
@@ -329,7 +336,9 @@ function dressAsExtension(doc) {
 })(${doc})`;
 }
 
-/** Selects an effect, or with `PAR` the parallel group, in the chain strip by its short name. */
+/**
+ * Selects an effect, or with `PAR` or `SPLIT` a group, in the chain strip by its short name.
+ */
 function selectSlot(name, doc = 'document') {
     return `((document) => {
         const slot = [...document.querySelectorAll('.chain .slot, .chain .group')].find(
@@ -458,6 +467,7 @@ async function captureScreenshots(page, origin) {
         [SITE_RACK, wanted(SITE_SHOTS)],
         [EXTRA_RACK, wanted(EXTRA_SHOTS)],
         [SPECIAL_RACK, wanted(SPECIAL_SHOTS)],
+        [BAND_SPLIT_RACK, wanted(BAND_SPLIT_SHOTS)],
     ]) {
         if (shots.length) {
             await captureRack(page, origin, rack, shots);

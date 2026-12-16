@@ -200,11 +200,25 @@ Toggles that set a parameter, such as Solo, Mute, Listen or Auto, keep their nam
 Add **Parallel** from the **+** menu to split the signal into two to twelve branches. Every branch
 receives the same input, runs its own serial chain and is summed back; an empty branch carries
 the dry signal (a compressor next to it gives parallel compression). Selecting the group shows a
-small mixer: per branch a fader with a post-fader meter, pan, mute, solo and polarity invert, plus
-a meter of the sum. Drag effects into, out of and between branches, or use a branch's own “+”. Branches are
+small mixer: per branch a fader with a post-fader meter, pan, stereo width, mute, solo and
+polarity invert, plus a meter of the sum. Drag effects into, out of and between branches, or use a branch's own “+”. Branches are
 delay-compensated, so lookahead (the limiter) does not comb-filter against the other branches, and
 bypassing an effect keeps its latency. Groups do not nest. The rack holds up to 16 effects in
 total and up to four groups.
+
+### Band split
+
+![A band split: a compressor on the lows, the mids dry and a reverb on the highs](site/images/band-split.jpg)
+
+Add **Band Split** from the **+** menu for a parallel group whose branches each receive one
+frequency band of the input instead of all of it: two to six bands, low to high, each with its own
+serial chain, summed back afterwards. Any parallel group of up to six branches can switch between
+**Same input** and **Frequency bands**. The crossovers are 4th-order Linkwitz-Riley filters with
+all-pass compensation, so with empty branches at 0 dB the sum is the input with a flat response.
+Above the mixer, a band display shows the group's input and output spectra with draggable
+crossovers; each band glows with its level, and its node sets the branch's level (up), pan
+(across) and width (wheel). Adding a band splits the widest one; removing one hands its range to a
+neighbour. Empty lanes in the chain show their frequency range.
 
 ### Per-tab racks
 

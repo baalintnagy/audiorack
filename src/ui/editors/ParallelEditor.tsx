@@ -1,28 +1,39 @@
+import { useEffect, useState } from 'react';
 import { BRANCH_METER_VALUES } from '../../dsp/parallel';
+import { addBranch, branchLimit, removeBranch, setBandSplit } from '../../shared/chain';
 import {
     EFFECT_INFO,
-    MAX_BRANCHES,
+    MAX_SPLIT_BANDS,
     MIN_BRANCHES,
     SPECS,
-    createBranch,
+    isBandSplit,
+    itemColor,
     type ParallelBranch,
     type ParallelGroup,
 } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { PlusIcon, Toggle } from '../components/Controls';
+import { PlusIcon, Segmented, Toggle } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';
-import { branchName } from '../format';
+import { useCanvasDrag } from '../display/pointer';
+import { branchName, formatBandRange } from '../format';
+import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
+import { signalOf, useTelemetryStore } from '../telemetry';
+import { useCanvas } from '../useCanvas';
+import { bandEdges, bandHandle, drawBandNodes, drawCrossovers, type BandNode } from './bandDisplay';
+import { levelShare } from './specialDisplay';
 import { BAND_COLORS } from './types';
 
 const FADER_MARKS = [12, 6, 0, -6, -12, -24, -48];
 const MUTE_COLOR = '#ff5e7a';
 const SOLO_COLOR = '#ffd84f';
+/** Level at which a band's glow on the band display fades out. */
+const GLOW_FLOOR_DB = -54;
 
 /** Stereo levels of meter slot `index` of a group: a branch, or the sum after the branches. */
-function groupLevels(telemetry: Telemetry, groupId: string, index: number) {
-    const readings = telemetry.meters.effects[groupId] ?? [];
+function groupLevels(telemetry: Telemetry | undefined, groupId: string, index: number) {
+    const readings = telemetry?.meters.effects[groupId] ?? [];
     const at = (offset: number) => readings[index * BRANCH_METER_VALUES + offset] ?? 0;
     return {
         peak: [at(0), at(1)] as [number, number],
@@ -34,11 +45,15 @@ function groupLevels(telemetry: Telemetry, groupId: string, index: number) {
 function ChannelStrip({
     group,
     index,
+    selected,
+    onSelect,
     onChange,
     onRemove,
 }: {
     group: ParallelGroup;
     index: number;
+    selected: boolean;
+    onSelect: () => void;
     onChange: (patch: Partial<ParallelBranch>) => void;
     onRemove?: () => void;
 }) {
@@ -46,10 +61,12 @@ function ChannelStrip({
     const color = BAND_COLORS[index];
     const path = branch.effects.map((effect) => EFFECT_INFO[effect.type].short).join(' → ');
     const silenced = branch.mute || (!branch.solo && group.branches.some((other) => other.solo));
+    const range = group.crossovers && formatBandRange(group.crossovers, index);
     return (
         <div
-            className={`strip ${silenced ? 'silenced' : ''}`}
+            className={['strip', silenced ? 'silenced' : '', selected ? 'selected' : ''].join(' ')}
             style={{ ['--strip-color' as string]: color }}
+            onPointerDown={onSelect}
         >
             <div className="strip-head">
                 <strong>{branchName(index)}</strong>
@@ -69,42 +86,54 @@ function ChannelStrip({
                     </button>
                 )}
             </div>
+            {range && <small className="strip-range">{range}</small>}
             <small className="strip-path" title={path || undefined}>
                 {path || 'Dry'}
             </small>
-            <Toggle
-                className="strip-invert"
-                active={branch.invert}
-                onChange={(invert) => onChange({ invert })}
-                color={color}
-                title="Invert polarity"
-            >
-                Ø
-            </Toggle>
-            <Knob
-                spec={SPECS.pan}
-                value={branch.pan}
-                onChange={(pan) => onChange({ pan })}
-                color={color}
-                size={34}
-            />
-            <div className="strip-buttons">
-                <Toggle
-                    active={branch.mute}
-                    onChange={(mute) => onChange({ mute })}
-                    color={MUTE_COLOR}
-                    title="Mute"
-                >
-                    M
-                </Toggle>
-                <Toggle
-                    active={branch.solo}
-                    onChange={(solo) => onChange({ solo })}
-                    color={SOLO_COLOR}
-                    title="Solo: hear only soloed branches"
-                >
-                    S
-                </Toggle>
+            <div className="strip-controls">
+                <div className="strip-knobs">
+                    <Knob
+                        spec={SPECS.pan}
+                        value={branch.pan}
+                        onChange={(pan) => onChange({ pan })}
+                        color={color}
+                        size={30}
+                    />
+                    <Knob
+                        spec={SPECS.branchWidth}
+                        value={branch.width}
+                        onChange={(width) => onChange({ width })}
+                        color={color}
+                        size={30}
+                    />
+                </div>
+                <div className="strip-buttons">
+                    <Toggle
+                        className="strip-invert"
+                        active={branch.invert}
+                        onChange={(invert) => onChange({ invert })}
+                        color={color}
+                        title="Invert polarity"
+                    >
+                        Ø
+                    </Toggle>
+                    <Toggle
+                        active={branch.mute}
+                        onChange={(mute) => onChange({ mute })}
+                        color={MUTE_COLOR}
+                        title="Mute"
+                    >
+                        M
+                    </Toggle>
+                    <Toggle
+                        active={branch.solo}
+                        onChange={(solo) => onChange({ solo })}
+                        color={SOLO_COLOR}
+                        title="Solo: hear only soloed branches"
+                    >
+                        S
+                    </Toggle>
+                </div>
             </div>
             <div className="strip-fader">
                 <Fader
@@ -124,6 +153,97 @@ function ChannelStrip({
     );
 }
 
+/**
+ * The bands of a band split over the spectrum of its input and output: each band glows with
+ * its branch's level, its crossovers drag, and its node sets the branch's level (up), pan
+ * (across) and width (wheel).
+ */
+function BandSplitDisplay({
+    group,
+    selected,
+    onSelect,
+    setBranch,
+    update,
+}: {
+    group: ParallelGroup;
+    selected: number;
+    onSelect: (index: number) => void;
+    setBranch: (id: string, patch: Partial<ParallelBranch>) => void;
+    update: (updater: (group: ParallelGroup) => ParallelGroup) => void;
+}) {
+    // While the display is shown, the engine measures the group's spectra.
+    const source = useTelemetryStore();
+    useEffect(() => source.watch(group.id), [source, group.id]);
+    const crossovers = group.crossovers ?? [];
+    const color = itemColor(group);
+    const tint = (index: number) => BAND_COLORS[index];
+    const nodes: BandNode = {
+        specs: { x: SPECS.pan, y: SPECS.branchGainDb, ring: SPECS.branchWidth },
+        values: group.branches.map((branch) => ({
+            x: branch.pan,
+            y: branch.gainDb,
+            ring: branch.width,
+        })),
+        onChange: (index, { x, y, ring }) =>
+            setBranch(group.branches[index].id, {
+                ...(x === undefined ? {} : { pan: x }),
+                ...(y === undefined ? {} : { gainDb: y }),
+                ...(ring === undefined ? {} : { width: ring }),
+            }),
+        format: ({ x, y, ring }) =>
+            `${y > 0 ? '+' : ''}${y.toFixed(1)} dB · pan ${Math.round(x)} · width ${Math.round(ring)} %`,
+    };
+    const { handlers: pointer, hot } = useCanvasDrag((point) =>
+        bandHandle({
+            point,
+            crossovers,
+            onCrossovers: (next) => update((previous) => ({ ...previous, crossovers: next })),
+            select: onSelect,
+            node: nodes,
+        }),
+    );
+    const ref = useCanvas(
+        ({ ctx, width, height, telemetry }) => {
+            const edges = bandEdges(crossovers, width);
+            group.branches.forEach((branch, index) => {
+                const levels = groupLevels(telemetry, group.id, index);
+                const level = Math.max(levels.rms[0], levels.rms[1]);
+                const glow = 0.05 + 0.22 * levelShare(level, GLOW_FLOOR_DB);
+                const alpha = index === selected ? glow + 0.08 : glow;
+                ctx.fillStyle = withAlpha(tint(index), branch.mute ? 0.03 : alpha);
+                ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
+            });
+            drawGrid(ctx, width, height);
+            drawSignalSpectra(ctx, signalOf(telemetry, group.id), width, height);
+            ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            group.branches.forEach((branch, index) => {
+                const middle = (edges[index] + edges[index + 1]) / 2;
+                ctx.fillStyle = tint(index);
+                ctx.fillText(branchName(index), middle, height - 18);
+                if (branch.mute) {
+                    ctx.fillStyle = css('--grid-label');
+                    ctx.fillText('MUTED', middle, height - 32);
+                }
+            });
+            ctx.textAlign = 'start';
+            drawBandNodes(ctx, nodes, edges, height, selected, tint, hot);
+            drawCrossovers(ctx, crossovers, width, height, color);
+        },
+        [group, selected, color, hot],
+    );
+    return (
+        <div className="display band-split-display">
+            <canvas
+                ref={ref}
+                className="display-canvas interactive"
+                {...pointer}
+                title="Drag crossover handles · drag a band's node up for its level, sideways for its pan · wheel for its width · click a band to select it"
+            />
+        </div>
+    );
+}
+
 export function ParallelEditor({
     group,
     update,
@@ -131,6 +251,8 @@ export function ParallelEditor({
     group: ParallelGroup;
     update: (updater: (group: ParallelGroup) => ParallelGroup) => void;
 }) {
+    const [selected, setSelected] = useState(0);
+    const split = isBandSplit(group);
     const setBranch = (id: string, patch: Partial<ParallelBranch>) =>
         update((previous) => ({
             ...previous,
@@ -138,33 +260,43 @@ export function ParallelEditor({
                 branch.id === id ? { ...branch, ...patch } : branch,
             ),
         }));
-    const removeBranch = (id: string) =>
-        update((previous) => ({
-            ...previous,
-            branches: previous.branches.filter((branch) => branch.id !== id),
-        }));
-    const addBranch = () =>
-        update((previous) => ({ ...previous, branches: [...previous.branches, createBranch()] }));
     const removable = group.branches.length > MIN_BRANCHES;
+    const canSplit = group.branches.length <= MAX_SPLIT_BANDS;
+    const shown = Math.min(selected, group.branches.length - 1);
     return (
-        <div className="editor parallel-editor">
+        <div className={`editor parallel-editor ${split ? 'band-split' : ''}`}>
+            {split && (
+                <BandSplitDisplay
+                    group={group}
+                    selected={shown}
+                    onSelect={setSelected}
+                    setBranch={setBranch}
+                    update={update}
+                />
+            )}
             <div className="mixer">
                 {group.branches.map((branch, index) => (
                     <ChannelStrip
                         key={branch.id}
                         group={group}
                         index={index}
+                        selected={split && index === shown}
+                        onSelect={() => setSelected(index)}
                         onChange={(patch) => setBranch(branch.id, patch)}
-                        onRemove={removable ? () => removeBranch(branch.id) : undefined}
+                        onRemove={
+                            removable
+                                ? () => update((previous) => removeBranch(previous, branch.id))
+                                : undefined
+                        }
                     />
                 ))}
-                {group.branches.length < MAX_BRANCHES && (
+                {group.branches.length < branchLimit(group) && (
                     <button
                         type="button"
                         className="strip-add"
-                        onClick={addBranch}
-                        title="Add a branch"
-                        aria-label="Add a branch"
+                        onClick={() => update(addBranch)}
+                        title={split ? 'Add a band, splitting the widest one' : 'Add a branch'}
+                        aria-label={split ? 'Add a band' : 'Add a branch'}
                     >
                         <PlusIcon />
                     </button>
@@ -180,12 +312,37 @@ export function ParallelEditor({
                         }
                     />
                 </div>
-                <p className="control-note parallel-note">
-                    Every branch receives the same input and the outputs are summed. An empty branch
-                    carries the dry signal, so a compressor next to it gives parallel compression.
-                    Drag effects into the branches in the chain above; branches are
-                    delay-compensated for effects with lookahead.
-                </p>
+                <div className="parallel-side">
+                    <div>
+                        <Segmented
+                            label="Branch input"
+                            value={split ? 'bands' : 'same'}
+                            options={[
+                                {
+                                    value: 'same',
+                                    label: 'Same input',
+                                    title: 'Every branch receives the whole input',
+                                },
+                                {
+                                    value: 'bands',
+                                    label: 'Bands',
+                                    title: canSplit
+                                        ? 'Each branch receives one frequency band of the input'
+                                        : `A band split has up to ${MAX_SPLIT_BANDS} bands: remove branches first`,
+                                },
+                            ]}
+                            onChange={(mode) =>
+                                update((previous) => setBandSplit(previous, mode === 'bands'))
+                            }
+                            color={itemColor(group)}
+                        />
+                    </div>
+                    <p className="control-note">
+                        {split
+                            ? 'Each branch receives one frequency band, low to high, and the outputs are summed. The crossovers keep the bands in phase, so empty branches at 0 dB give back the input unchanged. Drag effects into the branches in the chain above.'
+                            : 'Every branch receives the same input and the outputs are summed. An empty branch carries the dry signal, so a compressor next to it gives parallel compression. Drag effects into the branches in the chain above; branches are delay-compensated for effects with lookahead.'}
+                    </p>
+                </div>
             </div>
         </div>
     );

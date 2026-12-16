@@ -53,8 +53,16 @@ type ProbeSpectra =
     | { kind: 'post'; tap: SpectrumTap; post: SpectrumSmoothing }
     | { kind: 'both'; pair: SpectrumPair; pre: SpectrumSmoothing; post: SpectrumSmoothing };
 
-function probeSpectra(type: EffectType, sampleRate: number): ProbeSpectra | undefined {
-    switch (SPECTRA[type]) {
+/** What a probe records besides levels: no spectra, the output's, or the input's and output's. */
+export type SpectraKind = 'post' | 'both' | undefined;
+
+/** The spectra an effect's display draws; see {@link SPECTRA}. */
+export function effectSpectra(type: EffectType): SpectraKind {
+    return SPECTRA[type];
+}
+
+function probeSpectra(kind: SpectraKind, sampleRate: number): ProbeSpectra | undefined {
+    switch (kind) {
         case 'post': {
             const tap = new SpectrumTap(sampleRate, SPECTRUM_BINS);
             tap.setParams({ channel: 'mono', fftSize: FFT_SIZE });
@@ -73,7 +81,7 @@ function probeSpectra(type: EffectType, sampleRate: number): ProbeSpectra | unde
 }
 
 /**
- * Watches one effect's own signal, on its way in and on its way out: levels always, and the
+ * Watches one effect's or group's own signal, on its way in and on its way out: levels always, and the
  * spectra its display draws. See {@link SignalReading}.
  */
 export class SignalProbe {
@@ -81,8 +89,8 @@ export class SignalProbe {
     private readonly output = new LevelMeter();
     private readonly spectra: ProbeSpectra | undefined;
 
-    constructor(type: EffectType, sampleRate: number) {
-        this.spectra = probeSpectra(type, sampleRate);
+    constructor(spectra: SpectraKind, sampleRate: number) {
+        this.spectra = probeSpectra(spectra, sampleRate);
     }
 
     /** Whether its readings include spectra, which take FFTs to compute. */

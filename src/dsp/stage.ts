@@ -2,7 +2,7 @@ import type { EffectType } from '../shared/effects';
 import type { SignalReading } from '../shared/messages';
 import { StereoDelay } from './delay';
 import { createKernel, type Kernel } from './kernels';
-import { SignalProbe } from './probe';
+import { SignalProbe, effectSpectra } from './probe';
 import { Smoother, ensureCapacity } from './util';
 
 const CROSSFADE_MS = 12;
@@ -53,7 +53,7 @@ export class EffectStage implements Stage {
         sampleRate: number,
     ) {
         this.kernel = createKernel(type, sampleRate);
-        this.probe = new SignalProbe(type, sampleRate);
+        this.probe = new SignalProbe(effectSpectra(type), sampleRate);
     }
 
     configure(params: unknown) {

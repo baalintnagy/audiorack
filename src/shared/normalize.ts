@@ -10,7 +10,9 @@ import {
     SPECTROGRAM_PALETTES,
     EQ_BAND_TYPES,
     FILTER_MODES,
+    CROSSOVER_MIN_GAP,
     MAX_BRANCHES,
+    MAX_SPLIT_BANDS,
     MAX_EQ_BANDS,
     MAX_SATURATOR_BANDS,
     MIN_BRANCHES,
@@ -22,6 +24,7 @@ import {
     SPECS,
     createBranch,
     createId,
+    defaultCrossovers,
     defaultDelayTap,
     defaultEqBand,
     defaultMultibandBand,
@@ -462,26 +465,44 @@ function normalizeBranch(raw: unknown, budget: Budget): ParallelBranch {
         mute: bool(branch.mute, false),
         solo: bool(branch.solo, false),
         invert: bool(branch.invert, false),
+        width: num(branch.width, 'branchWidth'),
         effects: budget.takeEffects(normalizeEffects(branch.effects)),
     };
+}
+
+/**
+ * A band split's crossovers: one fewer than its bands, ascending and at least
+ * {@link CROSSOVER_MIN_GAP} apart, or the defaults for that many bands.
+ */
+function normalizeCrossovers(raw: unknown, bands: number): number[] {
+    const values = (Array.isArray(raw) ? raw : [])
+        .map((value) => num(value, 'crossover'))
+        .sort((a, b) => a - b);
+    const spaced = values.every(
+        (value, index) => index === 0 || value >= values[index - 1] * CROSSOVER_MIN_GAP,
+    );
+    return values.length === bands - 1 && spaced ? values : defaultCrossovers(bands);
 }
 
 function normalizeGroup(raw: Loose, budget: Budget): ParallelGroup | undefined {
     if (!budget.takeGroup()) {
         return undefined;
     }
+    const split = Array.isArray(raw.crossovers);
     const branches = (Array.isArray(raw.branches) ? raw.branches : [])
-        .slice(0, MAX_BRANCHES)
+        .slice(0, split ? MAX_SPLIT_BANDS : MAX_BRANCHES)
         .map((branch) => normalizeBranch(branch, budget));
     const padding = Array.from({ length: Math.max(0, MIN_BRANCHES - branches.length) }, () =>
         createBranch(),
     );
+    const all = [...branches, ...padding];
     return {
         id: id(raw.id),
         type: 'parallel',
         bypass: bool(raw.bypass, false),
         ...accentColor(raw.color),
-        branches: [...branches, ...padding],
+        branches: all,
+        ...(split ? { crossovers: normalizeCrossovers(raw.crossovers, all.length) } : {}),
     };
 }
 

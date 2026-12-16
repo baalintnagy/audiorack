@@ -147,11 +147,13 @@ function RackWindow({ backend }: { backend: Backend }) {
     const isSidePanel = pageParams().sidePanel === true;
     // Outside the extension there is no tab; the demo pins under a placeholder id. Every rack
     // window of the tab reads the pins, so presets can save and restore them, but only the side
-    // panel shows them. A tab that has not pinned anything yet starts with every item pinned.
+    // panel shows them. A tab that has not pinned anything yet starts with every item pinned, and
+    // items added to the rack start pinned.
     const {
         pins,
         toggle: togglePin,
         replace: replacePins,
+        pin,
     } = usePanelPins(backend.tabId ?? -1, rack ? displayOrder(rack.chain) : []);
     // The side panel can stack its panels in an order of the tab's own, saved with presets too.
     const { order, replace: replaceOrder } = usePanelOrder(backend.tabId ?? -1);
@@ -223,6 +225,7 @@ function RackWindow({ backend }: { backend: Backend }) {
             kind === 'parallel' ? createParallelGroup() : (createEffect(kind) as Effect);
         if (actions.addItem(item, position ?? insertionPoint(rack.chain, item, selected?.id))) {
             setSelectedId(item.id);
+            pin(item.id, known);
         }
     };
 

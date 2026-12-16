@@ -205,7 +205,8 @@ The side panel button in the rack header docks the tab's rack in Chrome's side p
 page. The panel belongs to that tab: it hides when you switch to another tab and comes back when
 you return. In a narrow panel the header keeps its two rows (with only the logo), controls wrap and the master meters move below the rack. The pop-out button in the panel moves the rack to a window and closes the panel.
 
-The pin button in an effect's or group's header keeps it open in the panel. Open panels follow
+The pin button in an effect's or group's header keeps it open in the panel. Every item starts
+pinned, and so does each item you add; unpin the ones you want out of the way. Open panels follow
 the chain strip: left to right, and a parallel group before the effects of its branches, top to
 bottom. Each keeps its own height, also when it is the only one open, and the panel scrolls.
 Picking an item in the strip scrolls to its panel; an item that is not pinned opens in its place

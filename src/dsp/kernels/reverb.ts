@@ -1,6 +1,7 @@
 import type { ReverbParams } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
+import { Phasor } from '../phasor';
 import { Smoother, gainToDb } from '../util';
 import type { Kernel } from './kernel';
 
@@ -168,6 +169,7 @@ export class ReverbKernel implements Kernel<ReverbParams> {
     private readonly lowState = new Float64Array(LINE_MS.length);
     private readonly highState = new Float64Array(LINE_MS.length);
     private readonly phases = new Float64Array(LINE_MS.length);
+    private readonly lfos = LINE_MS.map(() => new Phasor());
     private readonly lineLengths = new Float64Array(LINE_MS.length);
     private readonly gainsLow = new Float64Array(LINE_MS.length);
     private readonly gainsMid = new Float64Array(LINE_MS.length);
@@ -276,6 +278,10 @@ export class ReverbKernel implements Kernel<ReverbParams> {
         for (let r = 0; r < reflections; r++) {
             earlyDelays[r] = Math.round(predelay + EARLY_REFLECTIONS[r][0] * scale * ms);
         }
+        const lfos = this.lfos;
+        for (let k = 0; k < count; k++) {
+            lfos[k].start(this.phases[k], LINE_RATES[k] * phaseStep);
+        }
         let wetPeak = this.wetPeak;
         for (let i = 0; i < frames; i++) {
             const dryLeft = left[i];
@@ -310,11 +316,10 @@ export class ReverbKernel implements Kernel<ReverbParams> {
             let tailRight = 0;
             let sum = 0;
             for (let k = 0; k < count; k++) {
-                let phase = this.phases[k] + LINE_RATES[k] * phaseStep;
-                phase -= Math.floor(phase);
-                this.phases[k] = phase;
+                const lfo = lfos[k];
+                lfo.advance();
                 const delayed = lines[k].read(
-                    this.lineLengths[k] + modulationDepth * (1 + Math.sin(2 * Math.PI * phase)),
+                    this.lineLengths[k] + modulationDepth * (1 + lfo.sin),
                 );
                 tailLeft += delayed * LEFT_SIGNS[k];
                 tailRight += delayed * RIGHT_SIGNS[k];
@@ -350,6 +355,10 @@ export class ReverbKernel implements Kernel<ReverbParams> {
             right[i] = dryRight * (1 - mix) + wetRight * mix;
         }
         this.wetPeak = wetPeak;
+        for (let k = 0; k < count; k++) {
+            const phase = this.phases[k] + LINE_RATES[k] * phaseStep * frames;
+            this.phases[k] = phase - Math.floor(phase);
+        }
         // Flush denormals in the loop filters once per block.
         for (let k = 0; k < count; k++) {
             if (Math.abs(lowState[k]) < 1e-20) {

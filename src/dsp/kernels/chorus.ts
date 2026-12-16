@@ -1,6 +1,7 @@
 import { CHORUS_VOICES, type ChorusParams } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
+import { Phasor } from '../phasor';
 import { Smoother } from '../util';
 import type { Kernel } from './kernel';
 
@@ -44,8 +45,13 @@ export class ChorusKernel implements Kernel<ChorusParams> {
     private readonly mix: Smoother;
     private readonly delay: Smoother;
     private readonly amplitude: Smoother;
-    /** Each voice's LFO offset, the left channel's voices first, then the right's. */
-    private readonly offsets = new Float64Array(MAX_VOICES * 2);
+    /**
+     * The sine and cosine of each voice's LFO offset, the left channel's voices first, then the
+     * right's: a voice's sweep is the LFO turned by its offset.
+     */
+    private readonly offsetSin = new Float64Array(MAX_VOICES * 2);
+    private readonly offsetCos = new Float64Array(MAX_VOICES * 2);
+    private readonly lfo = new Phasor();
     private params?: ChorusParams;
     private phase = 0;
 
@@ -63,8 +69,11 @@ export class ChorusKernel implements Kernel<ChorusParams> {
         this.delay.set(p.delayMs);
         this.amplitude.set(chorusAmplitude(p));
         for (let voice = 0; voice < p.voices; voice++) {
-            this.offsets[voice] = chorusVoiceOffset(p, voice, 0);
-            this.offsets[MAX_VOICES + voice] = chorusVoiceOffset(p, voice, 1);
+            ([0, 1] as const).forEach((channel) => {
+                const angle = 2 * Math.PI * chorusVoiceOffset(p, voice, channel);
+                this.offsetSin[channel * MAX_VOICES + voice] = Math.sin(angle);
+                this.offsetCos[channel * MAX_VOICES + voice] = Math.cos(angle);
+            });
         }
         this.highCut.setCoefficients(
             biquadCoefficients('lowpass', p.highCutHz, BUTTERWORTH_Q, 0, this.sampleRate),
@@ -80,10 +89,13 @@ export class ChorusKernel implements Kernel<ChorusParams> {
         const step = p.rate / this.sampleRate;
         const voices = p.voices;
         const feedback = p.feedback / 100;
-        const offsets = this.offsets;
+        const offsetSin = this.offsetSin;
+        const offsetCos = this.offsetCos;
+        const lfo = this.lfo;
+        lfo.start(this.phase, step);
         const gain = 1 / Math.sqrt(voices);
         for (let i = 0; i < frames; i++) {
-            this.phase = (this.phase + step) % 1;
+            lfo.advance();
             const delay = this.delay.next();
             const amplitude = this.amplitude.next();
             const mix = this.mix.next();
@@ -94,9 +106,8 @@ export class ChorusKernel implements Kernel<ChorusParams> {
                 let wet = 0;
                 let first = 0;
                 for (let voice = 0; voice < voices; voice++) {
-                    const sweep = Math.sin(
-                        2 * Math.PI * (this.phase + offsets[channel * MAX_VOICES + voice]),
-                    );
+                    const index = channel * MAX_VOICES + voice;
+                    const sweep = lfo.sin * offsetCos[index] + lfo.cos * offsetSin[index];
                     const value = line.read((delay + amplitude * sweep) * ms);
                     if (voice === 0) {
                         first = value;
@@ -108,6 +119,7 @@ export class ChorusKernel implements Kernel<ChorusParams> {
                 buffer[i] = dry * (1 - mix) + wet * mix;
             }
         }
+        this.phase = (this.phase + step * frames) % 1;
     }
 
     reset() {

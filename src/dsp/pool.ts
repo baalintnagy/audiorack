@@ -24,6 +24,7 @@ export class StagePool {
     setWatched(ids: Set<string>) {
         this.watched = ids;
         this.effects.forEach((stage, id) => stage.inner.setWatched(ids.has(id)));
+        this.groups.forEach((stage, id) => stage.inner.setWatched(ids.has(id)));
     }
 
     resolve(chain: ChainItem[]): Stage[] {
@@ -70,6 +71,7 @@ export class StagePool {
                       this.sampleRate,
                   );
         stage.inner.configure(group, (effect) => this.effect(effect));
+        stage.inner.setWatched(this.watched.has(group.id));
         stage.setBypass(group.bypass);
         this.groups.set(group.id, stage);
         return stage;

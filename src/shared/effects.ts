@@ -465,6 +465,8 @@ export interface ParallelBranch {
     solo: boolean;
     /** Inverts the polarity of the branch. */
     invert: boolean;
+    /** Stereo width of the branch's output in percent: 0 is mono, 100 unchanged. */
+    width: number;
     /** An empty branch passes the dry signal. */
     effects: Effect[];
 }
@@ -477,6 +479,11 @@ export interface ParallelGroup {
     /** Accent color chosen by the user (`#rrggbb`); the group's default when absent. */
     color?: string;
     branches: ParallelBranch[];
+    /**
+     * Present for a band split: ascending crossover frequencies, one fewer than the branches.
+     * Each branch then receives its own band of the input, low to high, instead of all of it.
+     */
+    crossovers?: number[];
 }
 
 export type ChainItem = Effect | ParallelGroup;
@@ -491,6 +498,11 @@ export interface RackState {
 
 export function isParallelGroup(item: ChainItem): item is ParallelGroup {
     return item.type === 'parallel';
+}
+
+/** Whether the group splits its input into frequency bands, one per branch. */
+export function isBandSplit(group: ParallelGroup): boolean {
+    return group.crossovers !== undefined;
 }
 
 /** Numeric parameter metadata shared by knobs, validation and the DSP. */
@@ -644,6 +656,7 @@ export const SPECS = {
      */
     masterDb: { label: 'Gain', min: -60, max: 36, default: 0, unit: 'dB', decimals: 1 },
     branchGainDb: { label: 'Level', min: -48, max: 12, default: 0, unit: 'dB', decimals: 1 },
+    branchWidth: { label: 'Width', min: 0, max: 200, default: 100, unit: '%' },
     tilt: { label: 'Tilt', min: 0, max: 6, default: 4.5, unit: 'dB/oct', decimals: 1 },
     smoothing: { label: 'Smoothing', min: 0, max: 100, default: 60, unit: '%' },
     analyzerRange: { label: 'Range', min: 48, max: 144, default: 96, unit: 'dB' },
@@ -1022,6 +1035,25 @@ export const MAX_EQ_BANDS = 12;
 
 export const MIN_BRANCHES = 2;
 export const MAX_BRANCHES = 12;
+/**
+ * The most bands of a band split. Its crossovers keep the bands in phase by passing each band
+ * through all-pass copies of the crossovers above it, which costs more with every band.
+ */
+export const MAX_SPLIT_BANDS = 6;
+/** Smallest ratio between neighbouring crossovers. */
+export const CROSSOVER_MIN_GAP = 1.25;
+
+/** Crossovers that spread `bands` bands over the range where music has its energy. */
+export function defaultCrossovers(bands: number): number[] {
+    const presets: Record<number, number[]> = {
+        2: [800],
+        3: [200, 2500],
+        4: [150, 1000, 5000],
+        5: [120, 500, 2000, 6000],
+        6: [100, 350, 1200, 3500, 9000],
+    };
+    return [...(presets[bands] ?? [])];
+}
 
 /** Display metadata for a parallel group, shaped like the effects' own. */
 export const PARALLEL_INFO = {
@@ -1031,8 +1063,19 @@ export const PARALLEL_INFO = {
     color: '#c7d0dc',
 };
 
+/** Display metadata for a band split: a parallel group whose branches get one band each. */
+export const BAND_SPLIT_INFO = {
+    label: 'Band Split',
+    short: 'SPLIT',
+    description: 'Splits the signal into frequency bands, each with its own effects, and sums them',
+    color: '#8fd8ff',
+};
+
 export function itemInfo(item: ChainItem): Omit<EffectInfo, 'category'> {
-    return isParallelGroup(item) ? PARALLEL_INFO : EFFECT_INFO[item.type];
+    if (isParallelGroup(item)) {
+        return isBandSplit(item) ? BAND_SPLIT_INFO : PARALLEL_INFO;
+    }
+    return EFFECT_INFO[item.type];
 }
 
 /** The accent color of an item: the user's choice, else the default of its type. */
@@ -1330,7 +1373,16 @@ export function createEffect<T extends EffectType>(type: T): EffectOf<T> {
 }
 
 export function createBranch(effects: Effect[] = [], gainDb = 0): ParallelBranch {
-    return { id: createId(), gainDb, pan: 0, mute: false, solo: false, invert: false, effects };
+    return {
+        id: createId(),
+        gainDb,
+        pan: 0,
+        mute: false,
+        solo: false,
+        invert: false,
+        width: 100,
+        effects,
+    };
 }
 
 /** Branch level of a new two-branch group, so that it starts at unity gain. */
@@ -1340,6 +1392,14 @@ export function createParallelGroup(
     branches: ParallelBranch[] = [createBranch([], EQUAL_MIX_DB), createBranch([], EQUAL_MIX_DB)],
 ): ParallelGroup {
     return { id: createId(), type: 'parallel', bypass: false, branches };
+}
+
+/** A new band split of `bands` bands at unity gain, which sum back to the input. */
+export function createBandSplit(bands = 3): ParallelGroup {
+    return {
+        ...createParallelGroup(Array.from({ length: bands }, () => createBranch())),
+        crossovers: defaultCrossovers(bands),
+    };
 }
 
 /** A new effect of `type` with some of its parameters, and optionally its color, changed. */

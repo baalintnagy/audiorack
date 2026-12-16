@@ -28,6 +28,17 @@ export function formatFrequency(hz: number): string {
     return `${hz.toFixed(hz < 100 ? 1 : 0)} Hz`;
 }
 
+/** The frequency range of band `index` of a band split with `crossovers`. */
+export function formatBandRange(crossovers: number[], index: number): string {
+    if (index === 0) {
+        return `< ${formatFrequency(crossovers[0])}`;
+    }
+    if (index >= crossovers.length) {
+        return `> ${formatFrequency(crossovers[crossovers.length - 1])}`;
+    }
+    return `${formatFrequency(crossovers[index - 1])} – ${formatFrequency(crossovers[index])}`;
+}
+
 export function formatValue(spec: NumberSpec, value: number): string {
     if (spec.unit === 'Hz') {
         return formatFrequency(value);

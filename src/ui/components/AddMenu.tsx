@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import {
     EFFECT_INFO,
     EFFECT_TYPES,
+    BAND_SPLIT_INFO,
     PARALLEL_INFO,
     type EffectInfo,
     type EffectType,
@@ -10,7 +11,7 @@ import { useDismiss } from '../useDismiss';
 import { PlusIcon } from './Controls';
 
 /** What the add menu can create: an effect, or a parallel group in the main chain. */
-export type AddKind = EffectType | 'parallel';
+export type AddKind = EffectType | 'parallel' | 'bandsplit';
 
 const MENU_WIDTH = 290;
 
@@ -128,6 +129,12 @@ export function AddMenu({
                                 description={PARALLEL_INFO.description}
                                 color={PARALLEL_INFO.color}
                                 onClick={() => choose('parallel')}
+                            />
+                            <MenuItem
+                                label={BAND_SPLIT_INFO.label}
+                                description={BAND_SPLIT_INFO.description}
+                                color={BAND_SPLIT_INFO.color}
+                                onClick={() => choose('bandsplit')}
                             />
                         </div>
                     )}

@@ -1,12 +1,10 @@
-import { SPECS, type NumberSpec } from '../../shared/effects';
+import { CROSSOVER_MIN_GAP as MIN_GAP, SPECS, type NumberSpec } from '../../shared/effects';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import type { CanvasPoint, DragHandle } from '../display/pointer';
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
 import { css, frequencyToX, xToFrequency } from '../graph';
 
-/** Smallest ratio between neighbouring crossovers. */
-const MIN_GAP = 1.25;
 /** Room left for the crossover labels above and the band names below the nodes. */
 const NODE_TOP = 34;
 const NODE_BOTTOM = 32;

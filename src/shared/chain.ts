@@ -1,4 +1,11 @@
 import {
+    CROSSOVER_MIN_GAP,
+    MAX_BRANCHES,
+    MAX_SPLIT_BANDS,
+    MIN_BRANCHES,
+    createBranch,
+    defaultCrossovers,
+    isBandSplit,
     isParallelGroup,
     type ChainItem,
     type Effect,
@@ -293,4 +300,75 @@ export function ungroup(chain: ChainItem[], id: string): ChainItem[] {
             ? item.branches.flatMap((branch) => branch.effects)
             : [item],
     );
+}
+
+/** The most branches `group` can have: fewer for a band split. */
+export function branchLimit(group: ParallelGroup): number {
+    return isBandSplit(group) ? MAX_SPLIT_BANDS : MAX_BRANCHES;
+}
+
+/**
+ * Adds an empty branch. A band split gains a band by splitting its widest one in the middle,
+ * where the new branch goes, so the other bands keep their effects and ranges.
+ */
+export function addBranch(group: ParallelGroup): ParallelGroup {
+    if (group.branches.length >= branchLimit(group)) {
+        return group;
+    }
+    const crossovers = group.crossovers;
+    if (crossovers === undefined) {
+        return { ...group, branches: [...group.branches, createBranch()] };
+    }
+    const edges = [20, ...crossovers, 20000];
+    const ratios = edges.slice(1).map((edge, index) => edge / edges[index]);
+    const widest = ratios.indexOf(Math.max(...ratios));
+    if (ratios[widest] < CROSSOVER_MIN_GAP * CROSSOVER_MIN_GAP) {
+        return group;
+    }
+    const middle = Math.sqrt(edges[widest] * edges[widest + 1]);
+    return {
+        ...group,
+        branches: [
+            ...group.branches.slice(0, widest + 1),
+            createBranch(),
+            ...group.branches.slice(widest + 1),
+        ],
+        crossovers: [...crossovers.slice(0, widest), middle, ...crossovers.slice(widest)],
+    };
+}
+
+/**
+ * Removes a branch, down to {@link MIN_BRANCHES}. A band split hands the removed band's range to
+ * the band above it, or to the one below for the top band.
+ */
+export function removeBranch(group: ParallelGroup, branchId: string): ParallelGroup {
+    const index = group.branches.findIndex((branch) => branch.id === branchId);
+    if (index < 0 || group.branches.length <= MIN_BRANCHES) {
+        return group;
+    }
+    const branches = group.branches.filter((branch) => branch.id !== branchId);
+    const crossovers = group.crossovers;
+    if (crossovers === undefined) {
+        return { ...group, branches };
+    }
+    const dropped = Math.min(index, crossovers.length - 1);
+    return { ...group, branches, crossovers: crossovers.filter((_, at) => at !== dropped) };
+}
+
+/**
+ * Switches a group between feeding every branch the same input and splitting it into bands at
+ * the default crossovers; a group with more branches than a band split can have stays parallel.
+ */
+export function setBandSplit(group: ParallelGroup, split: boolean): ParallelGroup {
+    if (split === isBandSplit(group)) {
+        return group;
+    }
+    if (!split) {
+        const { crossovers: _, ...parallel } = group;
+        return parallel;
+    }
+    if (group.branches.length > MAX_SPLIT_BANDS) {
+        return group;
+    }
+    return { ...group, crossovers: defaultCrossovers(group.branches.length) };
 }

@@ -1,0 +1,33 @@
+{
+    "version": 2,
+    "bypass": false,
+    "inputDb": 0,
+    "outputDb": 0,
+    "chain": [
+        {
+            "type": "parallel",
+            "crossovers": [180, 3000],
+            "branches": [
+                {
+                    "gainDb": 1.5,
+                    "pan": 0,
+                    "width": 0,
+                    "effects": [
+                        {
+                            "type": "compressor",
+                            "params": { "thresholdDb": -24, "ratio": 4 }
+                        }
+                    ]
+                },
+                { "gainDb": 0, "pan": 0, "width": 100, "effects": [] },
+                {
+                    "gainDb": -1.5,
+                    "pan": 0,
+                    "width": 160,
+                    "effects": [{ "type": "reverb", "params": {} }]
+                }
+            ]
+        },
+        { "type": "limiter", "params": {} }
+    ]
+}

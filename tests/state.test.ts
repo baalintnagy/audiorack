@@ -16,8 +16,20 @@ import { SPECTRUM_BINS, toLogSpectrum } from '../src/shared/spectrum';
 
 describe('rack normalization', () => {
     it('keeps valid state intact', () => {
-        const rack = { ...defaultRack(), chain: EFFECT_TYPES.map((type) => createEffect(type)) };
-        expect(normalizeRack(JSON.parse(JSON.stringify(rack)))).toEqual(rack);
+        // There are more effect types than fit in one rack, so they are spread over several.
+        const racks = Array.from(
+            { length: Math.ceil(EFFECT_TYPES.length / MAX_CHAIN_LENGTH) },
+            (_, index) => ({
+                ...defaultRack(),
+                chain: EFFECT_TYPES.slice(
+                    index * MAX_CHAIN_LENGTH,
+                    (index + 1) * MAX_CHAIN_LENGTH,
+                ).map((type) => createEffect(type)),
+            }),
+        );
+        racks.forEach((rack) =>
+            expect(normalizeRack(JSON.parse(JSON.stringify(rack)))).toEqual(rack),
+        );
     });
 
     it('recovers from malformed input', () => {

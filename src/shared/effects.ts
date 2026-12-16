@@ -14,7 +14,14 @@ export type EffectType =
     | 'spectrum'
     | 'spectrogram'
     | 'stereo'
-    | 'loudness';
+    | 'loudness'
+    | 'reverb'
+    | 'delay'
+    | 'chorus'
+    | 'phaser'
+    | 'pitch'
+    | 'distortion'
+    | 'vinyl';
 
 export type AnalyzerChannel = 'mono' | 'left' | 'right' | 'mid' | 'side';
 
@@ -263,6 +270,147 @@ export interface LoudnessParams {
     resets: number;
 }
 
+export interface ReverbParams {
+    /** Time before the reverb starts, in milliseconds. */
+    predelayMs: number;
+    /** Size of the room: scales the reflections and the delay lines of the tail. */
+    size: number;
+    /** Seconds the tail takes to fall by 60 dB in the mids. */
+    decayS: number;
+    /** Above this frequency the tail decays faster, as air and soft walls absorb highs. */
+    dampingHz: number;
+    /** How much longer (above 1) or shorter the lows ring than the mids. */
+    bassRatio: number;
+    /** How quickly the echoes blur into a dense tail. */
+    diffusion: number;
+    /** Slow movement of the tail's delay lines, against metallic ringing. */
+    modulation: number;
+    /** Level of the early reflections, the distinct echoes off the nearest walls. */
+    early: number;
+    width: number;
+    lowCutHz: number;
+    highCutHz: number;
+    /** Holds the tail forever and lets no new sound in. */
+    freeze: boolean;
+    mix: number;
+}
+
+/** One echo of the filter delay, with its own time, feedback, band-pass filter and position. */
+export interface DelayTap {
+    enabled: boolean;
+    timeMs: number;
+    feedback: number;
+    /** Center of the band-pass filter that shapes every repeat. */
+    frequency: number;
+    /** Width of the band-pass filter, in octaves. */
+    bandwidth: number;
+    pan: number;
+    levelDb: number;
+    /** How much of the global drift this tap follows, on its own wobble. */
+    drift: number;
+}
+
+export const DELAY_TAPS = 3;
+
+export interface DelayParams {
+    /** Exactly {@link DELAY_TAPS} taps. */
+    taps: DelayTap[];
+    /** Repeats bounce between the tap's position and its mirror image. */
+    pingPong: boolean;
+    /** Tape-like drift of the delay times, scaled per tap by its `drift`. */
+    modulation: number;
+    mix: number;
+}
+
+export const CHORUS_VOICES = [1, 2, 3, 4] as const;
+
+export interface ChorusParams {
+    voices: (typeof CHORUS_VOICES)[number];
+    rate: number;
+    depth: number;
+    delayMs: number;
+    feedback: number;
+    spread: number;
+    highCutHz: number;
+    mix: number;
+}
+
+export const PHASER_STAGES = [2, 4, 6, 8, 12] as const;
+
+export interface PhaserParams {
+    mode: 'phaser' | 'flanger';
+    rate: number;
+    /** How far the LFO sweeps: up to two octaves either way. */
+    depth: number;
+    feedback: number;
+    /** LFO phase difference between the channels, in degrees. */
+    stereo: number;
+    /** Phaser: number of all-pass stages; half as many notches. */
+    stages: (typeof PHASER_STAGES)[number];
+    /** Phaser: center of the sweep. */
+    frequency: number;
+    /** Flanger: center delay of the sweep. */
+    delayMs: number;
+    lfoShape: 'sine' | 'triangle';
+    mix: number;
+}
+
+export interface PitchParams {
+    /**
+     * `pitch` transposes, keeping harmonics in tune; `frequency` moves every partial by the same
+     * number of hertz, which makes sounds inharmonic, metallic or, near zero, phasing.
+     */
+    mode: 'pitch' | 'frequency';
+    semitones: number;
+    cents: number;
+    shiftHz: number;
+    /** Length of the grains the pitch shifter crossfades; short for speech, long for chords. */
+    windowMs: number;
+    feedback: number;
+    /** Pitch: detunes the channels apart; frequency: mirrors the right channel's shift. */
+    spread: number;
+    mix: number;
+}
+
+export type DistortionStyle = 'overdrive' | 'distortion' | 'fuzz' | 'crush';
+
+export const DISTORTION_STYLES: DistortionStyle[] = ['overdrive', 'distortion', 'fuzz', 'crush'];
+
+export interface DistortionParams {
+    style: DistortionStyle;
+    driveDb: number;
+    /** Offsets the signal into the curve: asymmetric clipping and even harmonics. */
+    bias: number;
+    /** High cut after the curve, taming fizz. */
+    toneHz: number;
+    /** Low cut before the curve, keeping the lows from muddying it. */
+    lowCutHz: number;
+    /** Crush: bit depth. */
+    bits: number;
+    /** Crush: sample rate reduction factor. */
+    downsample: number;
+    oversampling: OversamplingFactor;
+    mix: number;
+    outputDb: number;
+}
+
+export interface VinylParams {
+    mode: 'vinyl' | 'tape';
+    /** Slow pitch drift, as from an off-center record or a stretched tape. */
+    wow: number;
+    /** Fast pitch wobble from the motor and the capstan. */
+    flutter: number;
+    saturation: number;
+    /** Surface hiss and rumble, or tape hiss. */
+    noise: number;
+    /** Vinyl: clicks and pops; tape: dropouts. */
+    crackle: number;
+    /** Narrows the bandwidth, as worn records and tapes lose highs and lows. */
+    age: number;
+    width: number;
+    mix: number;
+}
+
 export interface EffectParamsMap {
     eq: EqParams;
     compressor: CompressorParams;
@@ -280,6 +428,13 @@ export interface EffectParamsMap {
     spectrogram: SpectrogramParams;
     stereo: StereoParams;
     loudness: LoudnessParams;
+    reverb: ReverbParams;
+    delay: DelayParams;
+    chorus: ChorusParams;
+    phaser: PhaserParams;
+    pitch: PitchParams;
+    distortion: DistortionParams;
+    vinyl: VinylParams;
 }
 
 export type EffectOf<T extends EffectType> = {
@@ -538,6 +693,138 @@ export const SPECS = {
     satTone: { label: 'Tone', min: -12, max: 12, default: 0, unit: 'dB', decimals: 1 },
     targetLufs: { label: 'Target', min: -36, max: -6, default: -14, unit: 'LUFS', decimals: 1 },
     resets: { label: 'Resets', min: 0, max: 1e9, default: 0, unit: '' },
+    reverbPredelayMs: { label: 'Predelay', min: 0, max: 250, default: 20, unit: 'ms' },
+    reverbSize: { label: 'Size', min: 0, max: 100, default: 60, unit: '%' },
+    reverbDecayS: {
+        label: 'Decay',
+        min: 0.2,
+        max: 20,
+        default: 2.5,
+        unit: 's',
+        scale: 'log',
+        decimals: 2,
+    },
+    reverbDampingHz: {
+        label: 'Damping',
+        min: 1000,
+        max: 20000,
+        default: 6000,
+        unit: 'Hz',
+        scale: 'log',
+    },
+    reverbBass: {
+        label: 'Bass',
+        min: 0.5,
+        max: 2,
+        default: 1.2,
+        unit: '×',
+        scale: 'log',
+        decimals: 2,
+    },
+    diffusion: { label: 'Diffusion', min: 0, max: 100, default: 80, unit: '%' },
+    modulation: { label: 'Modulation', min: 0, max: 100, default: 25, unit: '%' },
+    early: { label: 'Early', min: 0, max: 100, default: 50, unit: '%' },
+    wetLowCut: { label: 'Low Cut', min: 20, max: 1000, default: 100, unit: 'Hz', scale: 'log' },
+    wetHighCut: {
+        label: 'High Cut',
+        min: 1000,
+        max: 20000,
+        default: 12000,
+        unit: 'Hz',
+        scale: 'log',
+    },
+    /** Dry/wet of effects that add to the dry signal rather than replace it, such as a reverb. */
+    wetMix: { label: 'Mix', min: 0, max: 100, default: 30, unit: '%' },
+    /** Dry/wet of effects heard against the dry signal, such as a chorus. */
+    blendMix: { label: 'Mix', min: 0, max: 100, default: 50, unit: '%' },
+    delayTimeMs: {
+        label: 'Time',
+        min: 10,
+        max: 2000,
+        default: 375,
+        unit: 'ms',
+        scale: 'log',
+    },
+    feedback: { label: 'Feedback', min: 0, max: 100, default: 40, unit: '%' },
+    bandwidth: { label: 'Width', min: 0.3, max: 8, default: 3, unit: 'oct', decimals: 1 },
+    delayModulation: { label: 'Drift', min: 0, max: 100, default: 0, unit: '%' },
+    tapDrift: { label: 'Drift', min: 0, max: 200, default: 100, unit: '%' },
+    chorusRate: {
+        label: 'Rate',
+        min: 0.05,
+        max: 10,
+        default: 0.8,
+        unit: 'Hz',
+        scale: 'log',
+        decimals: 2,
+    },
+    chorusDepth: { label: 'Depth', min: 0, max: 100, default: 40, unit: '%' },
+    chorusDelayMs: {
+        label: 'Delay',
+        min: 1,
+        max: 40,
+        default: 12,
+        unit: 'ms',
+        scale: 'log',
+        decimals: 1,
+    },
+    signedFeedback: { label: 'Feedback', min: -95, max: 95, default: 0, unit: '%' },
+    spread: { label: 'Spread', min: 0, max: 100, default: 80, unit: '%' },
+    phaserRate: {
+        label: 'Rate',
+        min: 0.02,
+        max: 10,
+        default: 0.3,
+        unit: 'Hz',
+        scale: 'log',
+        decimals: 2,
+    },
+    sweepDepth: { label: 'Depth', min: 0, max: 100, default: 70, unit: '%' },
+    phaserFeedback: { label: 'Feedback', min: -95, max: 95, default: 50, unit: '%' },
+    stereoPhase: { label: 'Stereo', min: 0, max: 180, default: 90, unit: '°' },
+    phaserFrequency: {
+        label: 'Freq',
+        min: 50,
+        max: 10000,
+        default: 800,
+        unit: 'Hz',
+        scale: 'log',
+    },
+    flangerDelayMs: {
+        label: 'Delay',
+        min: 0.1,
+        max: 10,
+        default: 1.5,
+        unit: 'ms',
+        scale: 'log',
+        decimals: 2,
+    },
+    semitones: { label: 'Pitch', min: -24, max: 24, default: 12, unit: 'st' },
+    cents: { label: 'Fine', min: -100, max: 100, default: 0, unit: 'ct' },
+    shiftHz: { label: 'Shift', min: -2000, max: 2000, default: 100, unit: 'Hz', decimals: 1 },
+    windowMs: { label: 'Window', min: 10, max: 100, default: 40, unit: 'ms', scale: 'log' },
+    pitchFeedback: { label: 'Feedback', min: 0, max: 90, default: 0, unit: '%' },
+    pitchSpread: { label: 'Spread', min: 0, max: 100, default: 0, unit: '%' },
+    distDriveDb: { label: 'Drive', min: 0, max: 48, default: 18, unit: 'dB', decimals: 1 },
+    bias: { label: 'Bias', min: -100, max: 100, default: 0, unit: '%' },
+    distToneHz: { label: 'Tone', min: 500, max: 20000, default: 6000, unit: 'Hz', scale: 'log' },
+    distLowCutHz: { label: 'Low Cut', min: 20, max: 1000, default: 60, unit: 'Hz', scale: 'log' },
+    bits: { label: 'Bits', min: 1, max: 16, default: 8, unit: 'bit', decimals: 1 },
+    downsample: {
+        label: 'Downsample',
+        min: 1,
+        max: 32,
+        default: 4,
+        unit: '×',
+        scale: 'log',
+        decimals: 1,
+    },
+    wow: { label: 'Wow', min: 0, max: 100, default: 25, unit: '%' },
+    flutter: { label: 'Flutter', min: 0, max: 100, default: 15, unit: '%' },
+    saturation: { label: 'Saturation', min: 0, max: 100, default: 30, unit: '%' },
+    noise: { label: 'Noise', min: 0, max: 100, default: 20, unit: '%' },
+    crackle: { label: 'Crackle', min: 0, max: 100, default: 30, unit: '%' },
+    age: { label: 'Age', min: 0, max: 100, default: 30, unit: '%' },
 } satisfies Record<string, NumberSpec>;
 
 export type SpecKey = keyof typeof SPECS;
@@ -547,8 +834,11 @@ export interface EffectInfo {
     short: string;
     description: string;
     color: string;
-    /** Analyzers pass audio through unchanged and only visualize it. */
-    category: 'effect' | 'analyzer';
+    /**
+     * Analyzers pass audio through unchanged and only visualize it; special effects are the
+     * creative ones that add space, movement or character, listed apart from the mixing tools.
+     */
+    category: 'effect' | 'special' | 'analyzer';
 }
 
 export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
@@ -664,6 +954,55 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         color: '#ffcf6f',
         category: 'analyzer',
     },
+    reverb: {
+        label: 'Reverb',
+        short: 'VERB',
+        description: 'Algorithmic room with early echoes, decay by frequency and freeze',
+        color: '#7aa2ff',
+        category: 'special',
+    },
+    delay: {
+        label: 'Filter Delay',
+        short: 'DLY',
+        description: 'Three panned echoes, each with its own band-pass filter and feedback',
+        color: '#5ad1ff',
+        category: 'special',
+    },
+    chorus: {
+        label: 'Chorus',
+        short: 'CHO',
+        description: 'Up to four modulated voices spread across the stereo field',
+        color: '#c38bff',
+        category: 'special',
+    },
+    phaser: {
+        label: 'Phaser / Flanger',
+        short: 'PHAS',
+        description: 'Sweeping all-pass notches or a comb filter, with feedback and stereo LFO',
+        color: '#f08bff',
+        category: 'special',
+    },
+    pitch: {
+        label: 'Pitch Shifter',
+        short: 'PITCH',
+        description: 'Transposes by semitones or shifts every frequency by a fixed amount',
+        color: '#6ff0c0',
+        category: 'special',
+    },
+    distortion: {
+        label: 'Distortion',
+        short: 'DIST',
+        description: 'Overdrive, distortion, fuzz and bit crushing with tone shaping',
+        color: '#ff6a4f',
+        category: 'special',
+    },
+    vinyl: {
+        label: 'Vinyl & Tape',
+        short: 'LOFI',
+        description: 'Wow, flutter, saturation, hiss, crackle and worn bandwidth',
+        color: '#e8b46b',
+        category: 'special',
+    },
 };
 
 export const EFFECT_TYPES = Object.keys(EFFECT_INFO) as EffectType[];
@@ -761,6 +1100,20 @@ export function defaultSaturatorBand(partial: Partial<SaturatorBand> = {}): Satu
         solo: false,
         mute: false,
         bypass: false,
+        ...partial,
+    };
+}
+
+export function defaultDelayTap(partial: Partial<DelayTap> = {}): DelayTap {
+    return {
+        enabled: true,
+        timeMs: 375,
+        feedback: 40,
+        frequency: 1000,
+        bandwidth: 3,
+        pan: 0,
+        levelDb: 0,
+        drift: 100,
         ...partial,
     };
 }
@@ -888,6 +1241,86 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
         },
         stereo: { display: 'dots', persistence: 60, autoGain: true },
         loudness: { targetLufs: -14, resets: 0 },
+        reverb: {
+            predelayMs: 20,
+            size: 60,
+            decayS: 2.5,
+            dampingHz: 6000,
+            bassRatio: 1.2,
+            diffusion: 80,
+            modulation: 25,
+            early: 50,
+            width: 100,
+            lowCutHz: 100,
+            highCutHz: 12000,
+            freeze: false,
+            mix: 30,
+        },
+        delay: {
+            taps: [
+                defaultDelayTap({ timeMs: 250, pan: -60, frequency: 1200 }),
+                defaultDelayTap({ timeMs: 375, pan: 0, frequency: 800, enabled: false }),
+                defaultDelayTap({ timeMs: 500, pan: 60, frequency: 2500 }),
+            ],
+            pingPong: false,
+            modulation: 0,
+            mix: 30,
+        },
+        chorus: {
+            voices: 2,
+            rate: 0.8,
+            depth: 40,
+            delayMs: 12,
+            feedback: 0,
+            spread: 80,
+            highCutHz: 12000,
+            mix: 50,
+        },
+        phaser: {
+            mode: 'phaser',
+            rate: 0.3,
+            depth: 70,
+            feedback: 50,
+            stereo: 90,
+            stages: 6,
+            frequency: 800,
+            delayMs: 1.5,
+            lfoShape: 'sine',
+            mix: 50,
+        },
+        pitch: {
+            mode: 'pitch',
+            semitones: 12,
+            cents: 0,
+            shiftHz: 100,
+            windowMs: 40,
+            feedback: 0,
+            spread: 0,
+            mix: 50,
+        },
+        distortion: {
+            style: 'overdrive',
+            driveDb: 18,
+            bias: 0,
+            toneHz: 6000,
+            lowCutHz: 60,
+            bits: 8,
+            downsample: 4,
+            oversampling: 2,
+            mix: 100,
+            outputDb: 0,
+        },
+        vinyl: {
+            mode: 'vinyl',
+            wow: 25,
+            flutter: 15,
+            saturation: 30,
+            noise: 20,
+            crackle: 30,
+            age: 30,
+            width: 100,
+            mix: 100,
+        },
     };
     return defaults[type];
 }

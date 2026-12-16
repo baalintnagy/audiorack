@@ -1,9 +1,12 @@
 import type { EffectParamsMap, EffectType } from '../../shared/effects';
 import { SpectrogramKernel, SpectrumKernel, StereoKernel } from './analyzers';
 import { BassBoostKernel } from './bassboost';
+import { ChorusKernel } from './chorus';
 import { CompressorKernel } from './compressor';
 import { DeesserKernel } from './deesser';
+import { DelayKernel } from './delay';
 import { DenoiserKernel } from './denoiser';
+import { DistortionKernel } from './distortion';
 import { EqKernel } from './eq';
 import { FilterKernel } from './filter';
 import { GateKernel } from './gate';
@@ -12,8 +15,12 @@ import { LevelerKernel } from './leveler';
 import { LimiterKernel } from './limiter';
 import { LoudnessKernel } from './loudness';
 import { MultibandKernel } from './multiband';
+import { PhaserKernel } from './phaser';
+import { PitchKernel } from './pitch';
+import { ReverbKernel } from './reverb';
 import { SaturatorKernel } from './saturator';
 import { UtilityKernel } from './utility';
+import { VinylKernel } from './vinyl';
 
 type KernelFactories = {
     [T in EffectType]: new (sampleRate: number) => Kernel<EffectParamsMap[T]>;
@@ -36,6 +43,13 @@ export const KERNELS: KernelFactories = {
     spectrogram: SpectrogramKernel,
     stereo: StereoKernel,
     loudness: LoudnessKernel,
+    reverb: ReverbKernel,
+    delay: DelayKernel,
+    chorus: ChorusKernel,
+    phaser: PhaserKernel,
+    pitch: PitchKernel,
+    distortion: DistortionKernel,
+    vinyl: VinylKernel,
 };
 
 export function createKernel<T extends EffectType>(type: T, sampleRate: number): Kernel<unknown> {

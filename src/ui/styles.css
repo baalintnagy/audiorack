@@ -787,6 +787,7 @@ button:disabled {
 
 .add-menu-list {
     position: fixed;
+    max-height: min(600px, calc(100vh - 70px));
 }
 
 .menu-heading {
@@ -2277,4 +2278,39 @@ button:disabled {
     inset: 6px 3px auto;
     height: 1px;
     background: var(--fader-color);
+}
+
+/* Special effects */
+
+/* The narrower view beside a special effect's main display. */
+.special-side-canvas {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    touch-action: none;
+}
+
+.special-side-graph {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.special-side-graph .display-canvas {
+    flex: 1;
+}
+
+/* Distortion styles in two columns of two. */
+.distortion-styles .segmented-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.distortion-styles .segmented-options button:nth-child(2n) {
+    border-right: 0;
+}
+
+.distortion-styles .segmented-options button:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
 }

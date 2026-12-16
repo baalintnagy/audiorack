@@ -16,6 +16,11 @@ const SPECTRA: Partial<Record<EffectType, 'post' | 'both'>> = {
     bassboost: 'both',
     multiband: 'both',
     saturator: 'both',
+    delay: 'post',
+    phaser: 'post',
+    pitch: 'both',
+    distortion: 'both',
+    vinyl: 'both',
 };
 
 const FFT_SIZE = 4096;

@@ -1,5 +1,11 @@
 import { useRef, useState } from 'react';
-import { EFFECT_INFO, EFFECT_TYPES, PARALLEL_INFO, type EffectType } from '../../shared/effects';
+import {
+    EFFECT_INFO,
+    EFFECT_TYPES,
+    PARALLEL_INFO,
+    type EffectInfo,
+    type EffectType,
+} from '../../shared/effects';
 import { useDismiss } from '../useDismiss';
 import { PlusIcon } from './Controls';
 
@@ -7,6 +13,13 @@ import { PlusIcon } from './Controls';
 export type AddKind = EffectType | 'parallel';
 
 const MENU_WIDTH = 290;
+
+/** The groups of the menu, in order, with their headings. */
+const CATEGORIES: { category: EffectInfo['category']; heading: string }[] = [
+    { category: 'effect', heading: 'Effects' },
+    { category: 'special', heading: 'Special Effects' },
+    { category: 'analyzer', heading: 'Analyzers' },
+];
 
 function MenuItem({
     label,
@@ -91,11 +104,9 @@ export function AddMenu({
                     style={position}
                     onClick={(event) => event.stopPropagation()}
                 >
-                    {(['effect', 'analyzer'] as const).map((category) => (
-                        <div key={category} role="group">
-                            <div className="menu-heading">
-                                {category === 'effect' ? 'Effects' : 'Analyzers'}
-                            </div>
+                    {CATEGORIES.map(({ category, heading }) => (
+                        <div key={category} role="group" aria-label={heading}>
+                            <div className="menu-heading">{heading}</div>
                             {EFFECT_TYPES.filter(
                                 (type) => EFFECT_INFO[type].category === category,
                             ).map((type) => (

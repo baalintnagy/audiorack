@@ -34,6 +34,7 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
 | Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                    |
 | Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling. |
 | Gate         | Noise gate with range, attack, hold, release, hysteresis and a sidechain high-pass; a transfer curve shows the hysteresis loop.        |
+| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.  |
 | Filter       | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff.                                                       |
 | De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                     |
 | Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                    |
@@ -73,12 +74,12 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
     </tr>
     <tr>
         <td align="center">Bass Booster</td>
-        <td></td>
+        <td align="center">Transient Shaper</td>
         <td></td>
     </tr>
     <tr>
         <td><img src="site/images/bass-booster.jpg" alt="Bass Booster"></td>
-        <td></td>
+        <td><img src="site/images/transient.jpg" alt="Transient Shaper"></td>
         <td></td>
     </tr>
 </table>
@@ -294,6 +295,9 @@ loaded from the popup; factory presets and presets without pins clear them.
     - Bass Booster: frequency and boost, ring for the harmonics.
     - De-esser: sideways for the frequency, down for more range, ring for the threshold.
     - Filter: cutoff and resonance, ring for drive.
+    - Transient Shaper (on the shaped hit): the attack node up for more punch (down softens),
+      sideways for the speed, ring for the detector's focus; the sustain node up to lengthen the
+      tail (down shortens), sideways for the length, ring for the mix.
     - Utility (on the sound stage): sideways for the pan, up for a wider image (mono at the
       floor, 200% at the top), ring for the gain (half circles, boost clockwise and cut
       counterclockwise).

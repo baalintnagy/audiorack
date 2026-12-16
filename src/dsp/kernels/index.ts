@@ -19,6 +19,7 @@ import { PhaserKernel } from './phaser';
 import { PitchKernel } from './pitch';
 import { ReverbKernel } from './reverb';
 import { SaturatorKernel } from './saturator';
+import { TransientKernel } from './transient';
 import { UtilityKernel } from './utility';
 import { VinylKernel } from './vinyl';
 
@@ -34,6 +35,7 @@ export const KERNELS: KernelFactories = {
     multiband: MultibandKernel,
     saturator: SaturatorKernel,
     gate: GateKernel,
+    transient: TransientKernel,
     filter: FilterKernel,
     deesser: DeesserKernel,
     denoiser: DenoiserKernel,

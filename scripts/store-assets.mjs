@@ -62,6 +62,7 @@ const EXTRA_RACK = readFileSync(join(ROOT, 'site', 'extra-rack.json'), 'utf8');
 const EXTRA_SHOTS = [
     { file: 'saturator.jpg', slot: 'SAT', settle: 6000 },
     { file: 'leveler.jpg', slot: 'LVL', settle: 25000 },
+    { file: 'transient.jpg', slot: 'TRANS', settle: 9000 },
 ].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }));
 
 // The special effects, from a rack of their own in which each is bypassed except while its own

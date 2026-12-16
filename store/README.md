@@ -54,10 +54,10 @@ change.
 **Single purpose description**
 
 > AudioRack processes the audio of a browser tab that the user chooses through a configurable
-> chain of audio effects (equalizer, compressors, saturator, limiter, leveler, gate, filter,
-> de-esser, denoiser, bass booster, a gain, pan and width utility, reverb, delay, chorus,
-> phaser, pitch shifter, distortion and a vinyl and tape effect) and shows audio analyzers
-> and a loudness meter for that sound.
+> chain of audio effects (equalizer, compressors, saturator, limiter, leveler, gate, transient
+> shaper, filter, de-esser, denoiser, bass booster, a gain, pan and width utility, reverb, delay,
+> chorus, phaser, pitch shifter, distortion and a vinyl and tape effect) and shows audio
+> analyzers and a loudness meter for that sound.
 
 **Permission justifications**
 
@@ -118,7 +118,7 @@ through [`site/screenshot-rack.json`](../site/screenshot-rack.json), which holds
 analyzer and a parallel group, and saves one 800×600 picture of each module to `site/images/`,
 undressed, as the demo looks on the site. The gate, filter, de-esser and denoiser are bypassed in
 that rack and switched on for their own pictures; for the denoiser the page plays the demo track
-with added hiss and hum. That rack is full, so the saturator's and the leveler's pictures come
+with added hiss and hum. That rack is full, so the saturator's, the leveler's and the transient shaper's pictures come
 from a small rack of their own, [`site/extra-rack.json`](../site/extra-rack.json), played last.
 The side panel screenshot is staged by
 [`promo/side-panel.html`](promo/side-panel.html): a sample video page with the rack docked in a

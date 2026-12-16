@@ -83,6 +83,20 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
     </tr>
 </table>
 
+### Special effects
+
+Creative effects that add space, movement or character, in their own group of the add menu.
+
+| Effect           | What it does                                                                                                                                                                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reverb           | Algorithmic room: predelay, early reflections, and an eight-line feedback delay network whose lows, mids and highs decay over their own times; modulation, width, wet low/high cut and freeze. Its decay curve lights up where the tail rings. |
+| Filter Delay     | Three echoes, each with its own time, feedback, pan, level and a band-pass filter that shapes every repeat; ping-pong and tape-like drift, set per tap.                                                                                        |
+| Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a tone control. The voices glow with its output.                                                                                                         |
+| Phaser / Flanger | Swept all-pass notches (2–12 stages) or a swept comb filter, with feedback, stereo LFO offset and a live response display.                                                                                                                     |
+| Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo spread.                                                                                 |
+| Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a tone control after the curve; 1×/2×/4× oversampling.                                                                                                            |
+| Vinyl & Tape     | Wow and flutter, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts and a head bump on tape. Clicks spark at the needle; dropouts darken the tape head.                                                         |
+
 ### Analyzers
 
 Analyzers are pass-through modules: insert them anywhere in the chain to see the signal at
@@ -235,6 +249,18 @@ loaded from the popup; factory presets and presets without pins clear them.
     - Utility (on the sound stage): sideways for the pan, up for a wider image (mono at the
       floor, 200% at the top), ring for the gain (half circles, boost clockwise and cut
       counterclockwise).
+    - Reverb: on the decay graph, up for the decay, sideways for the damping, ring for the bass
+      ratio; on the envelope, sideways for the size, up for the early reflections, ring for
+      the diffusion.
+    - Filter Delay (one per tap): sideways for the time, up or down for the pan, ring for the
+      feedback; on the filter graph, sideways for the frequency, up to narrow the band, ring
+      for the tap's level.
+    - Chorus: up for the depth, sideways for the rate, ring for the delay.
+    - Phaser / Flanger: sideways for the center of the sweep, up for the feedback, ring for
+      the depth.
+    - Pitch Shifter: sideways for the interval (in semitones, or hertz in frequency mode), up
+      for the mix, ring for the feedback.
+    - Vinyl & Tape: sideways for the age, up for the saturation, ring for the noise.
 - **Lines:** the dashed threshold, ceiling, target and limit lines can be dragged too. They
   light up when the pointer is over them, and drag the same way:
     - Compressor, Gate and Limiter: the threshold or ceiling line of the level history; the
@@ -245,6 +271,9 @@ loaded from the popup; factory presets and presets without pins clear them.
       floor for the threshold.
     - Leveler: the target and gate lines of the loudness history.
     - Loudness: the target line.
+    - Reverb: the predelay line of the envelope.
+    - Distortion: the Low Cut and Tone lines; its curve plot drags the drive, and the wheel
+      over it sets the bias.
 
 ## How it works
 

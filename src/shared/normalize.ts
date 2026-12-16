@@ -1,6 +1,9 @@
 import {
     ACCENT_COLOR_PATTERN,
     ANALYZER_CHANNELS,
+    CHORUS_VOICES,
+    DELAY_TAPS,
+    DISTORTION_STYLES,
     EFFECT_TYPES,
     FFT_SIZES,
     HISTORY_EFFECTS,
@@ -13,11 +16,13 @@ import {
     MIN_BRANCHES,
     NOISE_PROFILE_BANDS,
     OVERSAMPLING_FACTORS,
+    PHASER_STAGES,
     SATURATION_STYLES,
     SLOPES,
     SPECS,
     createBranch,
     createId,
+    defaultDelayTap,
     defaultEqBand,
     defaultMultibandBand,
     defaultParams,
@@ -25,6 +30,7 @@ import {
     defaultSaturatorBand,
     isParallelGroup,
     type ChainItem,
+    type DelayTap,
     type Effect,
     type EffectParamsMap,
     type EffectType,
@@ -105,6 +111,20 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
         solo: bool(band.solo, false),
         mute: bool(band.mute, false),
         bypass: bool(band.bypass, false),
+    };
+}
+
+function normalizeDelayTap(raw: unknown, fallback: DelayTap): DelayTap {
+    const tap = isObject(raw) ? raw : {};
+    return {
+        enabled: bool(tap.enabled, fallback.enabled),
+        timeMs: num(tap.timeMs, 'delayTimeMs', fallback.timeMs),
+        feedback: num(tap.feedback, 'feedback', fallback.feedback),
+        frequency: num(tap.frequency, 'frequency', fallback.frequency),
+        bandwidth: num(tap.bandwidth, 'bandwidth', fallback.bandwidth),
+        pan: num(tap.pan, 'pan', fallback.pan),
+        levelDb: num(tap.levelDb, 'branchGainDb', fallback.levelDb),
+        drift: num(tap.drift, 'tapDrift', fallback.drift),
     };
 }
 
@@ -271,6 +291,88 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
     loudness: (raw) => ({
         targetLufs: num(raw.targetLufs, 'targetLufs'),
         resets: Math.round(num(raw.resets, 'resets')),
+    }),
+    reverb: (raw) => ({
+        predelayMs: num(raw.predelayMs, 'reverbPredelayMs'),
+        size: num(raw.size, 'reverbSize'),
+        decayS: num(raw.decayS, 'reverbDecayS'),
+        dampingHz: num(raw.dampingHz, 'reverbDampingHz'),
+        bassRatio: num(raw.bassRatio, 'reverbBass'),
+        diffusion: num(raw.diffusion, 'diffusion'),
+        modulation: num(raw.modulation, 'modulation'),
+        early: num(raw.early, 'early'),
+        width: num(raw.width, 'width'),
+        lowCutHz: num(raw.lowCutHz, 'wetLowCut'),
+        highCutHz: num(raw.highCutHz, 'wetHighCut'),
+        freeze: bool(raw.freeze, false),
+        mix: num(raw.mix, 'wetMix'),
+    }),
+    delay: (raw) => {
+        const base = defaultParams('delay');
+        const taps = Array.isArray(raw.taps) ? raw.taps : [];
+        return {
+            taps: Array.from({ length: DELAY_TAPS }, (_, index) =>
+                normalizeDelayTap(taps[index], base.taps[index] ?? defaultDelayTap()),
+            ),
+            pingPong: bool(raw.pingPong, false),
+            modulation: num(raw.modulation, 'delayModulation'),
+            mix: num(raw.mix, 'wetMix'),
+        };
+    },
+    chorus: (raw) => ({
+        voices: oneOf(raw.voices, CHORUS_VOICES, 2),
+        rate: num(raw.rate, 'chorusRate'),
+        depth: num(raw.depth, 'chorusDepth'),
+        delayMs: num(raw.delayMs, 'chorusDelayMs'),
+        feedback: num(raw.feedback, 'signedFeedback'),
+        spread: num(raw.spread, 'spread'),
+        highCutHz: num(raw.highCutHz, 'wetHighCut'),
+        mix: num(raw.mix, 'blendMix'),
+    }),
+    phaser: (raw) => ({
+        mode: oneOf(raw.mode, ['phaser', 'flanger'] as const, 'phaser'),
+        rate: num(raw.rate, 'phaserRate'),
+        depth: num(raw.depth, 'sweepDepth'),
+        feedback: num(raw.feedback, 'phaserFeedback'),
+        stereo: num(raw.stereo, 'stereoPhase'),
+        stages: oneOf(raw.stages, PHASER_STAGES, 6),
+        frequency: num(raw.frequency, 'phaserFrequency'),
+        delayMs: num(raw.delayMs, 'flangerDelayMs'),
+        lfoShape: oneOf(raw.lfoShape, ['sine', 'triangle'] as const, 'sine'),
+        mix: num(raw.mix, 'blendMix'),
+    }),
+    pitch: (raw) => ({
+        mode: oneOf(raw.mode, ['pitch', 'frequency'] as const, 'pitch'),
+        semitones: Math.round(num(raw.semitones, 'semitones')),
+        cents: Math.round(num(raw.cents, 'cents')),
+        shiftHz: num(raw.shiftHz, 'shiftHz'),
+        windowMs: num(raw.windowMs, 'windowMs'),
+        feedback: num(raw.feedback, 'pitchFeedback'),
+        spread: num(raw.spread, 'pitchSpread'),
+        mix: num(raw.mix, 'blendMix'),
+    }),
+    distortion: (raw) => ({
+        style: oneOf(raw.style, DISTORTION_STYLES, 'overdrive'),
+        driveDb: num(raw.driveDb, 'distDriveDb'),
+        bias: num(raw.bias, 'bias'),
+        toneHz: num(raw.toneHz, 'distToneHz'),
+        lowCutHz: num(raw.lowCutHz, 'distLowCutHz'),
+        bits: num(raw.bits, 'bits'),
+        downsample: num(raw.downsample, 'downsample'),
+        oversampling: oneOf(raw.oversampling, OVERSAMPLING_FACTORS, 2),
+        mix: num(raw.mix, 'mix'),
+        outputDb: num(raw.outputDb, 'outputDb'),
+    }),
+    vinyl: (raw) => ({
+        mode: oneOf(raw.mode, ['vinyl', 'tape'] as const, 'vinyl'),
+        wow: num(raw.wow, 'wow'),
+        flutter: num(raw.flutter, 'flutter'),
+        saturation: num(raw.saturation, 'saturation'),
+        noise: num(raw.noise, 'noise'),
+        crackle: num(raw.crackle, 'crackle'),
+        age: num(raw.age, 'age'),
+        width: num(raw.width, 'width'),
+        mix: num(raw.mix, 'mix'),
     }),
 };
 

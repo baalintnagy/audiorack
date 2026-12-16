@@ -30,7 +30,7 @@ import {
 } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { drawAxisLabel, drawCaption, readingOf, signed } from './specialDisplay';
+import { drawAxisLabel, drawCaption, readingOf, signed } from './effectDisplay';
 import type { EditorProps } from './types';
 
 const RANGE = 24;

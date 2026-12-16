@@ -59,7 +59,6 @@
                         "drift": 150
                     }
                 ],
-                "pingPong": false,
                 "modulation": 20,
                 "mix": 35
             }
@@ -131,6 +130,7 @@
                 "mode": "vinyl",
                 "wow": 35,
                 "flutter": 20,
+                "warp": 40,
                 "saturation": 40,
                 "noise": 25,
                 "crackle": 40,

@@ -12,17 +12,17 @@ import {
     type ParallelGroup,
 } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { CloseIcon, PlusIcon, Segmented, Toggle } from '../components/Controls';
+import { PlusIcon, RemoveButton, Segmented, Toggle } from '../components/Controls';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';
 import { useCanvasDrag } from '../display/pointer';
 import { branchName, formatBandRange } from '../format';
-import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
+import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { bandEdges, bandHandle, drawBandNodes, drawCrossovers, type BandNode } from './bandDisplay';
-import { levelShare } from './specialDisplay';
+import { levelShare } from './effectDisplay';
 import { BAND_COLORS } from './types';
 
 const FADER_MARKS = [12, 6, 0, -6, -12, -24, -48];
@@ -71,19 +71,15 @@ function ChannelStrip({
             <div className="strip-head">
                 <strong>{branchName(index)}</strong>
                 {onRemove && (
-                    <button
-                        type="button"
-                        className="slot-remove"
-                        aria-label={`Remove branch ${branchName(index)}`}
-                        title={
+                    <RemoveButton
+                        label={`Remove branch ${branchName(index)}`}
+                        hint={
                             branch.effects.length > 0
                                 ? 'Remove this branch and its effects'
                                 : 'Remove this branch'
                         }
                         onClick={onRemove}
-                    >
-                        <CloseIcon />
-                    </button>
+                    />
                 )}
             </div>
             {range && <small className="strip-range">{range}</small>}
@@ -215,7 +211,7 @@ function BandSplitDisplay({
             });
             drawGrid(ctx, width, height);
             drawSignalSpectra(ctx, signalOf(telemetry, group.id), width, height);
-            ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(11, 600);
             ctx.textAlign = 'center';
             group.branches.forEach((branch, index) => {
                 const middle = (edges[index] + edges[index + 1]) / 2;

@@ -9,7 +9,7 @@ import { SPECS } from '../../shared/effects';
 import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../shared/spectrum';
 import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
-import { css, withAlpha } from '../graph';
+import { css, uiFont, withAlpha } from '../graph';
 import { settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
@@ -92,7 +92,7 @@ function FrequencyImage({ id }: { id: string }) {
         const logRange = Math.log(MAX_FREQUENCY / MIN_FREQUENCY);
         const toY = (frequency: number) =>
             top + plotHeight - (Math.log(frequency / MIN_FREQUENCY) / logRange) * plotHeight;
-        ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+        ctx.font = uiFont(10);
         ctx.fillStyle = css('--grid-label');
         ctx.strokeStyle = css('--grid');
         ctx.lineWidth = 1;
@@ -167,7 +167,7 @@ function drawBar(
     ctx.fillStyle = css('--grid-strong');
     ctx.fillRect(center, y, 1, height);
     ctx.fillStyle = css('--grid-label');
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     ctx.textAlign = 'left';
     ctx.fillText(labels[0], x, y + height + 12);
     ctx.textAlign = 'center';
@@ -275,7 +275,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                 [0, '+S'],
                 [Math.PI, '-S'],
             ];
-            ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10, 600);
             axes.forEach(([angle, label]) => {
                 ctx.strokeStyle = label === 'M' ? css('--grid-strong') : css('--grid');
                 ctx.beginPath();
@@ -295,7 +295,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                 ctx.drawImage(trail, 0, 0);
             }
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             const zoom = 20 * Math.log10(gain.current);
             ctx.fillText(`zoom ${zoom >= 0 ? '+' : ''}${zoom.toFixed(1)} dB`, 8, height - 8);
         },
@@ -310,7 +310,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
             const column = (width - padding * 2 - gap * 2) / 3;
             const heading = (x: number, title: string, value: string, warn = false) => {
                 ctx.fillStyle = warn ? css('--meter-clip') : css('--text');
-                ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(11, 600);
                 ctx.fillText(title, x, 20);
                 ctx.textAlign = 'right';
                 ctx.fillText(value, x + column, 20);
@@ -338,7 +338,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
             ctx.fillStyle = withAlpha(color, 0.8);
             ctx.fillRect(widthX, 30, Math.min(1, r.width) * column, 10);
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.fillText('mono', widthX, 52);
             ctx.textAlign = 'right';
             ctx.fillText('100 %', widthX + column, 52);

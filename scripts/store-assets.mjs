@@ -38,6 +38,9 @@ const STORE_SHOTS = [
 // site at 800×600.
 const SITE_RACK = readFileSync(join(ROOT, 'site', 'screenshot-rack.json'), 'utf8');
 const SITE = { width: 800, height: 600, dressed: false };
+// A site picture of a page a third wider, shrunk to the same size: for panels whose controls
+// need the room of a common window to fit in one row.
+const ROOMY = { width: 1067, height: 800, scale: 0.75 };
 const SITE_SHOTS = [
     { file: 'equalizer.jpg', slot: 'EQ', settle: 4000 },
     { file: 'compressor.jpg', slot: 'COMP', settle: 11000 },
@@ -65,22 +68,22 @@ const EXTRA_SHOTS = [
     { file: 'transient.jpg', slot: 'TRANS', settle: 9000 },
 ].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }));
 
-// The special effects, from a rack of their own in which each is bypassed except while its own
+// The effects group, from a rack of their own in which each is bypassed except while its own
 // picture is taken, so each display shows that effect alone on the demo track.
-const SPECIAL_RACK = readFileSync(join(ROOT, 'site', 'special-rack.json'), 'utf8');
-const SPECIAL_SHOTS = [
+const EFFECTS_RACK = readFileSync(join(ROOT, 'site', 'effects-rack.json'), 'utf8');
+const EFFECTS_SHOTS = [
     { file: 'reverb.jpg', slot: 'VERB', settle: 6000 },
     { file: 'filter-delay.jpg', slot: 'DLY', settle: 6000 },
     { file: 'chorus.jpg', slot: 'CHO', settle: 5000 },
     { file: 'phaser.jpg', slot: 'PHAS', settle: 5000 },
     { file: 'pitch-shifter.jpg', slot: 'PITCH', settle: 5000 },
     { file: 'distortion.jpg', slot: 'DIST', settle: 5000 },
-    { file: 'vinyl-tape.jpg', slot: 'LOFI', settle: 6000 },
+    { file: 'vinyl-tape.jpg', slot: 'LOFI', settle: 6000, ...ROOMY },
 ].map(({ file, ...shot }) => ({
     path: join(SITE_IMAGE_DIR, file),
     enable: true,
-    ...shot,
     ...SITE,
+    ...shot,
 }));
 
 // A band split, from a small rack of its own: a compressor on the lows, the mids dry and a
@@ -425,7 +428,7 @@ async function captureRack(page, origin, rack, shots) {
             );
             await page.waitFor('document.querySelector(".capture.on") !== null', 30000);
         }
-        await page.viewport(shot.width, shot.height);
+        await page.viewport(shot.width, shot.height, shot.scale);
         await page.evaluate(UNDRESS);
         if (shot.enable) {
             await page.evaluate(setEnabled(shot.slot, true));
@@ -467,7 +470,7 @@ async function captureScreenshots(page, origin) {
     for (const [rack, shots] of [
         [SITE_RACK, wanted(SITE_SHOTS)],
         [EXTRA_RACK, wanted(EXTRA_SHOTS)],
-        [SPECIAL_RACK, wanted(SPECIAL_SHOTS)],
+        [EFFECTS_RACK, wanted(EFFECTS_SHOTS)],
         [BAND_SPLIT_RACK, wanted(BAND_SPLIT_SHOTS)],
     ]) {
         if (shots.length) {

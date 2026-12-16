@@ -28,6 +28,13 @@ export type AnalyzerChannel = 'mono' | 'left' | 'right' | 'mid' | 'side';
 
 export const ANALYZER_CHANNELS: AnalyzerChannel[] = ['mono', 'left', 'right', 'mid', 'side'];
 
+/**
+ * How the spectrum analyzer spaces frequencies: evenly, by octaves, or by octaves marked out in
+ * semitones with a keyboard.
+ */
+export const SPECTRUM_SCALES = ['linear', 'log', 'semitone'] as const;
+export type SpectrumScale = (typeof SPECTRUM_SCALES)[number];
+
 export const FFT_SIZES = [2048, 4096, 8192] as const;
 
 export const SPECTROGRAM_PALETTES = ['magma', 'ice', 'mono'] as const;
@@ -60,6 +67,8 @@ export interface EqBand {
 export interface EqParams {
     bands: EqBand[];
     outputDb: number;
+    /** The band being listened to on its own, by id; empty for the whole EQ. */
+    listen: string;
 }
 
 export interface CompressorParams {
@@ -266,6 +275,7 @@ export interface SpectrumParams {
     rangeDb: number;
     smoothing: number;
     peakHold: boolean;
+    scale: SpectrumScale;
 }
 
 export interface SpectrogramParams {
@@ -327,6 +337,8 @@ export interface DelayTap {
     levelDb: number;
     /** How much of the global drift this tap follows, on its own wobble. */
     drift: number;
+    /** Its repeats bounce between the tap's position and its mirror image. */
+    pingPong: boolean;
 }
 
 export const DELAY_TAPS = 3;
@@ -334,8 +346,6 @@ export const DELAY_TAPS = 3;
 export interface DelayParams {
     /** Exactly {@link DELAY_TAPS} taps. */
     taps: DelayTap[];
-    /** Repeats bounce between the tap's position and its mirror image. */
-    pingPong: boolean;
     /** Tape-like drift of the delay times, scaled per tap by its `drift`. */
     modulation: number;
     mix: number;
@@ -417,13 +427,25 @@ export interface VinylParams {
     mode: 'vinyl' | 'tape';
     /** Slow pitch drift, as from an off-center record or a stretched tape. */
     wow: number;
+    /** How often the wow swings, in Hz: a record at 33⅓ rpm turns 0.56 times a second. */
+    wowRate: number;
     /** Fast pitch wobble from the motor and the capstan. */
     flutter: number;
+    flutterRate: number;
+    /**
+     * Deep pitch bends from a warped record, once per turn where the stylus rides over the
+     * warp, or from a stretched, crinkled tape.
+     */
+    warp: number;
+    /** How often the stylus rides over the warp, or how fast the stretched tape warbles, in Hz. */
+    warpRate: number;
     saturation: number;
     /** Surface hiss and rumble, or tape hiss. */
     noise: number;
-    /** Vinyl: clicks and pops; tape: dropouts. */
+    /** Vinyl: clicks and pops; tape: how deep the dropouts go. */
     crackle: number;
+    /** Tape: dropouts per second, on average. */
+    dropoutRate: number;
     /** Narrows the bandwidth, as worn records and tapes lose highs and lows. */
     age: number;
     width: number;
@@ -874,9 +896,46 @@ export const SPECS = {
     },
     wow: { label: 'Wow', min: 0, max: 100, default: 25, unit: '%' },
     flutter: { label: 'Flutter', min: 0, max: 100, default: 15, unit: '%' },
+    warp: { label: 'Warp', min: 0, max: 100, default: 20, unit: '%' },
+    wowRate: {
+        label: 'Rate',
+        min: 0.1,
+        max: 5,
+        default: 0.56,
+        unit: 'Hz',
+        scale: 'log',
+        decimals: 2,
+    },
+    flutterRate: {
+        label: 'Rate',
+        min: 2,
+        max: 25,
+        default: 7.5,
+        unit: 'Hz',
+        scale: 'log',
+        decimals: 1,
+    },
+    warpRate: {
+        label: 'Rate',
+        min: 0.1,
+        max: 5,
+        default: 0.56,
+        unit: 'Hz',
+        scale: 'log',
+        decimals: 2,
+    },
+    dropoutRate: {
+        label: 'Rate',
+        min: 0.05,
+        max: 5,
+        default: 0.5,
+        unit: '/s',
+        scale: 'log',
+        decimals: 2,
+    },
     saturation: { label: 'Saturation', min: 0, max: 100, default: 30, unit: '%' },
-    noise: { label: 'Noise', min: 0, max: 100, default: 20, unit: '%' },
-    crackle: { label: 'Crackle', min: 0, max: 100, default: 30, unit: '%' },
+    noise: { label: 'Noise', min: 0, max: 100, default: 10, unit: '%' },
+    crackle: { label: 'Crackle', min: 0, max: 100, default: 10, unit: '%' },
     age: { label: 'Age', min: 0, max: 100, default: 30, unit: '%' },
 } satisfies Record<string, NumberSpec>;
 
@@ -888,10 +947,11 @@ export interface EffectInfo {
     description: string;
     color: string;
     /**
-     * Analyzers pass audio through unchanged and only visualize it; special effects are the
-     * creative ones that add space, movement or character, listed apart from the mixing tools.
+     * The add menu's groups, in studio terms: processors shape the signal's tone, level and
+     * dynamics or clean it up; effects add space, movement or character; analyzers pass the
+     * audio through unchanged and only visualize it.
      */
-    category: 'effect' | 'special' | 'analyzer';
+    category: 'processor' | 'effect' | 'analyzer';
 }
 
 export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
@@ -900,84 +960,84 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         short: 'EQ',
         description: 'Parametric EQ with up to 12 bands',
         color: '#4fb3ff',
-        category: 'effect',
+        category: 'processor',
     },
     compressor: {
         label: 'Compressor',
         short: 'COMP',
         description: 'Soft-knee feed-forward compressor',
         color: '#ffb347',
-        category: 'effect',
+        category: 'processor',
     },
     limiter: {
         label: 'Limiter',
         short: 'LIM',
         description: 'Lookahead brickwall limiter',
         color: '#ff5e7a',
-        category: 'effect',
+        category: 'processor',
     },
     leveler: {
         label: 'Leveler',
         short: 'LVL',
         description: 'Rides the gain towards a loudness target, like a hand on the fader',
         color: '#c8f560',
-        category: 'effect',
+        category: 'processor',
     },
     multiband: {
         label: 'Multiband',
         short: 'MB',
         description: 'Up to four-band compressor with Linkwitz-Riley crossovers',
         color: '#b78bff',
-        category: 'effect',
+        category: 'processor',
     },
     saturator: {
         label: 'Saturator',
         short: 'SAT',
         description: 'Up to four-band saturation with six curves, dynamics and oversampling',
         color: '#ff7a59',
-        category: 'effect',
+        category: 'processor',
     },
     gate: {
         label: 'Gate',
         short: 'GATE',
         description: 'Noise gate with hold, hysteresis and sidechain filter',
         color: '#62f08a',
-        category: 'effect',
+        category: 'processor',
     },
     transient: {
         label: 'Transient Shaper',
         short: 'TRANS',
         description: 'Punches up or softens the attack and the sustain of every hit',
         color: '#ff5fa2',
-        category: 'effect',
+        category: 'processor',
     },
     deesser: {
         label: 'De-esser',
         short: 'DS',
         description: 'Sibilance tamer with split-band mode',
         color: '#ffd84f',
-        category: 'effect',
+        category: 'processor',
     },
     denoiser: {
         label: 'Denoiser',
         short: 'DN',
         description: 'Spectral noise reduction that follows the noise floor',
         color: '#7fd1b9',
-        category: 'effect',
+        category: 'processor',
     },
     utility: {
         label: 'Utility',
         short: 'UTIL',
         description: 'Gain, pan, stereo width, polarity and a loudness meter',
         color: '#9fe870',
-        category: 'effect',
+        category: 'processor',
     },
     bassboost: {
         label: 'Bass Booster',
         short: 'BASS',
         description: 'Low shelf boost with harmonic enhancer',
         color: '#ff8a3d',
-        category: 'effect',
+        category: 'processor',
     },
     spectrum: {
         label: 'Spectrum',
@@ -1012,56 +1072,56 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         short: 'VERB',
         description: 'Algorithmic room with early echoes, decay by frequency and freeze',
         color: '#7aa2ff',
-        category: 'special',
+        category: 'effect',
     },
     delay: {
         label: 'Filter Delay',
         short: 'DLY',
         description: 'Three panned echoes, each with its own band-pass filter and feedback',
         color: '#5ad1ff',
-        category: 'special',
+        category: 'effect',
     },
     chorus: {
         label: 'Chorus',
         short: 'CHO',
         description: 'Up to four modulated voices spread across the stereo field',
         color: '#c38bff',
-        category: 'special',
+        category: 'effect',
     },
     phaser: {
         label: 'Phaser / Flanger',
         short: 'PHAS',
         description: 'Sweeping all-pass notches or a comb filter, with feedback and stereo LFO',
         color: '#f08bff',
-        category: 'special',
+        category: 'effect',
     },
     filter: {
         label: 'Filter',
         short: 'FLT',
         description: 'Resonant multimode filter with LFO',
         color: '#3fe0c5',
-        category: 'special',
+        category: 'effect',
     },
     pitch: {
         label: 'Pitch Shifter',
         short: 'PITCH',
         description: 'Transposes by semitones or shifts every frequency by a fixed amount',
         color: '#6ff0c0',
-        category: 'special',
+        category: 'effect',
     },
     distortion: {
         label: 'Distortion',
         short: 'DIST',
         description: 'Overdrive, distortion, fuzz and bit crushing with tone shaping',
         color: '#ff6a4f',
-        category: 'special',
+        category: 'effect',
     },
     vinyl: {
         label: 'Vinyl & Tape',
         short: 'LOFI',
-        description: 'Wow, flutter, saturation, hiss, crackle and worn bandwidth',
+        description: 'Wow, flutter, warp, saturation, hiss, crackle and worn bandwidth',
         color: '#e8b46b',
-        category: 'special',
+        category: 'effect',
     },
 };
 
@@ -1205,6 +1265,7 @@ export function defaultDelayTap(partial: Partial<DelayTap> = {}): DelayTap {
         pan: 0,
         levelDb: 0,
         drift: 100,
+        pingPong: false,
         ...partial,
     };
 }
@@ -1212,13 +1273,15 @@ export function defaultDelayTap(partial: Partial<DelayTap> = {}): DelayTap {
 export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T] {
     const defaults: EffectParamsMap = {
         eq: {
+            // A new EQ starts with flat bells two octaves apart; racks and presets keep their own.
             bands: [
-                defaultEqBand({ type: 'lowcut', frequency: 30, q: 0.71 }),
-                defaultEqBand({ type: 'lowshelf', frequency: 120, q: 0.71 }),
-                defaultEqBand({ frequency: 1000 }),
-                defaultEqBand({ type: 'highshelf', frequency: 8000, q: 0.71 }),
+                defaultEqBand({ frequency: 100 }),
+                defaultEqBand({ frequency: 400 }),
+                defaultEqBand({ frequency: 1600 }),
+                defaultEqBand({ frequency: 6400 }),
             ],
             outputDb: 0,
+            listen: '',
         },
         compressor: {
             thresholdDb: -18,
@@ -1331,6 +1394,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             rangeDb: 96,
             smoothing: 60,
             peakHold: true,
+            scale: 'log',
         },
         spectrogram: {
             channel: 'mono',
@@ -1363,7 +1427,6 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
                 defaultDelayTap({ timeMs: 375, pan: 0, frequency: 800, enabled: false }),
                 defaultDelayTap({ timeMs: 500, pan: 60, frequency: 2500 }),
             ],
-            pingPong: false,
             modulation: 0,
             mix: 30,
         },
@@ -1414,10 +1477,15 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
         vinyl: {
             mode: 'vinyl',
             wow: 25,
+            wowRate: 0.56,
             flutter: 15,
+            flutterRate: 7.5,
+            warp: 20,
+            warpRate: 0.56,
             saturation: 30,
-            noise: 20,
-            crackle: 30,
+            noise: 10,
+            crackle: 10,
+            dropoutRate: 0.5,
             age: 30,
             width: 100,
             mix: 100,

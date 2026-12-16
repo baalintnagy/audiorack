@@ -1,8 +1,8 @@
 import type { Telemetry } from '../../shared/messages';
-import { css } from '../graph';
+import { css, uiFont } from '../graph';
 
 /**
- * Drawing helpers shared by the displays of the special effects: scales, axis labels and the
+ * Drawing helpers shared by the displays of the effects (the add menu's second group): scales, axis labels and the
  * effect's own readings.
  */
 
@@ -62,7 +62,7 @@ export function drawAxisLabel(
     align: CanvasTextAlign = 'start',
 ) {
     ctx.save();
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     ctx.fillStyle = css('--grid-label');
     ctx.textAlign = align;
     ctx.fillText(text, x, y);
@@ -79,7 +79,7 @@ export function drawCaption(
     align: CanvasTextAlign = 'start',
 ) {
     ctx.save();
-    ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(11, 600);
     ctx.fillStyle = color;
     ctx.textAlign = align;
     ctx.fillText(text, x, y);

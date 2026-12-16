@@ -12,7 +12,7 @@ import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { NO_READING, useMissedFrames } from '../display/history';
 import { formatFrequency } from '../format';
-import { css, withAlpha } from '../graph';
+import { css, uiFont, withAlpha } from '../graph';
 import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { CHANNEL_LABELS, noteName, tilted } from './SpectrumEditor';
@@ -184,7 +184,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
         ({ ctx, width, height }) => {
             ctx.imageSmoothingEnabled = true;
             ctx.drawImage(image.canvas, 0, 0, width, height);
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             LABELS.forEach((frequency) => {
                 const y = Math.round(frequencyToRow(frequency, height)) + 0.5;
                 ctx.strokeStyle = 'rgb(255 255 255 / 12%)';
@@ -212,7 +212,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                 ctx.stroke();
                 ctx.setLineDash([]);
                 const label = `${formatFrequency(frequency)} · ${noteName(frequency)}`;
-                ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(11, 600);
                 const textWidth = ctx.measureText(label).width;
                 const y = Math.min(height - 26, Math.max(4, hoverY - 26));
                 ctx.fillStyle = 'rgb(10 12 16 / 85%)';

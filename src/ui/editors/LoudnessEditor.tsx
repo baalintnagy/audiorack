@@ -1,14 +1,14 @@
 import { useRef } from 'react';
 import { LOUDNESS_FIELDS } from '../../dsp/kernels/loudness';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, ResetIcon, Segmented } from '../components/Controls';
+import { ControlGroup, IconButton, ResetIcon, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { formatLoudness } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
 import { drawLevelGrid, skipHistory, strokeHistory, useMissedFrames } from '../display/history';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css, withAlpha } from '../graph';
+import { css, uiFont, withAlpha } from '../graph';
 import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
@@ -78,7 +78,7 @@ function LoudnessHistory({
                     (HISTORY_MAX - HISTORY_MIN)) *
                 height;
             drawLevelGrid(ctx, width, toY, { min: HISTORY_MIN, max: HISTORY_MAX, step: 6 });
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             // Target with its tolerance band.
             ctx.fillStyle = withAlpha(color, 0.1);
             const bandTop = toY(target + TOLERANCE_LU);
@@ -155,7 +155,7 @@ function LoudnessReadouts({
             const measured = integrated > -99;
             const offTarget = integrated - target;
             ctx.fillStyle = css('--text-dim');
-            ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10, 600);
             ctx.fillText('INTEGRATED', padding, 20);
             ctx.textAlign = 'right';
             ctx.fillText(formatDuration(r?.[LOUDNESS_FIELDS.seconds] ?? 0), width - padding, 20);
@@ -165,9 +165,9 @@ function LoudnessReadouts({
                 : Math.abs(offTarget) <= TOLERANCE_LU
                   ? css('--meter-low')
                   : css('--meter-high');
-            ctx.font = '600 34px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(34, 600);
             ctx.fillText(formatLoudness(integrated), padding, 56);
-            ctx.font = '600 12px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(12, 600);
             ctx.fillStyle = css('--text-dim');
             ctx.fillText(
                 measured
@@ -203,13 +203,13 @@ function LoudnessReadouts({
             rows.forEach(([label, text, unit, warn], index) => {
                 const y = 104 + index * 22;
                 ctx.fillStyle = css('--text-dim');
-                ctx.font = '11px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(11);
                 ctx.fillText(label, padding, y);
                 ctx.textAlign = 'right';
                 ctx.fillStyle = css('--text-faint');
                 ctx.fillText(unit, width - padding, y);
                 ctx.fillStyle = warn ? css('--meter-clip') : css('--text');
-                ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(13, 600);
                 ctx.fillText(text, width - padding - 36, y);
                 ctx.textAlign = 'start';
             });
@@ -285,15 +285,13 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
                     />
                 </ControlGroup>
                 <ControlGroup title="Measurement">
-                    <button
-                        type="button"
-                        className="ghost icon"
-                        title="Start the integrated loudness, range and maximum readings over"
-                        aria-label="Reset the measurement"
+                    <IconButton
+                        label="Reset the measurement"
+                        hint="Start the integrated loudness, range and maximum readings over"
                         onClick={() => setParams({ resets: p.resets + 1 })}
                     >
                         <ResetIcon />
-                    </button>
+                    </IconButton>
                 </ControlGroup>
                 <div className="control-note">
                     EBU R128 / ITU-R BS.1770 metering. Integrated loudness and range cover

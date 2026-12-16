@@ -1,4 +1,4 @@
-import { Segmented } from '../components/Controls';
+import { BandChip, Segmented } from '../components/Controls';
 import { bandLabel } from './bandDisplay';
 
 /** What a band chip marks: a band that is soloed, muted or bypassed. */
@@ -33,18 +33,17 @@ export function BandStrip({
     return (
         <div className="band-strip">
             {bands.map((band, index) => (
-                <button
-                    type="button"
+                <BandChip
                     key={index}
-                    className={`band-chip ${index === selected ? 'on' : ''}`}
-                    style={{ ['--chip-color' as string]: tint(index) }}
+                    color={tint(index)}
+                    selected={index === selected}
                     onClick={() => onSelect(index)}
                 >
                     <span>{bandLabel(index, bands.length)}</span>
                     {band.solo && <span className="badge">S</span>}
                     {band.mute && <span className="badge">M</span>}
                     {band.bypass && <span className="badge">B</span>}
-                </button>
+                </BandChip>
             ))}
             <div className="band-strip-end">
                 <Segmented

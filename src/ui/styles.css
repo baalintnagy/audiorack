@@ -23,6 +23,8 @@
     --text-dim: #8d97a8;
     --text-faint: #5d6676;
     --accent: #ff9d4d;
+    /* The soft glow of a neutral button under the pointer. */
+    --hover-glow: 0 0 10px rgb(200 212 230 / 26%);
     --grid: rgb(255 255 255 / 6%);
     --grid-strong: rgb(255 255 255 / 16%);
     --grid-label: rgb(200 210 225 / 42%);
@@ -256,6 +258,16 @@ html.side-panel .main.reordering .panel-header {
     html.side-panel .master-meters {
         flex: none;
         height: 100%;
+        /* The knobs sit beside the meters here, so the line stands between them. */
+        padding: 0 16px 0 0;
+        margin: 0;
+        border-bottom: 0;
+        border-right: 1px solid var(--border);
+    }
+
+    html.side-panel .master-divider {
+        width: 1px;
+        height: auto;
     }
 }
 
@@ -422,6 +434,13 @@ button:disabled {
 .capture:hover {
     color: var(--text);
     border-color: #586273;
+    box-shadow: 0 0 14px rgb(255 157 77 / 28%);
+}
+
+.capture.on:hover {
+    box-shadow:
+        0 0 0 1px rgb(255 157 77 / 35%),
+        0 0 26px rgb(255 157 77 / 55%);
 }
 
 .capture.on {
@@ -479,12 +498,18 @@ button:disabled {
     border-radius: 6px;
     background: rgb(255 255 255 / 3%);
     color: var(--text-dim);
+    transition:
+        color 0.12s ease,
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
 .ghost:hover:not(:disabled) {
     color: var(--text);
     border-color: var(--border-strong);
     background: rgb(255 255 255 / 6%);
+    box-shadow: var(--hover-glow);
 }
 
 .ghost.small {
@@ -545,8 +570,26 @@ button:disabled {
     letter-spacing: 0.03em;
 }
 
-.toggle:hover {
+/* Under the pointer a toggle lights up: brighter text and edge when off, a brighter fill when on. */
+.toggle {
+    transition:
+        color 0.12s ease,
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease,
+        filter 0.12s ease;
+}
+
+.toggle:not(.on):hover:not(:disabled) {
     color: var(--text);
+    border-color: var(--border-strong);
+    background: linear-gradient(180deg, #2b313c, #1f232b);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--toggle-color) 35%, transparent);
+}
+
+.toggle.on:hover:not(:disabled) {
+    filter: brightness(1.12);
+    box-shadow: 0 0 20px color-mix(in srgb, var(--toggle-color) 75%, transparent);
 }
 
 .toggle.on {
@@ -642,6 +685,15 @@ button:disabled {
     background: var(--border-strong);
 }
 
+/* Buttons that belong together sit closer than the rest of the row: copy and paste, and the
+   window buttons. */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+}
+
 .segmented.vertical .segmented-options {
     flex-direction: column;
 }
@@ -659,6 +711,30 @@ button:disabled {
     background: color-mix(in srgb, var(--toggle-color) 85%, black);
     color: #0d0f13;
     font-weight: 600;
+}
+
+.segmented-options button {
+    transition:
+        background 0.12s ease,
+        color 0.12s ease;
+}
+
+.segmented-options button:not(.on):hover:not(:disabled) {
+    background: rgb(255 255 255 / 6%);
+    color: var(--text);
+}
+
+.segmented-options button.on:hover:not(:disabled) {
+    background: var(--toggle-color);
+}
+
+/* The options are clipped to their frame, so the frame carries the glow. */
+.segmented-options {
+    transition: box-shadow 0.12s ease;
+}
+
+.segmented-options:has(button:hover:not(:disabled)) {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--toggle-color) 42%, transparent);
 }
 
 .select-field {
@@ -725,10 +801,15 @@ button:disabled {
     border-radius: 6px;
     background: #101318;
     text-align: left;
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
 .preset-button:hover {
     border-color: var(--border-strong);
+    box-shadow: var(--hover-glow);
 }
 
 .preset-caption {
@@ -1033,11 +1114,22 @@ button:disabled {
     border-color: var(--border-strong);
 }
 
+/* A card under the pointer glows in its color; a drop marker, if shown, takes precedence. */
+.slot:hover:not(.drop-before, .drop-after) {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--slot-color) 30%, transparent);
+}
+
 .slot.selected {
     border-color: var(--slot-color);
     box-shadow:
         0 0 0 1px color-mix(in srgb, var(--slot-color) 40%, transparent),
         0 0 16px color-mix(in srgb, var(--slot-color) 22%, transparent);
+}
+
+.slot.selected:hover:not(.drop-before, .drop-after) {
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--slot-color) 50%, transparent),
+        0 0 20px color-mix(in srgb, var(--slot-color) 40%, transparent);
 }
 
 .slot.bypassed {
@@ -1074,6 +1166,25 @@ button:disabled {
     color: var(--slot-color);
     background: color-mix(in srgb, var(--slot-color) 18%, #1a1e25);
     filter: drop-shadow(0 0 3px var(--slot-color));
+}
+
+.slot-power {
+    transition:
+        color 0.12s ease,
+        background 0.12s ease,
+        filter 0.12s ease;
+}
+
+.slot-power:hover {
+    color: var(--text-dim);
+    background: #3a414d;
+    filter: drop-shadow(0 0 4px rgb(200 212 230 / 45%));
+}
+
+.slot-power.on:hover {
+    color: var(--slot-color);
+    background: color-mix(in srgb, var(--slot-color) 30%, #1a1e25);
+    filter: drop-shadow(0 0 7px var(--slot-color));
 }
 
 .slot-power svg {
@@ -1144,8 +1255,8 @@ button:disabled {
 }
 
 /* Named with its slot, group or strip, so it wins over the rule above. */
-:is(.slot, .group, .strip) .slot-remove:hover,
-:is(.slot, .group, .strip) .slot-remove:focus-visible,
+:is(.slot, .group, .strip, .band-chip-item) .slot-remove:hover,
+:is(.slot, .group, .strip, .band-chip-item) .slot-remove:focus-visible,
 .panel-actions .panel-remove:hover:not(:disabled),
 .panel-actions .panel-remove:focus-visible {
     opacity: 1;
@@ -1153,6 +1264,24 @@ button:disabled {
     border-color: var(--danger);
     background: var(--danger);
     box-shadow: 0 0 8px rgb(255 94 122 / 55%);
+}
+
+/* The panel header's buttons glow more than others, in the effect's color, as its remove cross does in red. */
+.panel-actions .ghost:hover:not(:disabled) {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--effect-color) 45%, transparent);
+}
+
+.panel-actions .toggle:not(.on):hover:not(:disabled) {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--toggle-color) 50%, transparent);
+}
+
+.panel-actions .toggle.on:hover:not(:disabled) {
+    box-shadow: 0 0 24px color-mix(in srgb, var(--toggle-color) 90%, transparent);
+}
+
+.panel-actions .panel-remove:hover:not(:disabled),
+.panel-actions .panel-remove:focus-visible {
+    box-shadow: 0 0 14px rgb(255 94 122 / 75%);
 }
 
 .panel-remove {
@@ -1189,6 +1318,7 @@ button:disabled {
 .ghost.add-button:hover:not(:disabled) {
     border-color: var(--accent);
     background: color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 50%, transparent);
 }
 
 .add-plus {
@@ -1221,9 +1351,19 @@ button:disabled {
     border-color: var(--border-strong);
 }
 
+.group:hover:not(.drop-before, .drop-after) {
+    box-shadow: 0 0 12px color-mix(in srgb, var(--slot-color) 24%, transparent);
+}
+
 .group.selected {
     border-color: var(--slot-color);
     box-shadow: 0 0 0 1px color-mix(in srgb, var(--slot-color) 30%, transparent);
+}
+
+.group.selected:hover:not(.drop-before, .drop-after) {
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--slot-color) 40%, transparent),
+        0 0 18px color-mix(in srgb, var(--slot-color) 32%, transparent);
 }
 
 .group.bypassed > .group-lanes {
@@ -1372,6 +1512,23 @@ button:disabled {
     opacity: 0.4;
 }
 
+.lane-add {
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.lane-add:hover:not(:disabled),
+.strip-add:hover {
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.lane-add:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--text);
+}
+
 /* Panel */
 
 .panel {
@@ -1451,6 +1608,12 @@ button:disabled {
 .color-swatch.on {
     outline: 2px solid var(--text);
     outline-offset: 1px;
+}
+
+.color-swatch:not(.small):hover {
+    border-color: rgb(255 255 255 / 55%);
+    filter: brightness(1.15);
+    box-shadow: 0 0 8px rgb(255 255 255 / 38%);
 }
 
 .color-swatch.small {
@@ -1617,6 +1780,11 @@ button:disabled {
     right: 8px;
 }
 
+.display-overlay.top-left {
+    top: 8px;
+    left: 8px;
+}
+
 .display-hint {
     position: absolute;
     inset: 0;
@@ -1671,8 +1839,76 @@ button:disabled {
     opacity: 0.5;
 }
 
+.band-chip {
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.band-chip:not(.on):hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--chip-color) 55%, var(--border));
+    color: var(--text);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--chip-color) 40%, transparent);
+}
+
+.band-chip.on:hover {
+    box-shadow: 0 0 18px color-mix(in srgb, var(--chip-color) 60%, transparent);
+}
+
 .band-chip.add {
     border-style: dashed;
+}
+
+/* A chip with a remove cross, the same as on the chain slots: it sits in the chip's widened
+   end, far enough in from the rounded end to stay inside it. */
+.band-chip-item {
+    position: relative;
+    display: flex;
+    flex: none;
+}
+
+.band-chip-item .band-chip {
+    padding-right: 26px;
+}
+
+.band-chip-remove {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    /* The slots' cross is the danger red at 60 % over the slot; the chip is darker, so it gets
+       that mixed red outright instead, to look the same. */
+    opacity: 1;
+    color: color-mix(in srgb, var(--danger) 60%, rgb(32 37 46));
+}
+
+.band-chip-item:hover .band-chip-remove,
+.band-chip-item:focus-within .band-chip-remove {
+    color: var(--danger);
+    background: rgb(255 94 122 / 14%);
+}
+
+/* Filled red like the slots' cross, but without the glow, which would spill over the chip. */
+.band-chip-item .slot-remove:hover,
+.band-chip-item .slot-remove:focus-visible {
+    color: #fff;
+    background: var(--danger);
+    box-shadow: none;
+}
+
+/* The band listened to on its own: headphones in its color. */
+.band-chip .headphones-icon {
+    display: block;
+    color: var(--chip-color);
+}
+
+.band-chip.listening {
+    border-style: dashed;
+    border-color: var(--chip-color);
+    color: var(--text);
 }
 
 .band-chip.add .add-plus {
@@ -1724,6 +1960,16 @@ button:disabled {
     background: rgb(255 255 255 / 2.5%);
 }
 
+/*
+ * The title is set apart from the controls by a line and some space, so it does not read as one
+ * with the labels of the knobs under it.
+ */
+.control-group-title {
+    padding: 0 1px 4px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #2a313c;
+}
+
 .control-group-body {
     display: flex;
     align-items: flex-start;
@@ -1765,6 +2011,36 @@ button:disabled {
 
 .knob.disabled {
     opacity: 0.35;
+}
+
+/* Under the pointer, while turned or with keyboard focus, the knob lights up in its color. */
+.knob-track,
+.knob-value,
+.knob-cap {
+    transition:
+        stroke 0.12s ease,
+        filter 0.12s ease;
+}
+
+.knob-label {
+    transition: color 0.12s ease;
+}
+
+.knob:not(.disabled) svg:is(:hover, :active, :focus-visible) .knob-track {
+    stroke: #1a1f28;
+}
+
+.knob:not(.disabled) svg:is(:hover, :active, :focus-visible) .knob-value {
+    filter: drop-shadow(0 0 5px var(--knob-color));
+}
+
+.knob:not(.disabled) svg:is(:hover, :active, :focus-visible) .knob-cap {
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 60%)) drop-shadow(0 0 4px var(--knob-color))
+        brightness(1.18);
+}
+
+.knob:not(.disabled):has(svg:is(:hover, :active, :focus-visible)) .knob-label {
+    color: var(--text);
 }
 
 .knob.disabled svg {
@@ -1832,11 +2108,25 @@ button:disabled {
     padding: 10px 6px;
 }
 
+/* A line across the column sets the meters apart from the input and output knobs. */
 .master-meters {
     display: flex;
     gap: 6px;
     flex: 1;
     min-height: 0;
+    align-self: stretch;
+    justify-content: center;
+    padding-bottom: 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* And another one between the input and output knobs. */
+.master-divider {
+    align-self: stretch;
+    flex: none;
+    height: 1px;
+    background: var(--border);
 }
 
 .level-meter,
@@ -2273,6 +2563,10 @@ button:disabled {
     border-radius: 6px;
     background: transparent;
     color: var(--text-dim);
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
 .strip-add:hover {
@@ -2375,10 +2669,10 @@ button:disabled {
     background: var(--fader-color);
 }
 
-/* Special effects */
+/* Effects: the add menu's group for space, movement and character */
 
-/* The narrower view beside a special effect's main display. */
-.special-side-canvas {
+/* The narrower view beside an effect's main display. */
+.effect-side-canvas {
     display: block;
     flex: 1;
     min-width: 0;
@@ -2386,13 +2680,25 @@ button:disabled {
     touch-action: none;
 }
 
-.special-side-graph {
+/* The delay's timeline, with the selected tap's Ping-Pong switch in its corner. */
+.display.split > .delay-timeline {
+    position: relative;
+    display: flex;
+    flex: 1.6;
+    min-width: 0;
+}
+
+.delay-timeline .display-canvas {
+    flex: 1;
+}
+
+.effect-side-graph {
     display: flex;
     flex: 1;
     min-width: 0;
 }
 
-.special-side-graph .display-canvas {
+.effect-side-graph .display-canvas {
     flex: 1;
 }
 
@@ -2413,6 +2719,11 @@ button:disabled {
 /* The transient shaper's controls fill a narrow editor; its note then gives way to them. */
 .transient-editor .control-row {
     container: transient-controls / inline-size;
+}
+
+/* Where Vinyl & Tape's groups outgrow a narrow panel, they wrap instead of hiding off the edge. */
+.vinyl-editor .control-row {
+    flex-wrap: wrap;
 }
 
 @container transient-controls (max-width: 779px) {

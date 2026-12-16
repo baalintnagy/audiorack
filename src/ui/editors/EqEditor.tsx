@@ -1,5 +1,13 @@
-import { useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { eqResponseDb } from '../../dsp/eq';
+import {
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+    type MouseEvent,
+    type PointerEvent,
+    type WheelEvent,
+} from 'react';
+import { eqListenCoefficients, eqResponseDb, sectionsResponseDb } from '../../dsp/eq';
 import {
     EQ_BAND_TYPES,
     MAX_EQ_BANDS,
@@ -9,7 +17,14 @@ import {
     type EqBand,
     type EqBandType,
 } from '../../shared/effects';
-import { ControlGroup, PlusIcon, Segmented, Toggle, TrashIcon } from '../components/Controls';
+import {
+    BandChip,
+    ControlGroup,
+    PlusIcon,
+    HeadphonesIcon,
+    Segmented,
+    Toggle,
+} from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { drawRing, ringTurn } from '../display/draw';
 import { nodePart, specValue, wheelStep } from '../display/handles';
@@ -23,6 +38,7 @@ import {
     frequencyToX,
     pixelFrequencies,
     strokeCurve,
+    uiFont,
     withAlpha,
     xToFrequency,
     yToDb,
@@ -30,6 +46,7 @@ import {
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
+import { placeNewBand } from './eqPlacement';
 import { BAND_COLORS, type EditorProps } from './types';
 
 const RANGES = [6, 12, 18, 30];
@@ -60,7 +77,7 @@ function bandColor(bands: EqBand[], band: EqBand) {
 }
 
 export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
-    const { bands, outputDb } = effect.params;
+    const { bands, outputDb, listen } = effect.params;
     const [selectedId, setSelectedId] = useState<string | undefined>(bands[0]?.id);
     const [range, setRange] = useState(18);
     const [showPre, setShowPre] = useState(true);
@@ -82,9 +99,39 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
     const [hotGuide, setHotGuide] = useState<string>();
     const size = useRef({ width: 1, height: 1 });
     const selected = bands.find((band) => band.id === selectedId);
+    // The band heard on its own, if any.
+    const listened = bands.find((band) => band.id === listen);
+    // The frequency last worked on, near which a new band goes.
+    const touched = useRef<number>(undefined);
 
-    const updateBand = (id: string, patch: Partial<EqBand>) =>
+    // Leaving the panel stops listening, so a band is never heard alone unseen.
+    const stopListening = useRef(() => setParams({ listen: '' }));
+    stopListening.current = () => setParams({ listen: '' });
+    useEffect(() => () => stopListening.current(), []);
+
+    const updateBand = (id: string, patch: Partial<EqBand>) => {
+        if (patch.frequency !== undefined) {
+            touched.current = patch.frequency;
+        }
         setParams({ bands: bands.map((band) => (band.id === id ? { ...band, ...patch } : band)) });
+    };
+
+    const selectBand = (band: EqBand) => {
+        setSelectedId(band.id);
+        touched.current = band.frequency;
+    };
+
+    /** Listens to a band on its own, or to the whole EQ again if it was already. */
+    const toggleListen = (band: EqBand) => {
+        selectBand(band);
+        setParams({ listen: listen === band.id ? '' : band.id });
+    };
+
+    const addBand = (partial: Partial<EqBand>) => {
+        const created = defaultEqBand(partial);
+        setParams({ bands: [...bands, created] });
+        selectBand(created);
+    };
 
     /**
      * A band's point as a control node, for its guides: from top to bottom for the frequency and,
@@ -110,7 +157,10 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
     });
 
     const removeBand = (id: string) => {
-        setParams({ bands: bands.filter((band) => band.id !== id) });
+        setParams({
+            bands: bands.filter((band) => band.id !== id),
+            ...(listen === id ? { listen: '' } : {}),
+        });
         if (selectedId === id) {
             setSelectedId(undefined);
         }
@@ -152,10 +202,26 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
             });
             const total = eqResponseDb(bands, frequencies, sampleRate);
             strokeCurve(ctx, frequencies, total, width, toY, {
-                stroke: css('--curve'),
+                stroke: listened ? withAlpha(css('--curve'), 0.35) : css('--curve'),
                 lineWidth: 2.2,
-                glow: true,
+                glow: !listened,
             });
+            if (listened) {
+                // What is heard while listening: only the frequencies the band acts on.
+                const heard = sectionsResponseDb(
+                    eqListenCoefficients(listened, sampleRate),
+                    frequencies,
+                    sampleRate,
+                );
+                const tint = bandColor(bands, listened);
+                strokeCurve(ctx, frequencies, heard, width, toY, {
+                    stroke: tint,
+                    lineWidth: 2.2,
+                    fill: withAlpha(tint, 0.18),
+                    baseline: height,
+                    glow: true,
+                });
+            }
             bands.forEach((band) => {
                 const x = frequencyToX(band.frequency, width);
                 const y = toY(hasGain(band.type) ? band.gainDb : 0);
@@ -184,16 +250,16 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                 ctx.strokeStyle = band.id === selectedId ? '#ffffff' : 'rgb(0 0 0 / 50%)';
                 ctx.stroke();
                 ctx.fillStyle = '#0b0d10';
-                ctx.font = 'bold 9px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(9, 'bold');
                 ctx.textAlign = 'center';
                 ctx.fillText(String(bands.indexOf(band) + 1), x, y + 3);
                 ctx.textAlign = 'start';
             });
         },
-        [bands, selectedId, range, showPre, hotRing, hotGuide],
+        [bands, selectedId, range, showPre, hotRing, hotGuide, listened],
     );
 
-    const hit = (event: PointerEvent<HTMLCanvasElement> | WheelEvent<HTMLCanvasElement>) => {
+    const hit = (event: MouseEvent<HTMLCanvasElement>) => {
         const rect = event.currentTarget.getBoundingClientRect();
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
@@ -227,7 +293,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
             return;
         }
         if (band && part === 'ring' && event.button === 0 && !event.altKey) {
-            setSelectedId(band.id);
+            selectBand(band);
             drag.current = {
                 id: band.id,
                 pointerId: event.pointerId,
@@ -243,18 +309,32 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                 }
                 return;
             }
-            setSelectedId(band.id);
+            selectBand(band);
             drag.current = { id: band.id, pointerId: event.pointerId };
             event.currentTarget.setPointerCapture(event.pointerId);
             return;
         }
-        if (event.detail >= 2 && bands.length < MAX_EQ_BANDS) {
-            const created = defaultEqBand({
+        if (event.button !== 0) {
+            return;
+        }
+        touched.current = Math.round(xToFrequency(x, width));
+    };
+
+    /**
+     * A double-click on a point flattens its band and gives it a Q of 1 at the same frequency;
+     * away from the points it adds a band there.
+     */
+    const onDoubleClick = (event: MouseEvent<HTMLCanvasElement>) => {
+        drag.current = undefined;
+        const { band, guide, x, y, width, height } = hit(event);
+        if (band) {
+            selectBand(band);
+            updateBand(band.id, { gainDb: 0, q: 1 });
+        } else if (!guide && bands.length < MAX_EQ_BANDS) {
+            addBand({
                 frequency: Math.round(xToFrequency(x, width)),
                 gainDb: Math.round(yToDb(y, height, range) * 10) / 10,
             });
-            setParams({ bands: [...bands, created] });
-            setSelectedId(created.id);
         }
     };
 
@@ -330,15 +410,30 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                         }
                     }}
                     onWheel={onWheel}
+                    onDoubleClick={onDoubleClick}
                     onContextMenu={(event) => {
                         event.preventDefault();
-                        const { band } = hit(event as unknown as PointerEvent<HTMLCanvasElement>);
+                        const { band } = hit(event);
                         if (band) {
-                            removeBand(band.id);
+                            toggleListen(band);
+                        } else if (listened) {
+                            setParams({ listen: '' });
                         }
                     }}
-                    title="Double-click to add a band · drag a point to move it, its ring for Q · right-click to delete · Alt-click to toggle"
+                    title="Double-click to add a band · drag a point to move it, its ring for Q · double-click a point for 0 dB and a Q of 1 · right-click to listen to its band alone · Alt-click to turn it on or off"
                 />
+                {listened && (
+                    <div className="display-overlay top-left">
+                        <Toggle
+                            active
+                            onChange={() => setParams({ listen: '' })}
+                            color={bandColor(bands, listened)}
+                            title={`Listening to band ${bands.indexOf(listened) + 1} alone\nClick or right-click away from the points to hear the whole EQ`}
+                        >
+                            <HeadphonesIcon /> Band {bands.indexOf(listened) + 1}
+                        </Toggle>
+                    </div>
+                )}
                 <div className="display-overlay top-right">
                     <Segmented
                         value={range}
@@ -356,31 +451,41 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
             </div>
             <div className="band-strip">
                 {bands.map((band, index) => (
-                    <button
-                        type="button"
+                    <BandChip
                         key={band.id}
-                        className={`band-chip ${band.id === selectedId ? 'on' : ''} ${band.enabled ? '' : 'off'}`}
-                        style={{ ['--chip-color' as string]: bandColor(bands, band) }}
-                        onClick={() => setSelectedId(band.id)}
+                        color={bandColor(bands, band)}
+                        selected={band.id === selectedId}
+                        off={!band.enabled}
+                        number={index + 1}
+                        detail={formatFrequency(band.frequency)}
+                        listening={band.id === listen}
+                        onClick={() => selectBand(band)}
+                        onContextMenu={(event) => {
+                            event.preventDefault();
+                            toggleListen(band);
+                        }}
+                        remove={{
+                            label: `Remove band ${index + 1}`,
+                            onClick: () => removeBand(band.id),
+                        }}
                     >
-                        <span className="band-chip-index">{index + 1}</span>
                         <span>{TYPE_LABELS[band.type]}</span>
-                        <span className="band-chip-frequency">
-                            {formatFrequency(band.frequency)}
-                        </span>
-                    </button>
+                    </BandChip>
                 ))}
                 <button
                     type="button"
                     className="band-chip add"
                     disabled={bands.length >= MAX_EQ_BANDS}
-                    title="Add a band"
+                    title="Add a band\nNear the frequency last worked on, clear of the other bands"
                     aria-label="Add a band"
-                    onClick={() => {
-                        const created = defaultEqBand({ frequency: 1000 });
-                        setParams({ bands: [...bands, created] });
-                        setSelectedId(created.id);
-                    }}
+                    onClick={() =>
+                        addBand({
+                            frequency: placeNewBand(
+                                touched.current ?? selected?.frequency ?? 1000,
+                                bands.map((band) => band.frequency),
+                            ),
+                        })
+                    }
                 >
                     <PlusIcon />
                 </button>
@@ -444,15 +549,14 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             >
                                 On
                             </Toggle>
-                            <button
-                                type="button"
-                                className="ghost danger icon"
-                                onClick={() => removeBand(selected.id)}
-                                title="Delete the band"
-                                aria-label="Delete the band"
+                            <Toggle
+                                active={selected.id === listen}
+                                onChange={() => toggleListen(selected)}
+                                color={bandColor(bands, selected)}
+                                title={`${selected.id === listen ? 'Stop listening to' : 'Listen to'} band ${bands.indexOf(selected) + 1} alone\nOr right-click its point`}
                             >
-                                <TrashIcon />
-                            </button>
+                                Listen
+                            </Toggle>
                         </div>
                     </ControlGroup>
                 ) : (

@@ -9,7 +9,7 @@ import { formatFrequency } from '../format';
 import { css, drawGrid, drawSignalSpectra, frequencyToX, withAlpha, xToFrequency } from '../graph';
 import { signalOf } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { drawAxisLabel, drawCaption, linearScale, signed } from './specialDisplay';
+import { drawAxisLabel, drawCaption, linearScale, signed } from './effectDisplay';
 import type { EditorProps } from './types';
 
 /** The partials of a note the display maps: the harmonics of A3. */

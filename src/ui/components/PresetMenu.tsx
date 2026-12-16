@@ -19,7 +19,7 @@ import {
 } from '../../shared/storage';
 import { useDismiss } from '../useDismiss';
 import { useReorder } from '../useReorder';
-import { FileArrowIcon, GripIcon, SaveIcon } from './Controls';
+import { FileArrowIcon, GripIcon, IconButton, SaveIcon } from './Controls';
 
 /** A rack as exported to a file, with the side panel pins and custom order when there are any. */
 type RackFile = RackState & { pins?: string[]; order?: string[] };
@@ -261,33 +261,18 @@ export function PresetMenu({
                 <span className="caret">▾</span>
             </button>
             <div className="preset-actions">
-                <button
-                    type="button"
-                    className="ghost icon"
-                    onClick={startSaving}
-                    title="Save as a preset"
-                    aria-label="Save as a preset"
-                >
+                <IconButton label="Save as a preset" onClick={startSaving}>
                     <SaveIcon />
-                </button>
-                <button
-                    type="button"
-                    className="ghost icon"
-                    onClick={exportRack}
-                    title="Export the rack to a file"
-                    aria-label="Export the rack to a file"
-                >
+                </IconButton>
+                <IconButton label="Export the rack to a file" onClick={exportRack}>
                     <FileArrowIcon />
-                </button>
-                <button
-                    type="button"
-                    className="ghost icon"
+                </IconButton>
+                <IconButton
+                    label="Import a rack from a file"
                     onClick={() => fileInput.current?.click()}
-                    title="Import a rack from a file"
-                    aria-label="Import a rack from a file"
                 >
                     <FileArrowIcon up />
-                </button>
+                </IconButton>
             </div>
             {error && <span className="preset-error">{error}</span>}
             {open && (
@@ -389,14 +374,9 @@ export function PresetMenu({
                                     event.key === 'Escape' && setNaming(undefined)
                                 }
                             />
-                            <button
-                                type="submit"
-                                className="ghost icon"
-                                title="Save the preset"
-                                aria-label="Save the preset"
-                            >
+                            <IconButton type="submit" label="Save the preset">
                                 <SaveIcon />
-                            </button>
+                            </IconButton>
                         </form>
                     )}
                 </div>

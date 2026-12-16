@@ -3,7 +3,7 @@ import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import type { CanvasPoint, DragHandle } from '../display/pointer';
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
-import { css, frequencyToX, xToFrequency } from '../graph';
+import { css, frequencyToX, uiFont, xToFrequency } from '../graph';
 
 /** Room left for the crossover labels above and the band names below the nodes. */
 const NODE_TOP = 34;
@@ -54,7 +54,7 @@ export function drawCrossovers(
     color: string,
 ) {
     ctx.save();
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     crossovers.forEach((frequency, index) => {
         const x = Math.round(frequencyToX(frequency, width)) + 0.5;
         ctx.strokeStyle = color;
@@ -166,7 +166,7 @@ export function drawBandNodes(
         drawControlNode(ctx, control, color, hot, { selected: on, alpha: on ? 0.7 : 0.3 });
         if (on && right - left > 60) {
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.textAlign = 'center';
             // One line when it fits the band, otherwise one line per setting; placed in the half
             // of the band away from the node.

@@ -6,6 +6,7 @@ import { logFrequencies } from '../../shared/spectrum';
 import {
     ControlGroup,
     FreezeIcon,
+    IconButton,
     RecordIcon,
     Segmented,
     Toggle,
@@ -16,7 +17,7 @@ import { ReductionMeter } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css, drawGrid, frequencyToX, withAlpha, xToFrequency } from '../graph';
+import { css, drawGrid, frequencyToX, tracePath, uiFont, withAlpha, xToFrequency } from '../graph';
 import { settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
@@ -160,14 +161,12 @@ function NoiseDisplay({
             );
             // Noise floor.
             ctx.beginPath();
-            xs.forEach((x, i) => {
-                const py = y(c.noise[i]);
-                if (i === 0) {
-                    ctx.moveTo(x, py);
-                } else {
-                    ctx.lineTo(x, py);
-                }
-            });
+            tracePath(
+                ctx,
+                xs.length,
+                (i) => xs[i],
+                (i) => y(c.noise[i]),
+            );
             ctx.setLineDash([4, 3]);
             ctx.strokeStyle = css('--curve');
             ctx.lineWidth = 1.5;
@@ -189,14 +188,12 @@ function NoiseDisplay({
             ctx.fillStyle = withAlpha(color, 0.25);
             ctx.fill();
             ctx.beginPath();
-            xs.forEach((x, i) => {
-                const py = hang(c.gain[i]);
-                if (i === 0) {
-                    ctx.moveTo(x, py);
-                } else {
-                    ctx.lineTo(x, py);
-                }
-            });
+            tracePath(
+                ctx,
+                xs.length,
+                (i) => xs[i],
+                (i) => hang(c.gain[i]),
+            );
             ctx.strokeStyle = color;
             ctx.lineWidth = 2;
             ctx.stroke();
@@ -211,7 +208,7 @@ function NoiseDisplay({
                 { color, base: css('--threshold'), hot: hot === 'reduction', dash: [5, 4] },
             );
             ctx.fillStyle = hot === 'reduction' ? color : css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.textAlign = 'right';
             ctx.fillText(`max -${reductionDb.toFixed(1)} dB`, width - 6, limitY + 12);
             ctx.textAlign = 'start';
@@ -219,7 +216,7 @@ function NoiseDisplay({
             ctx.fillText(`${noiseLabel} (dashed)`, 6, height - 18);
             if (learning) {
                 ctx.fillStyle = color;
-                ctx.font = '600 13px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(13, 600);
                 ctx.textAlign = 'center';
                 ctx.fillText('Learning the noise: play a stretch of noise only', width / 2, 40);
                 ctx.textAlign = 'start';
@@ -345,15 +342,13 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                 )}
                             </Toggle>
                             {hasProfile && !p.learning && (
-                                <button
-                                    type="button"
-                                    className="ghost small icon"
-                                    title="Forget the learned noise profile"
-                                    aria-label="Forget the learned noise profile"
+                                <IconButton
+                                    small
+                                    label="Forget the learned noise profile"
                                     onClick={() => setParams({ profile: [], mode: 'adaptive' })}
                                 >
                                     <TrashIcon />
-                                </button>
+                                </IconButton>
                             )}
                         </div>
                     </div>

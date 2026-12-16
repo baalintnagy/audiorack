@@ -23,7 +23,7 @@ import { outputPeak } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { useChainDrag, type ChainDrag } from '../useChainDrag';
 import { AddMenu, type AddKind } from './AddMenu';
-import { ChevronIcon, CloseIcon, PinIcon, PowerIcon } from './Controls';
+import { ChevronIcon, PinIcon, PowerIcon, RemoveButton } from './Controls';
 
 export interface ChainHandlers {
     onSelect: (id: string) => void;
@@ -96,7 +96,8 @@ function PowerButton({
     );
 }
 
-function RemoveButton({
+/** The slot's remove cross; clicking it does not also select the slot. */
+function SlotRemove({
     item,
     label,
     onRemove,
@@ -106,18 +107,13 @@ function RemoveButton({
     onRemove: (id: string) => void;
 }) {
     return (
-        <button
-            type="button"
-            className="slot-remove"
-            aria-label={`Remove ${label}`}
-            title={`Remove ${label}`}
+        <RemoveButton
+            label={`Remove ${label}`}
             onClick={(event) => {
                 event.stopPropagation();
                 onRemove(item.id);
             }}
-        >
-            <CloseIcon />
-        </button>
+        />
     );
 }
 
@@ -167,7 +163,7 @@ function EffectSlot({
                     <PowerButton item={effect} label={info.label} onToggle={handlers.onToggle} />
                     <span className="slot-name">{info.short}</span>
                     {pinned && <PinBadge />}
-                    <RemoveButton item={effect} label={info.label} onRemove={handlers.onRemove} />
+                    <SlotRemove item={effect} label={info.label} onRemove={handlers.onRemove} />
                 </>
             ) : (
                 <>
@@ -179,11 +175,7 @@ function EffectSlot({
                         />
                         {pinned && <PinBadge />}
                         <span className="slot-index">{position.index + 1}</span>
-                        <RemoveButton
-                            item={effect}
-                            label={info.label}
-                            onRemove={handlers.onRemove}
-                        />
+                        <SlotRemove item={effect} label={info.label} onRemove={handlers.onRemove} />
                     </div>
                     <span className="slot-name">{info.short}</span>
                 </>
@@ -319,7 +311,7 @@ function GroupBlock({
                     />
                 ))}
             </div>
-            <RemoveButton item={group} label={info.label} onRemove={handlers.onRemove} />
+            <SlotRemove item={group} label={info.label} onRemove={handlers.onRemove} />
         </div>
     );
 }

@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { GATE_FIELDS } from '../../dsp/kernels/gate';
 import { SPECS } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
@@ -15,12 +16,18 @@ import {
 } from '../display/node';
 import { useCanvasDrag, type CanvasPoint, type DragHandle } from '../display/pointer';
 import { drawTransferGrid, transferScale } from '../display/transfer';
-import { css, withAlpha } from '../graph';
+import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import type { EditorProps } from './types';
 
-/** Input and output range of the transfer curve, in dB. */
+/** The widest and the narrowest span of the transfer curve, in dB below full scale. */
 const CURVE_MIN = -84;
+const CURVE_MAX = -36;
+const CURVE_STEP = 12;
+/** How much of the closed gate's lowering the curve shows below where it closes, at most. */
+const CLOSED_SHOWN = 24;
+/** Room kept below the lowest point the curve has to show, so the node never sits on its edge. */
+const CURVE_MARGIN = 6;
 
 /** The settings the gate's transfer curve shows. */
 interface GateSettings {
@@ -30,12 +37,25 @@ interface GateSettings {
 }
 
 /**
- * The gate's transfer curve scale. Levels below the curve's range sit on its floor, where the
- * node stays when the range is deep.
+ * Where the gate's transfer curve starts: low enough to show where the gate closes and part of
+ * how far it lowers the signal there, in steps of 12 dB, from -36 dB for a gate that works near
+ * full scale down to -84 dB.
  */
-function gateScale(width: number, height: number) {
-    const scale = transferScale(CURVE_MIN, width, height);
-    return { ...scale, toY: (db: number) => scale.toY(Math.max(CURVE_MIN, db)) };
+export function gateCurveMin({ thresholdDb, rangeDb, hysteresisDb }: GateSettings): number {
+    const lowest =
+        thresholdDb - hysteresisDb - Math.max(CURVE_STEP, Math.min(rangeDb, CLOSED_SHOWN));
+    const stepped = Math.floor((lowest - CURVE_MARGIN) / CURVE_STEP) * CURVE_STEP;
+    return Math.max(CURVE_MIN, Math.min(CURVE_MAX, stepped));
+}
+
+/**
+ * The gate's transfer curve scale from `min` dB, which {@link gateCurveMin} fits to the
+ * settings. Levels below the curve's range sit on its floor, where the node stays when the range
+ * is deep.
+ */
+function gateScale(min: number, width: number, height: number) {
+    const scale = transferScale(min, width, height);
+    return { ...scale, toY: (db: number) => scale.toY(Math.max(scale.min, db)) };
 }
 
 /**
@@ -45,12 +65,13 @@ function gateScale(width: number, height: number) {
  */
 function gateNode(
     gate: GateSettings,
+    min: number,
     width: number,
     height: number,
     onChange: (patch: Partial<GateSettings>) => void,
 ): ControlNode<Partial<GateSettings>> {
     const { thresholdDb, rangeDb, hysteresisDb } = gate;
-    const scale = gateScale(width, height);
+    const scale = gateScale(min, width, height);
     const y = scale.toY(thresholdDb - rangeDb);
     return {
         x: scale.toX(thresholdDb),
@@ -89,12 +110,13 @@ function gateNode(
 function gateHandle(
     point: CanvasPoint,
     gate: GateSettings,
+    min: number,
     onChange: (patch: Partial<GateSettings>) => void,
 ): DragHandle {
     const { x, y, width, height } = point;
     const { thresholdDb, rangeDb, hysteresisDb } = gate;
-    const scale = gateScale(width, height);
-    const node = gateNode(gate, width, height, onChange);
+    const scale = gateScale(min, width, height);
+    const node = gateNode(gate, min, width, height, onChange);
     // Where it closes: the hysteresis is how far that sits left of the threshold. It comes
     // before the threshold guide, which it can lie right next to.
     const closeDb = thresholdDb - hysteresisDb;
@@ -132,27 +154,36 @@ function GateCurve({
     onChange: (patch: Partial<GateSettings>) => void;
 }) {
     const { thresholdDb, rangeDb, hysteresisDb } = gate;
-    const { handlers: pointer, hot } = useCanvasDrag((point) => gateHandle(point, gate, onChange));
+    // The span holds still while a handle is under the pointer or dragged, so the node stays
+    // under it; it fits the settings again once the pointer lets go.
+    const span = useRef(gateCurveMin(gate));
+    const { handlers: pointer, hot } = useCanvasDrag((point) =>
+        gateHandle(point, gate, span.current, onChange),
+    );
+    if (!hot) {
+        span.current = gateCurveMin(gate);
+    }
+    const min = span.current;
 
     const ref = useCanvas(
         ({ ctx, width, height }) => {
-            const scale = gateScale(width, height);
+            const scale = gateScale(min, width, height);
             const { toX, toY } = scale;
-            drawTransferGrid(ctx, scale, width, height, -72, 12);
+            drawTransferGrid(ctx, scale, width, height, min + CURVE_STEP, CURVE_STEP);
             const close = thresholdDb - hysteresisDb;
             // Closed: lowered by the range up to the opening level. Levels lowered below the
             // curve's range run along its floor, until the input is high enough to rise off it.
-            const offFloor = Math.min(thresholdDb, CURVE_MIN + rangeDb);
+            const offFloor = Math.min(thresholdDb, min + rangeDb);
             ctx.strokeStyle = withAlpha(color, 0.55);
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(toX(CURVE_MIN), toY(CURVE_MIN - rangeDb));
+            ctx.moveTo(toX(min), toY(min - rangeDb));
             ctx.lineTo(toX(offFloor), toY(offFloor - rangeDb));
             ctx.lineTo(toX(thresholdDb), toY(thresholdDb - rangeDb));
             ctx.stroke();
             // Guides around the node where it opens. None crosses the node, however small the
             // range or the hysteresis.
-            const node = gateNode(gate, width, height, onChange);
+            const node = gateNode(gate, min, width, height, onChange);
             // Across: the level the gate lowers the threshold to while closed. The threshold,
             // from top to bottom; between the node and unity it shows the range.
             drawControlGuides(ctx, node, color, hot);
@@ -178,14 +209,14 @@ function GateCurve({
             ctx.shadowBlur = 0;
             drawControlNode(ctx, node, color, hot, { guides: false });
             ctx.fillStyle = css('--grid-label');
-            ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+            ctx.font = uiFont(10);
             ctx.fillText(
                 `${thresholdDb.toFixed(1)} dB · range ${rangeDb.toFixed(1)} · hyst ${hysteresisDb.toFixed(1)}`,
                 6,
                 14,
             );
         },
-        [thresholdDb, rangeDb, hysteresisDb, color, hot],
+        [thresholdDb, rangeDb, hysteresisDb, min, color, hot],
     );
     return (
         <canvas

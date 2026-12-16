@@ -8,7 +8,7 @@ import {
 import { ControlGroup, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { useCanvasDrag } from '../display/pointer';
-import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
+import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { BandStrip } from './BandStrip';
 import {
@@ -109,7 +109,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                 ctx.fillStyle = withAlpha(tint, 0.55);
                 ctx.fillRect(x + bandWidth * 0.3, 0, bandWidth * 0.4, barHeight);
                 ctx.fillStyle = css('--text');
-                ctx.font = '600 11px ui-sans-serif, system-ui, sans-serif';
+                ctx.font = uiFont(11, 600);
                 ctx.textAlign = 'center';
                 const label = item.mute
                     ? 'MUTED'

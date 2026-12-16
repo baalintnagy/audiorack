@@ -90,8 +90,8 @@
                 <span>Audio<strong>Rack</strong></span>
             </a>
             <nav>
+                <a href="#processors">Processors</a>
                 <a href="#effects">Effects</a>
-                <a href="#special">Special</a>
                 <a href="#routing">Routing</a>
                 <a href="#side-panel">Side panel</a>
                 <a href="#analyzers">Analyzers</a>
@@ -155,14 +155,14 @@
                 </figure>
             </section>
 
-            <section id="effects" class="section">
-                <h2>Twelve effects, any order</h2>
+            <section id="processors" class="section">
+                <h2>Twelve processors, any order</h2>
                 <p class="section-lead">
-                    Add effects, drag them into the order you want, or side by side in parallel
-                    branches, and bypass any of them with a click. Bypassing crossfades, so there
-                    are no clicks or pops. The displays are controls too: drag a node to set two
-                    settings at once, its ring for a third and its dotted guides for one each, or
-                    drag a threshold line, and give each effect an accent color of your own.
+                    Add processors and effects, drag them into the order you want, or side by side
+                    in parallel branches, and bypass any of them with a click. Bypassing crossfades,
+                    so there are no clicks or pops. The displays are controls too: drag a node to
+                    set two settings at once, its ring for a third and its dotted guides for one
+                    each, or drag a threshold line, and give each one an accent color of your own.
                 </p>
                 <div class="modules">
                     <article class="module" style="--tint: #4fb3ff">
@@ -178,7 +178,7 @@
                             Up to 12 bands (bells, shelves, notch, band pass and 12–48 dB/oct cuts)
                             drawn right on the live spectrum before and after the EQ. Double-click
                             to add a band, drag its point to set the frequency and gain, and its
-                            ring for the width.
+                            ring for the width. Right-click a point to hear its band alone.
                         </p>
                     </article>
                     <article class="module" style="--tint: #ffb347">
@@ -280,8 +280,9 @@
                             Turns the sound down while it stays below the threshold, to silence hum
                             and hiss between phrases or to tighten drums. Hold and hysteresis keep
                             it from chattering, and the sidechain filter keeps rumble from opening
-                            it. Its transfer curve shows where it opens and closes: drag the node
-                            for the threshold and range, its ring for the hysteresis.
+                            it. Its transfer curve shows where it opens and closes, zoomed to fit
+                            the settings: drag the node for the threshold and range, its ring for
+                            the hysteresis.
                         </p>
                     </article>
                     <article class="module" style="--tint: #ff5fa2">
@@ -372,12 +373,12 @@
                 </div>
             </section>
 
-            <section id="special" class="section">
+            <section id="effects" class="section">
                 <h2>Space, movement and character</h2>
                 <p class="section-lead">
-                    Eight special effects, in their own group of the add menu: room, echoes,
-                    modulation, filter sweeps, pitch, drive and lo-fi. Each shows its own sound
-                    live, and its displays are controls like the others.
+                    Eight effects, in their own group of the add menu: room, echoes, modulation,
+                    filter sweeps, pitch, drive and lo-fi. Each shows its own sound live, and its
+                    displays are controls like the others.
                 </p>
                 <div class="modules">
                     <article class="module" style="--tint: #7aa2ff">
@@ -410,9 +411,9 @@
                         <p>
                             Three echoes, each with its own time, feedback, position and a band-pass
                             filter that shapes every repeat, so they grow darker or thinner as they
-                            fade. Ping-pong bounces them across, and tape-like drift makes them
-                            wobble, by a share of its own on each tap. Drag a tap's node for its
-                            time and pan, its ring for the feedback.
+                            fade. Ping-pong bounces any of them across, and tape-like drift makes
+                            them wobble, by a share of its own on each tap. Drag a tap's node for
+                            its time and pan, its ring for the feedback.
                         </p>
                     </article>
                     <article class="module" style="--tint: #c38bff">
@@ -506,10 +507,12 @@
                             alt="Vinyl effect with the worn bandwidth, a spinning record and the pitch wobble"
                         />
                         <p>
-                            The sound of a worn record or cassette: wow and flutter, saturation, a
-                            narrowing bandwidth, hiss and rumble, with clicks and pops on vinyl or
-                            dropouts and a head bump on tape. The record spins with the wobble and
-                            sparks at each click.
+                            The sound of a worn record or cassette: wow, flutter and the deep pitch
+                            bends of a warped record or a stretched tape, each with its own depth
+                            and rate, saturation, a narrowing bandwidth, hiss and rumble, with
+                            clicks and pops on vinyl or dropouts and a head bump on tape. The record
+                            spins with the wobble, shows its warps and sparks at each click, and a
+                            fan beside it shows the stereo width, which the node's ring sets.
                         </p>
                     </article>
                 </div>
@@ -603,6 +606,14 @@
                                 it; one that isn't pinned opens in its place until you pick another.
                             </p>
                         </article>
+                        <article class="card" style="--tint: #ff6fb5">
+                            <h3>Make it yours</h3>
+                            <p>
+                                Give every effect and group an accent color of your own: its slot,
+                                panel and graphs follow it, so two equalizers can each have their
+                                own. The colors are saved with the rack and in presets.
+                            </p>
+                        </article>
                     </div>
                 </div>
             </section>
@@ -620,13 +631,14 @@
                             width="800"
                             height="600"
                             loading="lazy"
-                            alt="Spectrum analyzer with peak hold"
+                            alt="Spectrum analyzer on the semitone scale, with note lines, a keyboard and peak hold"
                         />
                         <p>
                             The frequency content as a smooth curve, from a 2k to 8k point FFT of
-                            mono, left, right, mid or side. Peak hold, freeze, adjustable tilt and
-                            smoothing, and a readout of frequency, musical note and level under the
-                            mouse.
+                            mono, left, right, mid or side, on a linear, log or semitone scale; the
+                            semitone scale marks every octave by note over a keyboard. Peak hold,
+                            freeze, adjustable tilt and smoothing, and a readout of frequency,
+                            musical note and level under the mouse.
                         </p>
                     </article>
                     <article class="module" style="--tint: #ff6fd8">

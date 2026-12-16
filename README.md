@@ -4,7 +4,8 @@
 **Website and live demo:** [baalintnagy.github.io/audiorack](https://baalintnagy.github.io/audiorack/)
 
 A Chrome extension that routes the audio of a browser tab through a configurable chain of
-effects, with a dark, analyzer-driven interface inspired by modern plug-in suites.
+effects, with a dark, analyzer-driven interface inspired by modern plug-in suites. Every effect
+and group can wear a [color of your own](#accent-colors), saved with the rack and its presets.
 
 <table>
     <tr>
@@ -23,22 +24,28 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
     </tr>
 </table>
 
-## Effects
+## Modules
 
-| Effect       | What it does                                                                                                                           |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
-| Equalizer    | Up to 12 bands (bell, shelves, 12–48 dB/oct cuts, notch, band pass) edited directly on the live pre/post spectrum.                     |
-| Compressor   | Feed-forward soft-knee compressor with peak/RMS detection, sidechain high-pass, auto makeup and parallel mix.                          |
-| Limiter      | Lookahead brickwall limiter; the output never exceeds the ceiling.                                                                     |
-| Leveler      | Rides the gain to a BS.1770 loudness target, slowly or fast like an AGC, within boost and cut limits; holds below a gate.              |
-| Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                    |
-| Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling. |
-| Gate         | Noise gate with range, attack, hold, release, hysteresis and a sidechain high-pass; a transfer curve shows the hysteresis loop.        |
-| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.  |
-| De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                     |
-| Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                    |
-| Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                            |
-| Bass Booster | Low shelf boost plus a harmonic enhancer that suggests bass on small speakers, optional rumble filter and mono bass.                   |
+The add menu groups them in studio terms: processors, effects and analyzers.
+
+### Processors
+
+Shape the tone, level and dynamics of the sound, or clean it up.
+
+| Processor    | What it does                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Equalizer    | Up to 12 bands (bell, shelves, 12–48 dB/oct cuts, notch, band pass) edited directly on the live pre/post spectrum; listen to any band alone.                 |
+| Compressor   | Feed-forward soft-knee compressor with peak/RMS detection, sidechain high-pass, auto makeup and parallel mix.                                                |
+| Limiter      | Lookahead brickwall limiter; the output never exceeds the ceiling.                                                                                           |
+| Leveler      | Rides the gain to a BS.1770 loudness target, slowly or fast like an AGC, within boost and cut limits; holds below a gate.                                    |
+| Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                                          |
+| Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling.                       |
+| Gate         | Noise gate with range, attack, hold, release, hysteresis and a sidechain high-pass; a transfer curve, zoomed to fit the settings, shows the hysteresis loop. |
+| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.                        |
+| De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                                           |
+| Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                                          |
+| Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                                                  |
+| Bass Booster | Low shelf boost plus a harmonic enhancer that suggests bass on small speakers, optional rumble filter and mono bass.                                         |
 
 <table>
     <tr>
@@ -83,20 +90,20 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
     </tr>
 </table>
 
-### Special effects
+### Effects
 
-Creative effects that add space, movement or character, in their own group of the add menu.
+Add space, movement or character.
 
-| Effect           | What it does                                                                                                                                                                                                                                   |
-| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Reverb           | Algorithmic room: predelay, early reflections, and an eight-line feedback delay network whose lows, mids and highs decay over their own times; modulation, width, wet low/high cut and freeze. Its decay curve lights up where the tail rings. |
-| Filter Delay     | Three echoes, each with its own time, feedback, pan, level and a band-pass filter that shapes every repeat; ping-pong and tape-like drift, set per tap.                                                                                        |
-| Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a tone control. The voices glow with its output.                                                                                                         |
-| Phaser / Flanger | Swept all-pass notches (2–12 stages) or a swept comb filter, with feedback, stereo LFO offset and a live response display.                                                                                                                     |
-| Filter           | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff. Its sweep leaves a trail, an LFO scope shows the phase, and the cutoff glows with the sound left there.                                                       |
-| Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo spread.                                                                                 |
-| Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a tone control after the curve; 1×/2×/4× oversampling.                                                                                                            |
-| Vinyl & Tape     | Wow and flutter, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts and a head bump on tape. Clicks spark at the needle; dropouts darken the tape head.                                                         |
+| Effect           | What it does                                                                                                                                                                                                                                                                                                                       |
+| ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Reverb           | Algorithmic room: predelay, early reflections, and an eight-line feedback delay network whose lows, mids and highs decay over their own times; modulation, width, wet low/high cut and freeze. Its decay curve lights up where the tail rings.                                                                                     |
+| Filter Delay     | Three echoes, each with its own time, feedback, pan, level and a band-pass filter that shapes every repeat; ping-pong and tape-like drift, both set per tap.                                                                                                                                                                       |
+| Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a tone control. The voices glow with its output.                                                                                                                                                                                             |
+| Phaser / Flanger | Swept all-pass notches (2–12 stages) or a swept comb filter, with feedback, stereo LFO offset and a live response display.                                                                                                                                                                                                         |
+| Filter           | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff. Its sweep leaves a trail, an LFO scope shows the phase, and the cutoff glows with the sound left there.                                                                                                                                           |
+| Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo spread.                                                                                                                                                                     |
+| Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a tone control after the curve; 1×/2×/4× oversampling.                                                                                                                                                                                                |
+| Vinyl & Tape     | Wow, flutter and the deep bends of a warped record or a stretched tape, each with its own depth and rate, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts (depth and rate) and a head bump on tape. Clicks spark at the needle, dropouts darken the tape head, and a fan shows the stereo width. |
 
 <table>
     <tr>
@@ -136,12 +143,12 @@ Creative effects that add space, movement or character, in their own group of th
 Analyzers are pass-through modules: insert them anywhere in the chain to see the signal at
 that point (for example one before and one after the EQ).
 
-| Analyzer     | What it shows                                                                                                          |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------- |
-| Spectrum     | 2k–8k point FFT of mono, left, right, mid or side, with tilt, smoothing, peak hold, freeze and a hover readout.        |
-| Spectrogram  | Scrolling time-frequency image with adjustable floor/ceiling, tilt, Magma, Ice or Mono palettes and freeze.            |
-| Stereo Image | Goniometer with persistence and auto zoom next to the image by frequency; correlation, balance and width; freeze.      |
-| Loudness     | EBU R128 meter: momentary, short-term, gated integrated loudness, loudness range, 4× oversampled true peak and freeze. |
+| Analyzer     | What it shows                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spectrum     | 2k–8k point FFT of mono, left, right, mid or side on a linear, log or semitone (keyboard) scale, with tilt, smoothing, peak hold, freeze and a hover readout. |
+| Spectrogram  | Scrolling time-frequency image with adjustable floor/ceiling, tilt, Magma, Ice or Mono palettes and freeze.                                                   |
+| Stereo Image | Goniometer with persistence and auto zoom next to the image by frequency; correlation, balance and width; freeze.                                             |
+| Loudness     | EBU R128 meter: momentary, short-term, gated integrated loudness, loudness range, 4× oversampled true peak and freeze.                                        |
 
 <table>
     <tr>
@@ -150,7 +157,7 @@ that point (for example one before and one after the EQ).
         <td align="center">Loudness</td>
     </tr>
     <tr>
-        <td><img src="site/images/spectrum.jpg" alt="Spectrum analyzer"></td>
+        <td><img src="site/images/spectrum.jpg" alt="Spectrum analyzer on the semitone scale"></td>
         <td><img src="site/images/stereo.jpg" alt="Stereo image analyzer"></td>
         <td><img src="site/images/loudness.jpg" alt="Loudness meter"></td>
     </tr>
@@ -158,7 +165,7 @@ that point (for example one before and one after the EQ).
 
 The Loudness analyzer follows ITU-R BS.1770-4 and EBU Tech 3341/3342 (K-weighting, 400 ms gating
 blocks with absolute and relative gates, short-term values for the range). Integrated loudness,
-range and the maxima cover everything played through the rack since its last reset (the ↺
+range and the maxima cover everything played through the rack since its last reset (the reset
 button under Measurement); the
 history shows the last minute against a target (−14, −16, −23 or −24 LUFS, or any value).
 
@@ -184,16 +191,27 @@ Buttons show an icon only; hover one for its name and what it does.
 | ------------- | ------------------------- | ----------------------------------------------------------------------- |
 | **+**         | Header, EQ bands, mixer   | Adds an effect, an EQ band or a parallel branch.                        |
 | Snowflake     | Analyzer header, Denoiser | Freezes what an analyzer shows (it keeps measuring) or the noise floor. |
-| ↺             | Effect header, Loudness   | Resets the effect's settings, or starts the loudness readings over.     |
+| Reset knob    | Effect header, Loudness   | Resets the effect's settings, or starts the loudness readings over.     |
 | Merging lanes | Parallel group header     | Flattens the group into its effects in series.                          |
-| Bin           | EQ band, Denoiser         | Deletes the selected band, or forgets the learned noise profile.        |
+| Bin           | Denoiser                  | Forgets the learned noise profile.                                      |
 | ● / ■         | Denoiser                  | Starts and stops learning the noise profile.                            |
-| Pin, pop-out  | Effect and group header   | Keeps a panel open in the side panel, or opens it in its own window.    |
+| Pop-out, pin  | Effect and group header   | Opens a panel in its own window, or pins it to the side panel.          |
 | Red ×         | Chain slots, panel header | Removes the effect or group (a group with its effects).                 |
-| Bypass        | Header, pop-out window    | Bypasses the whole rack, or the item shown in a pop-out window.         |
+| Small red ×   | EQ band chips             | Removes the band.                                                       |
+| Headphones    | EQ display, band chip     | Shows the band heard alone; click it to hear the whole EQ again.        |
+| Bypass        | Header, panel header      | Bypasses the whole rack, or the effect or group the panel shows.        |
+| Copy, paste   | Header                    | Copies the whole stack, and pastes it here or in another tab.           |
 | Note          | Header (demo only)        | Plays a local audio file instead of the demo track.                     |
 
 Toggles that set a parameter, such as Solo, Mute, Listen or Auto, keep their names.
+
+Copy takes the whole stack: every effect and group with its settings and on/off, the rack's own
+bypass and gains, the items pinned in the side panel with their order, whether the tab is being
+processed, and the view it is shown in. Paste replaces this tab's stack with it, starts or stops
+processing to match, and moves to that view: a stack copied in the side panel opens in this
+tab's side panel, one copied in a window of its own opens in one. A popup cannot be opened from
+a page, so a stack copied in the popup stays in the view it is pasted into. The copy stays in the extension's own storage, never the system clipboard, so it can be
+pasted in any tab, also after the browser restarts.
 
 ### Parallel groups
 
@@ -235,7 +253,7 @@ is not shown in demo mode.
 
 Every effect and group has an accent color for its chain slot, panel and graphs. Click the color
 dot in front of its name to pick another one from the palette, the color picker or a hex code;
-the ↺ button next to the default swatch restores the original. Colors belong to each item in the chain, so two equalizers
+the reset button next to the default swatch restores the original. Colors belong to each item in the chain, so two equalizers
 can have different colors, and they are saved with the rack and in presets.
 
 ### Pop-out windows
@@ -254,7 +272,7 @@ The side panel button in the rack header docks the tab's rack in Chrome's side p
 page. The panel belongs to that tab: it hides when you switch to another tab and comes back when
 you return. In a narrow panel the header keeps its two rows (with only the logo), controls wrap and the master meters move below the rack. The pop-out button in the panel moves the rack to a window and closes the panel.
 
-The pin button in an effect's or group's header keeps it open in the panel. Every item starts
+The pin button in an effect's or group's header pins it to the panel. Every item starts
 pinned, and so does each item you add; unpin the ones you want out of the way. Open panels follow
 the chain strip: left to right, and a parallel group before the effects of its branches, top to
 bottom. Each keeps its own height, also when it is the only one open, and the panel scrolls.
@@ -272,7 +290,12 @@ loaded from the popup; factory presets and presets without pins clear them.
 - **Knobs:** drag vertically (Shift for fine), mouse wheel, arrow keys; double-click resets;
   click the value to type one (`2.5k`, `-6`, …).
 - **EQ display:** double-click to add a band, drag a point's center for frequency/gain (Shift
-  locks gain) and its ring for Q, right-click to delete, Alt-click to toggle.
+  locks gain) and its ring for Q, double-click it for 0 dB and a Q of 1 at the same frequency,
+  Alt-click to turn it on or off. Right-click a point (or its
+  chip, or use **Listen**) to hear only the frequencies its band acts on; right-click it again
+  or away from the points for the whole EQ. The × on a band's chip removes it, and **+** adds a
+  band near the frequency last worked on, half an octave clear of the others. A new EQ starts
+  with four flat bells; saved racks and presets keep their own bands.
 - **Nodes:** many displays have nodes that set three things at once. Drag the center of a node
   to move it for two of them; drag its ring up or down, like a knob, for the third. The ring
   lights up under the pointer, fills a full circle at the maximum, and for settings that can go
@@ -313,7 +336,7 @@ loaded from the popup; factory presets and presets without pins clear them.
       the depth.
     - Pitch Shifter: sideways for the interval (in semitones, or hertz in frequency mode), up
       for the mix, ring for the feedback.
-    - Vinyl & Tape: sideways for the age, up for the saturation, ring for the noise.
+    - Vinyl & Tape: sideways for the age, up for the saturation, ring for the stereo width.
 - **Lines:** the dashed threshold, ceiling, target and limit lines can be dragged too. They
   light up when the pointer is over them, and drag the same way:
     - Compressor, Gate and Limiter: the threshold or ceiling line of the level history; the
@@ -392,7 +415,7 @@ Other scripts: `npm test` (Vitest DSP and state tests), `npm run check` (TypeScr
 is captured with the store screenshots by `npm run store:assets` from
 [`site/screenshot-rack.json`](site/screenshot-rack.json), and the modules that no longer fit it from
 [`site/extra-rack.json`](site/extra-rack.json) and
-[`site/special-rack.json`](site/special-rack.json) (see [`store/`](store/README.md)). `npm run site` builds it into `site-dist/`,
+[`site/effects-rack.json`](site/effects-rack.json) (see [`store/`](store/README.md)). `npm run site` builds it into `site-dist/`,
 including the in-browser demo (`vite build --mode demo`, the rack UI with relative URLs).
 `npm run site:preview` serves the result locally.
 
@@ -434,6 +457,10 @@ git push --follow-tags
 ```
 
 Running the workflow manually with “Submit for review” unchecked uploads a draft only.
+
+Until the tag is pushed, fixes can go into the release itself: `npm run amend-release` stages
+every change, amends the tagged commit and moves the tag to it (`-- --message-file <path>` gives
+the commit a new message). It refuses once the tag is on the remote; release again instead.
 
 ## Privacy
 

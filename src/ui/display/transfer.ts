@@ -1,4 +1,4 @@
-import { css } from '../graph';
+import { css, uiFont } from '../graph';
 
 /**
  * The scale of a square transfer curve (output level against input level, as on the compressor
@@ -45,7 +45,7 @@ export function drawTransferGrid(
     ctx.save();
     ctx.strokeStyle = css('--grid');
     ctx.fillStyle = css('--grid-label');
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
+    ctx.font = uiFont(10);
     ctx.lineWidth = 1;
     for (let db = first; db < 0; db += step) {
         const x = Math.round(scale.toX(db)) + 0.5;

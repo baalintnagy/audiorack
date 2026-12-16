@@ -937,13 +937,6 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         color: '#ff7a59',
         category: 'effect',
     },
-    filter: {
-        label: 'Filter',
-        short: 'FLT',
-        description: 'Resonant multimode filter with LFO',
-        color: '#3fe0c5',
-        category: 'effect',
-    },
     gate: {
         label: 'Gate',
         short: 'GATE',
@@ -1040,6 +1033,13 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         short: 'PHAS',
         description: 'Sweeping all-pass notches or a comb filter, with feedback and stereo LFO',
         color: '#f08bff',
+        category: 'special',
+    },
+    filter: {
+        label: 'Filter',
+        short: 'FLT',
+        description: 'Resonant multimode filter with LFO',
+        color: '#3fe0c5',
         category: 'special',
     },
     pitch: {

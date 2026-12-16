@@ -35,7 +35,6 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
 | Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling. |
 | Gate         | Noise gate with range, attack, hold, release, hysteresis and a sidechain high-pass; a transfer curve shows the hysteresis loop.        |
 | Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.  |
-| Filter       | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff.                                                       |
 | De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                     |
 | Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                    |
 | Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                            |
@@ -55,12 +54,12 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
     <tr>
         <td align="center">Saturator</td>
         <td align="center">Gate</td>
-        <td align="center">Filter</td>
+        <td align="center">Transient Shaper</td>
     </tr>
     <tr>
         <td><img src="site/images/saturator.jpg" alt="Saturator"></td>
         <td><img src="site/images/gate.jpg" alt="Gate"></td>
-        <td><img src="site/images/filter.jpg" alt="Filter"></td>
+        <td><img src="site/images/transient.jpg" alt="Transient Shaper"></td>
     </tr>
     <tr>
         <td align="center">De-esser</td>
@@ -74,12 +73,12 @@ effects, with a dark, analyzer-driven interface inspired by modern plug-in suite
     </tr>
     <tr>
         <td align="center">Bass Booster</td>
-        <td align="center">Transient Shaper</td>
+        <td></td>
         <td></td>
     </tr>
     <tr>
         <td><img src="site/images/bass-booster.jpg" alt="Bass Booster"></td>
-        <td><img src="site/images/transient.jpg" alt="Transient Shaper"></td>
+        <td></td>
         <td></td>
     </tr>
 </table>
@@ -94,6 +93,7 @@ Creative effects that add space, movement or character, in their own group of th
 | Filter Delay     | Three echoes, each with its own time, feedback, pan, level and a band-pass filter that shapes every repeat; ping-pong and tape-like drift, set per tap.                                                                                        |
 | Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a tone control. The voices glow with its output.                                                                                                         |
 | Phaser / Flanger | Swept all-pass notches (2–12 stages) or a swept comb filter, with feedback, stereo LFO offset and a live response display.                                                                                                                     |
+| Filter           | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff. Its sweep leaves a trail, an LFO scope shows the phase, and the cutoff glows with the sound left there.                                                       |
 | Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo spread.                                                                                 |
 | Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a tone control after the curve; 1×/2×/4× oversampling.                                                                                                            |
 | Vinyl & Tape     | Wow and flutter, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts and a head bump on tape. Clicks spark at the needle; dropouts darken the tape head.                                                         |
@@ -121,12 +121,12 @@ Creative effects that add space, movement or character, in their own group of th
     </tr>
     <tr>
         <td align="center">Vinyl &amp; Tape</td>
-        <td></td>
+        <td align="center">Filter</td>
         <td></td>
     </tr>
     <tr>
         <td><img src="site/images/vinyl-tape.jpg" alt="Vinyl and Tape"></td>
-        <td></td>
+        <td><img src="site/images/filter.jpg" alt="Filter"></td>
         <td></td>
     </tr>
 </table>

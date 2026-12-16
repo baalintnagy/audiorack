@@ -10,7 +10,7 @@ import {
 } from '../src/dsp/biquad';
 import { MultibandSplitter } from '../src/dsp/crossover';
 import { eqResponseDb } from '../src/dsp/eq';
-import { FilterKernel, filterCoefficients } from '../src/dsp/kernels/filter';
+import { FILTER_READINGS, FilterKernel, filterCoefficients } from '../src/dsp/kernels/filter';
 import { defaultEqBand, defaultParams, type FilterParams } from '../src/shared/effects';
 import { SAMPLE_RATE, db, noise, processStereo, rms, sine } from './helpers';
 
@@ -140,5 +140,17 @@ describe('filter', () => {
             cutoffs.add(kernel.takeMeters()[0]);
         });
         expect(cutoffs.size).toBeGreaterThan(10);
+    });
+
+    it('reports the LFO phase and the level it leaves at the cutoff', () => {
+        const kernel = filter({ mode: 'lowpass', cutoff: 1000, lfoDepth: 1, lfoRate: 2 });
+        const atCutoff = sine(1000, 0.25, 0.5);
+        processStereo(atCutoff, atCutoff, (l, r, frames) => kernel.process(l, r, frames));
+        const [, phase, level] = kernel.takeMeters();
+        expect(phase).toBeCloseTo(0.5, 1);
+        expect(level).toBeGreaterThan(0.05);
+        const far = sine(8000, 0.25, 0.5);
+        processStereo(far, far, (l, r, frames) => kernel.process(l, r, frames));
+        expect(kernel.takeMeters()[FILTER_READINGS.atCutoff]).toBeLessThan(level / 4);
     });
 });

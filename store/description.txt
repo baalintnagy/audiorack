@@ -13,7 +13,7 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Your colors: give every effect in the chain an accent color of its own.
 • Global bypass for instant before/after comparison, plus input and output gain with level meters.
 
-★ THIRTEEN EFFECTS
+★ TWELVE EFFECTS
 • Equalizer: up to 12 bands (bell, shelves, notch, band pass and 12–48 dB/oct cuts), dragged right on top of a live spectrum, with a ring on each point for its width.
 • Compressor: soft knee, peak or RMS detection, sidechain high-pass, auto makeup and a parallel mix knob, with a transfer curve and gain-reduction history.
 • Limiter: a lookahead brickwall that keeps the output under the ceiling you set.
@@ -22,17 +22,17 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Saturator: adds warmth, grit or edge in up to four bands, each with its own curve (tube, tape, soft or hard clipping, wavefolding or a rectifier), drive, dynamics, tone, mix and level. Oversampling keeps the added harmonics free of aliasing.
 • Gate: silences hum and hiss between phrases or tightens drums, with hold, hysteresis, a sidechain filter and a transfer curve that shows where it opens and closes.
 • Transient Shaper: punches up drums or softens them and lengthens or shortens their tails, at any level, with a focus filter, mix and clipper, and a display that shows a hit before and after.
-• Filter: resonant low pass, high pass, band pass or notch, with drive and a sweeping LFO.
 • De-esser: softens harsh “s” sounds in speech and vocals, with a listen mode.
 • Denoiser: reduces steady noise such as hiss, hum and fans. Let it follow the noise floor by itself, or play a few seconds of noise alone, press the learn button (●) and it removes exactly that profile. Listen mode lets you hear what it takes out.
 • Utility: pan, stereo width, gain, mute and per-channel polarity, with a loudness bar.
 • Bass Booster: a low boost plus generated harmonics, so bass comes through even on small speakers.
 
-★ SEVEN SPECIAL EFFECTS
+★ EIGHT SPECIAL EFFECTS
 • Reverb: an algorithmic room from booth to hall, with predelay, early reflections, a tail whose lows, mids and highs decay at their own rates, and freeze.
 • Filter Delay: three echoes, each with its own time, feedback, pan, level, drift and a band-pass filter on every repeat; ping-pong.
 • Chorus: one to four voices spread across the stereo field, with feedback and tone.
 • Phaser / Flanger: 2 to 12 swept all-pass stages or a flanger, with feedback and a stereo sweep, on a live response display.
+• Filter: resonant low pass, high pass, band pass or notch, with drive and a sweeping LFO whose trail and phase you can watch.
 • Pitch Shifter: transpose by semitones and cents, or shift every frequency by a fixed number of hertz.
 • Distortion: overdrive, distortion, fuzz or bit crusher, with bias, tone and oversampling.
 • Vinyl & Tape: wow, flutter, saturation, worn bandwidth, hiss, rumble, crackle or tape dropouts.

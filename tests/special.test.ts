@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DelayLine } from '../src/dsp/delay';
+import { Phasor } from '../src/dsp/phasor';
 import { createKernel } from '../src/dsp/kernels';
 import { chorusVoiceDelay } from '../src/dsp/kernels/chorus';
 import { distort, distortionMakeup } from '../src/dsp/kernels/distortion';
@@ -61,6 +62,26 @@ function magnitudeAt(signal: Float32Array, frequency: number, from = 0): number 
     }
     return (2 * Math.hypot(re, im)) / (signal.length - from);
 }
+
+describe('phasor', () => {
+    it('follows Math.sin and Math.cos over a long block', () => {
+        const phasor = new Phasor();
+        const phase = 0.37;
+        const step = 7.3 / SAMPLE_RATE;
+        phasor.start(phase, step);
+        let error = 0;
+        for (let i = 1; i <= 4096; i++) {
+            phasor.advance();
+            const angle = 2 * Math.PI * (phase + step * i);
+            error = Math.max(
+                error,
+                Math.abs(phasor.sin - Math.sin(angle)),
+                Math.abs(phasor.cos - Math.cos(angle)),
+            );
+        }
+        expect(error).toBeLessThan(1e-12);
+    });
+});
 
 describe('delay line', () => {
     it('reads whole and fractional delays', () => {

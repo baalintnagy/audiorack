@@ -1,6 +1,7 @@
 import type { DelayParams, DelayTap } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients, type BiquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
+import { Phasor } from '../phasor';
 import { Smoother, dbToGain, gainToDb, panGains } from '../util';
 import type { Kernel } from './kernel';
 
@@ -47,13 +48,18 @@ class Tap {
     readonly drift: Smoother;
     peak = 0;
 
-    /** The offsets start the tap's wobble on its own phase, so the taps drift apart. */
-    constructor(
-        maxDelay: number,
-        sampleRate: number,
-        readonly driftOffset: number,
-        readonly flutterOffset: number,
-    ) {
+    /** The sine and cosine of the tap's offsets, which turn the shared wobble to its own phase. */
+    readonly driftSin: number;
+    readonly driftCos: number;
+    readonly flutterSin: number;
+    readonly flutterCos: number;
+
+    /** The offsets, in cycles, start the tap's wobble on its own phase, so the taps drift apart. */
+    constructor(maxDelay: number, sampleRate: number, driftOffset: number, flutterOffset: number) {
+        this.driftSin = Math.sin(2 * Math.PI * driftOffset);
+        this.driftCos = Math.cos(2 * Math.PI * driftOffset);
+        this.flutterSin = Math.sin(2 * Math.PI * flutterOffset);
+        this.flutterCos = Math.cos(2 * Math.PI * flutterOffset);
         this.near = new DelayLine(maxDelay);
         this.far = new DelayLine(maxDelay);
         // Time changes glide like a tape delay's, bending the pitch of the repeats.
@@ -85,6 +91,8 @@ export class DelayKernel implements Kernel<DelayParams> {
     private params?: DelayParams;
     private driftPhase = 0;
     private flutterPhase = 0;
+    private readonly drift = new Phasor();
+    private readonly flutter = new Phasor();
 
     constructor(private readonly sampleRate: number) {
         const maxDelay = ((MAX_DELAY_MS + DRIFT_MS * 2 * MAX_TAP_DRIFT) * sampleRate) / 1000;
@@ -124,14 +132,22 @@ export class DelayKernel implements Kernel<DelayParams> {
         const driftDepth = ((p.modulation / 100) * DRIFT_MS * this.sampleRate) / 1000;
         const driftStep = DRIFT_RATE / this.sampleRate;
         const flutterStep = FLUTTER_RATE / this.sampleRate;
+        const drifting = driftDepth > 0;
+        const drift = this.drift;
+        const flutter = this.flutter;
+        if (drifting) {
+            drift.start(this.driftPhase, driftStep);
+            flutter.start(this.flutterPhase, flutterStep);
+            this.driftPhase = (this.driftPhase + driftStep * frames) % 1;
+            this.flutterPhase = (this.flutterPhase + flutterStep * frames) % 1;
+        }
         for (let i = 0; i < frames; i++) {
             const dryLeft = left[i];
             const dryRight = right[i];
             const input = (dryLeft + dryRight) * 0.5;
-            const drifting = driftDepth > 0;
             if (drifting) {
-                this.driftPhase = (this.driftPhase + driftStep) % 1;
-                this.flutterPhase = (this.flutterPhase + flutterStep) % 1;
+                drift.advance();
+                flutter.advance();
             }
             let wetLeft = 0;
             let wetRight = 0;
@@ -141,12 +157,9 @@ export class DelayKernel implements Kernel<DelayParams> {
                 let time = tap.time.next();
                 if (drifting && tapDrift > 0) {
                     // Each tap wobbles on its own phase, by its share of the global drift.
-                    time +=
-                        driftDepth *
-                        tapDrift *
-                        (1 +
-                            0.8 * Math.sin(2 * Math.PI * (this.driftPhase + tap.driftOffset)) +
-                            0.2 * Math.sin(2 * Math.PI * (this.flutterPhase + tap.flutterOffset)));
+                    const slow = drift.sin * tap.driftCos + drift.cos * tap.driftSin;
+                    const fast = flutter.sin * tap.flutterCos + flutter.cos * tap.flutterSin;
+                    time += driftDepth * tapDrift * (1 + 0.8 * slow + 0.2 * fast);
                 }
                 const feedback = tap.feedback.next();
                 const level = tap.level.next();

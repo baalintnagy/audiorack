@@ -5,6 +5,7 @@ import {
     biquadCoefficients,
     type BiquadCoefficients,
 } from '../biquad';
+import { Phasor } from '../phasor';
 import { DelayLine } from '../delay';
 import { Smoother } from '../util';
 import type { Kernel } from './kernel';
@@ -113,6 +114,8 @@ export class VinylKernel implements Kernel<VinylParams> {
     private params?: VinylParams;
     private wowPhase = 0;
     private flutterPhase = 0;
+    private readonly wowLfo = new Phasor();
+    private readonly flutterLfo = new Phasor();
     private dropoutLeft = 0;
     private popEnvelope = 0;
     /** Clicks and pops since the display last looked. */
@@ -170,16 +173,21 @@ export class VinylKernel implements Kernel<VinylParams> {
         const clickDecay = Math.exp(-1 / (0.00025 * sampleRate));
         const popDecay = Math.exp(-1 / (0.0025 * sampleRate));
         const startDelay = this.delay;
+        const wowLfo = this.wowLfo;
+        const flutterLfo = this.flutterLfo;
+        wowLfo.start(this.wowPhase, wowRate / sampleRate);
+        flutterLfo.start(this.flutterPhase, flutterRate / sampleRate);
+        this.wowPhase = (this.wowPhase + (wowRate / sampleRate) * frames) % 1;
+        this.flutterPhase = (this.flutterPhase + (flutterRate / sampleRate) * frames) % 1;
         for (let i = 0; i < frames; i++) {
-            this.wowPhase = (this.wowPhase + wowRate / sampleRate) % 1;
-            this.flutterPhase = (this.flutterPhase + flutterRate / sampleRate) % 1;
+            wowLfo.advance();
+            flutterLfo.advance();
+            // The record's second harmonic: sin 2θ = 2 sin θ cos θ.
             const wow = tape
-                ? 0.6 * this.wowDrift.next(wowRate / sampleRate) +
-                  0.4 * Math.sin(2 * Math.PI * this.wowPhase)
-                : Math.sin(2 * Math.PI * this.wowPhase) +
-                  0.15 * Math.sin(4 * Math.PI * this.wowPhase);
+                ? 0.6 * this.wowDrift.next(wowRate / sampleRate) + 0.4 * wowLfo.sin
+                : wowLfo.sin + 0.3 * wowLfo.sin * wowLfo.cos;
             const flutter =
-                0.7 * Math.sin(2 * Math.PI * this.flutterPhase) +
+                0.7 * flutterLfo.sin +
                 0.3 * this.flutterDrift.next((flutterRate * 1.7) / sampleRate);
             const delay = base + wowSwing * wow + flutterSwing * flutter;
             this.delay = delay;

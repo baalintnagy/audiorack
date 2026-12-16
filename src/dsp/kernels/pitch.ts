@@ -1,5 +1,6 @@
 import type { PitchParams } from '../../shared/effects';
 import { DelayLine, MIN_FRACTIONAL_DELAY } from '../delay';
+import { Phasor } from '../phasor';
 import { Smoother } from '../util';
 import type { Kernel } from './kernel';
 
@@ -67,16 +68,23 @@ class FrequencyShifter {
     private readonly inPhase = new AllpassChain(HILBERT_A);
     private readonly quadrature = new AllpassChain(HILBERT_B);
     private delayed = 0;
-    phase = 0;
+    private readonly carrier = new Phasor();
+    private phase = 0;
 
-    tick(x: number, step: number): number {
+    /** Sets the shift for the coming block, of `frames` samples, in cycles per sample. */
+    start(step: number, frames: number) {
+        this.carrier.start(this.phase, step);
+        const phase = this.phase + step * frames;
+        this.phase = phase - Math.floor(phase);
+    }
+
+    tick(x: number): number {
         const i = this.inPhase.tick(x);
         const q = this.delayed;
         this.delayed = this.quadrature.tick(x);
-        this.phase += step;
-        this.phase -= Math.floor(this.phase);
-        const angle = 2 * Math.PI * this.phase;
-        return i * Math.cos(angle) + q * Math.sin(angle);
+        const carrier = this.carrier;
+        carrier.advance();
+        return i * carrier.cos + q * carrier.sin;
     }
 
     reset() {
@@ -108,11 +116,12 @@ class GrainShifter {
         this.phase += (1 - ratio) / window;
         this.phase -= Math.floor(this.phase);
         const second = (this.phase + 0.5) % 1;
-        const a = Math.sin(Math.PI * this.phase);
-        const b = Math.sin(Math.PI * second);
+        // Half a window apart, the second head's sin² window is the first's cos²: 1 − sin².
+        const sine = Math.sin(Math.PI * this.phase);
+        const fade = sine * sine;
         return (
-            this.line.read(MIN_FRACTIONAL_DELAY + this.phase * window) * a * a +
-            this.line.read(MIN_FRACTIONAL_DELAY + second * window) * b * b
+            this.line.read(MIN_FRACTIONAL_DELAY + this.phase * window) * fade +
+            this.line.read(MIN_FRACTIONAL_DELAY + second * window) * (1 - fade)
         );
     }
 
@@ -180,13 +189,15 @@ export class PitchKernel implements Kernel<PitchParams> {
         }
         const step = p.shiftHz / this.sampleRate;
         const stepRight = step * (1 - (2 * p.spread) / 100);
+        this.shifters[0].start(step, frames);
+        this.shifters[1].start(stepRight, frames);
         for (let i = 0; i < frames; i++) {
             const mix = this.mix.next();
             for (let channel = 0; channel < 2; channel++) {
                 const buffer = channel === 0 ? left : right;
                 const dry = buffer[i];
                 const input = dry + Math.tanh(this.last[channel] * feedback);
-                const wet = this.shifters[channel].tick(input, channel === 0 ? step : stepRight);
+                const wet = this.shifters[channel].tick(input);
                 this.last[channel] = wet;
                 buffer[i] = dry * (1 - mix) + wet * mix;
             }

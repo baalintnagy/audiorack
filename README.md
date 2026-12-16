@@ -197,7 +197,7 @@ Toggles that set a parameter, such as Solo, Mute, Listen or Auto, keep their nam
 
 ![A parallel group's mixer](site/images/parallel.jpg)
 
-Add **Parallel** from the **+** menu to split the signal into two to four branches. Every branch
+Add **Parallel** from the **+** menu to split the signal into two to twelve branches. Every branch
 receives the same input, runs its own serial chain and is summed back; an empty branch carries
 the dry signal (a compressor next to it gives parallel compression). Selecting the group shows a
 small mixer: per branch a fader with a post-fader meter, pan, mute, solo and polarity invert, plus

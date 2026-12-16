@@ -3,6 +3,7 @@ import { RackRouting } from '../src/offscreen/routing';
 import { allEffects, countEffects, countGroups } from '../src/shared/chain';
 import {
     EFFECT_TYPES,
+    MAX_BRANCHES,
     MIN_BRANCHES,
     SPECS,
     createBranch,
@@ -106,6 +107,19 @@ describe('spectrum reduction', () => {
 });
 
 describe('parallel rack state', () => {
+    it('keeps up to twelve branches and drops the rest', () => {
+        const group = (count: number) =>
+            normalizeRack({
+                version: 2,
+                chain: [{ type: 'parallel', branches: Array.from({ length: count }, () => ({})) }],
+            }).chain[0];
+        expect(MAX_BRANCHES).toBe(12);
+        const full = group(12);
+        const over = group(13);
+        expect(full.type === 'parallel' && full.branches).toHaveLength(12);
+        expect(over.type === 'parallel' && over.branches).toHaveLength(12);
+    });
+
     it('normalizes groups, pads branches and keeps version 1 racks loading', () => {
         const rack = normalizeRack({
             version: 1,

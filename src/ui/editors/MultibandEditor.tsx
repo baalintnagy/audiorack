@@ -12,11 +12,13 @@ import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { BandStrip } from './BandStrip';
 import {
+    bandAtEvent,
     bandEdges,
     bandHandle,
     bandLabel,
     drawBandNodes,
     drawCrossovers,
+    toggleSoloOnly,
     type BandNode,
 } from './bandDisplay';
 import { BAND_COLORS, type EditorProps } from './types';
@@ -71,6 +73,10 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
             `${y.toFixed(1)} dB · ${x >= SPECS.ratio.max ? '∞' : x.toFixed(1)}:1 · makeup ${ring > 0 ? '+' : ''}${ring.toFixed(1)}`,
     };
     const tint = (index: number) => BAND_COLORS[(index + 4) % BAND_COLORS.length];
+    const listen = (index: number) => {
+        setSelected(index);
+        setParams({ bands: toggleSoloOnly(p.bands, index) });
+    };
 
     const { handlers: pointer, hot } = useCanvasDrag((point) =>
         bandHandle({
@@ -85,9 +91,14 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
     const ref = useCanvas(
         ({ ctx, width: w, height, telemetry, live }) => {
             const edges = bandEdges(p.crossovers, w);
-            p.bands.forEach((_, index) => {
+            const soloed = p.bands.some((item) => item.solo);
+            p.bands.forEach((item, index) => {
                 const tint = BAND_COLORS[(index + 4) % BAND_COLORS.length];
-                ctx.fillStyle = withAlpha(tint, index === bandIndex ? 0.16 : 0.06);
+                const silenced = item.mute || (soloed && !item.solo);
+                ctx.fillStyle = withAlpha(
+                    tint,
+                    silenced ? 0.02 : index === bandIndex ? 0.16 : 0.06,
+                );
                 ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
             });
             drawGrid(ctx, w, height);
@@ -135,7 +146,11 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                     ref={ref}
                     className="display-canvas interactive"
                     {...pointer}
-                    title="Drag crossover handles · drag a band's node up for the threshold, sideways for the ratio · wheel for makeup · click a band to edit it"
+                    onContextMenu={(event) => {
+                        event.preventDefault();
+                        listen(bandAtEvent(event, p.crossovers));
+                    }}
+                    title="Drag crossover handles · drag a band's node up for the threshold, sideways for the ratio · wheel for makeup · click a band to edit it · right-click it to hear it alone"
                 />
             </div>
             <BandStrip
@@ -144,6 +159,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                 onSelect={setSelected}
                 tint={tint}
                 counts={[2, 3, 4]}
+                onListen={listen}
                 onCount={(value) => {
                     setParams(withBandCount(p, value));
                     setSelected((current) => Math.min(current, value - 1));
@@ -188,6 +204,9 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                             active={band.solo}
                             onChange={(solo) => updateBand(bandIndex, { solo })}
                             color="#ffd84f"
+                            title={
+                                'Hear only the soloed bands\nOr right-click a band to hear it alone'
+                            }
                         >
                             Solo
                         </Toggle>

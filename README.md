@@ -237,7 +237,8 @@ serial chain, summed back afterwards. Any parallel group of up to six branches c
 all-pass compensation, so with empty branches at 0 dB the sum is the input with a flat response.
 Above the mixer, a band display shows the group's input and output spectra with draggable
 crossovers; each band glows with its level, and its node sets the branch's level (up), pan
-(across) and width (wheel). Adding a band splits the widest one; removing one hands its range to a
+(across) and width (wheel). Right-click a band to hear it alone, and again to hear them all.
+Adding a band splits the widest one; removing one hands its range to a
 neighbour. Empty lanes in the chain show their frequency range.
 
 ### Per-tab racks
@@ -341,7 +342,8 @@ loaded from the popup; factory presets and presets without pins clear them.
   light up when the pointer is over them, and drag the same way:
     - Compressor, Gate and Limiter: the threshold or ceiling line of the level history; the
       compressor's curve above the threshold for the ratio.
-    - Multiband and Saturator: the crossover handles; click a band to edit it. The saturator's
+    - Multiband and Saturator: the crossover handles; click a band to edit it. In the multiband,
+      right-click a band (or its chip) to hear it alone. The saturator's
       curve plot drags the drive.
     - Denoiser: the dashed line for the largest reduction and the pass curve above the noise
       floor for the threshold.

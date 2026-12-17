@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import { CROSSOVER_MIN_GAP as MIN_GAP, SPECS, type NumberSpec } from '../../shared/effects';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
@@ -76,6 +77,23 @@ export function drawCrossovers(
 
 export function bandEdges(crossovers: number[], width: number): number[] {
     return [20, ...crossovers, 20000].map((frequency) => frequencyToX(frequency, width));
+}
+
+/** The band under the pointer of `event` on a band display's canvas. */
+export function bandAtEvent(event: MouseEvent<HTMLCanvasElement>, crossovers: number[]): number {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const above = bandEdges(crossovers, rect.width).findIndex((edge, at) => at > 0 && x < edge);
+    return above < 0 ? crossovers.length : above - 1;
+}
+
+/**
+ * Listening to one band alone: solos only band `index`, or lifts every solo when it is already
+ * the only band soloed.
+ */
+export function toggleSoloOnly<T extends { solo: boolean }>(bands: T[], index: number): T[] {
+    const alone = bands.every((band, at) => band.solo === (at === index));
+    return bands.map((band, at) => ({ ...band, solo: !alone && at === index }));
 }
 
 function nodeX(spec: NumberSpec, value: number, left: number, right: number): number {

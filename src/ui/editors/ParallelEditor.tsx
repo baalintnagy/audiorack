@@ -18,10 +18,18 @@ import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';
 import { useCanvasDrag } from '../display/pointer';
 import { branchName, formatBandRange } from '../format';
-import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
+import { drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { bandEdges, bandHandle, drawBandNodes, drawCrossovers, type BandNode } from './bandDisplay';
+import {
+    bandAtEvent,
+    bandEdges,
+    bandHandle,
+    drawBandNodes,
+    drawCrossovers,
+    toggleSoloOnly,
+    type BandNode,
+} from './bandDisplay';
 import { levelShare } from './effectDisplay';
 import { BAND_COLORS } from './types';
 
@@ -125,7 +133,11 @@ function ChannelStrip({
                         active={branch.solo}
                         onChange={(solo) => onChange({ solo })}
                         color={SOLO_COLOR}
-                        title="Solo: hear only soloed branches"
+                        title={
+                            group.crossovers
+                                ? 'Solo: hear only soloed bands\nOr right-click a band in the display to hear it alone'
+                                : 'Solo: hear only soloed branches'
+                        }
                     >
                         S
                     </Toggle>
@@ -201,12 +213,14 @@ function BandSplitDisplay({
     const ref = useCanvas(
         ({ ctx, width, height, telemetry }) => {
             const edges = bandEdges(crossovers, width);
+            const soloed = group.branches.some((branch) => branch.solo);
             group.branches.forEach((branch, index) => {
                 const levels = groupLevels(telemetry, group.id, index);
                 const level = Math.max(levels.rms[0], levels.rms[1]);
                 const glow = 0.05 + 0.22 * levelShare(level, GLOW_FLOOR_DB);
                 const alpha = index === selected ? glow + 0.08 : glow;
-                ctx.fillStyle = withAlpha(tint(index), branch.mute ? 0.03 : alpha);
+                const silenced = branch.mute || (soloed && !branch.solo);
+                ctx.fillStyle = withAlpha(tint(index), silenced ? 0.03 : alpha);
                 ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
             });
             drawGrid(ctx, width, height);
@@ -216,11 +230,8 @@ function BandSplitDisplay({
             group.branches.forEach((branch, index) => {
                 const middle = (edges[index] + edges[index + 1]) / 2;
                 ctx.fillStyle = tint(index);
-                ctx.fillText(branchName(index), middle, height - 18);
-                if (branch.mute) {
-                    ctx.fillStyle = css('--grid-label');
-                    ctx.fillText('MUTED', middle, height - 32);
-                }
+                const state = branch.mute ? ' · MUTED' : branch.solo ? ' · SOLO' : '';
+                ctx.fillText(`${branchName(index)}${state}`, middle, height - 18);
             });
             ctx.textAlign = 'start';
             drawBandNodes(ctx, nodes, edges, height, selected, tint, hot);
@@ -234,7 +245,16 @@ function BandSplitDisplay({
                 ref={ref}
                 className="display-canvas interactive"
                 {...pointer}
-                title="Drag crossover handles · drag a band's node up for its level, sideways for its pan · wheel for its width · click a band to select it"
+                onContextMenu={(event) => {
+                    event.preventDefault();
+                    const index = bandAtEvent(event, crossovers);
+                    onSelect(index);
+                    update((previous) => ({
+                        ...previous,
+                        branches: toggleSoloOnly(previous.branches, index),
+                    }));
+                }}
+                title="Drag crossover handles · drag a band's node up for its level, sideways for its pan · wheel for its width · click a band to select it · right-click it to hear it alone"
             />
         </div>
     );

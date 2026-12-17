@@ -7,7 +7,12 @@ import { midiNote, plotHeight, scaleToFrequency, scaleToX } from '../src/ui/disp
 import { nodeHandle, type ControlNode } from '../src/ui/display/node';
 import { type CanvasPoint } from '../src/ui/display/pointer';
 import { frequencyToX } from '../src/ui/graph';
-import { bandHandle, type BandNode, type NodeValue } from '../src/ui/editors/bandDisplay';
+import {
+    bandHandle,
+    toggleSoloOnly,
+    type BandNode,
+    type NodeValue,
+} from '../src/ui/editors/bandDisplay';
 import { gateCurveMin } from '../src/ui/editors/GateEditor';
 import { traceSpan } from '../src/ui/editors/vinylTrace';
 import { toNormalized } from '../src/ui/format';
@@ -401,5 +406,25 @@ describe('vinyl pitch trace', () => {
         expect(traceSpan({ ...base, warp: 30 })).toBe(120);
         expect(traceSpan({ ...base, warp: 50 })).toBe(250);
         expect(traceSpan({ ...base, wow: 100, flutter: 100, warp: 100 })).toBe(500);
+    });
+});
+
+describe('listening to one band', () => {
+    const solos = (bands: { solo: boolean }[]) => bands.map((band) => band.solo);
+    const bands = (...solo: boolean[]) => solo.map((value) => ({ solo: value, mute: false }));
+
+    it('solos only the band, then lifts every solo', () => {
+        expect(solos(toggleSoloOnly(bands(false, false, false), 1))).toEqual([false, true, false]);
+        expect(solos(toggleSoloOnly(bands(false, true, false), 1))).toEqual([false, false, false]);
+    });
+
+    it('moves a solo shared with other bands to the band alone', () => {
+        expect(solos(toggleSoloOnly(bands(true, true, false), 1))).toEqual([false, true, false]);
+        expect(solos(toggleSoloOnly(bands(true, false, false), 2))).toEqual([false, false, true]);
+    });
+
+    it('keeps every other setting of a band', () => {
+        const [first] = toggleSoloOnly([{ solo: false, mute: true }], 0);
+        expect(first).toEqual({ solo: true, mute: true });
     });
 });

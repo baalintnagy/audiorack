@@ -19,6 +19,7 @@ export function BandStrip({
     tint,
     counts,
     onCount,
+    onListen,
     color,
 }: {
     bands: BandFlags[];
@@ -28,6 +29,8 @@ export function BandStrip({
     /** The band counts offered. */
     counts: number[];
     onCount: (count: number) => void;
+    /** Right-clicking a chip listens to its band alone. */
+    onListen?: (index: number) => void;
     color: string;
 }) {
     return (
@@ -38,6 +41,13 @@ export function BandStrip({
                     color={tint(index)}
                     selected={index === selected}
                     onClick={() => onSelect(index)}
+                    onContextMenu={
+                        onListen &&
+                        ((event) => {
+                            event.preventDefault();
+                            onListen(index);
+                        })
+                    }
                 >
                     <span>{bandLabel(index, bands.length)}</span>
                     {band.solo && <span className="badge">S</span>}

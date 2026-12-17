@@ -80,9 +80,12 @@ describe('effect kernels', () => {
         const { output, kernel } = run('multiband', { bands }, low);
         expect(db(rms(output[0], 14400) / rms(low, 14400))).toBeLessThan(-10);
         const meters = kernel.takeMeters?.() ?? [];
-        expect(meters).toHaveLength(4);
+        // The reduction of each band, then its output level.
+        expect(meters).toHaveLength(8);
         expect(meters[0]).toBeGreaterThan(10);
         expect(meters[3]).toBe(0);
+        expect(meters[4]).toBeGreaterThan(-30);
+        expect(meters[7]).toBeLessThan(meters[4] - 30);
     });
 
     it('mutes non-soloed multiband bands', () => {

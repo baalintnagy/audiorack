@@ -59,7 +59,7 @@ export function RemoveButton({
             title={hint ?? label}
             onClick={onClick}
         >
-            <CloseIcon />
+            <CloseIcon box={18} />
         </button>
     );
 }
@@ -79,6 +79,7 @@ export function BandChip({
     onClick,
     onContextMenu,
     remove,
+    picker,
     children,
 }: {
     color: string;
@@ -92,6 +93,8 @@ export function BandChip({
     onContextMenu?: ButtonHTMLAttributes<HTMLButtonElement>['onContextMenu'];
     /** With it, a small red cross at the chip's end removes the band. */
     remove?: { label: string; onClick: () => void };
+    /** A color picker at the chip's start, for the band's color; it shows `number` itself. */
+    picker?: ReactNode;
     children: ReactNode;
 }) {
     const chip = (
@@ -102,27 +105,32 @@ export function BandChip({
             onClick={onClick}
             onContextMenu={onContextMenu}
         >
-            {number !== undefined && <span className="band-chip-index">{number}</span>}
+            {number !== undefined && !picker && <span className="band-chip-index">{number}</span>}
             {children}
             {detail !== undefined && <span className="band-chip-frequency">{detail}</span>}
             {listening && <HeadphonesIcon />}
         </button>
     );
-    if (!remove) {
+    if (!remove && !picker) {
         return chip;
     }
     return (
-        <span className="band-chip-item">
+        <span
+            className={`band-chip-item ${picker ? 'with-picker' : ''} ${remove ? 'with-remove' : ''}`}
+        >
             {chip}
-            <button
-                type="button"
-                className="slot-remove band-chip-remove"
-                aria-label={remove.label}
-                title={remove.label}
-                onClick={remove.onClick}
-            >
-                <CloseIcon />
-            </button>
+            {picker && <span className="band-chip-picker">{picker}</span>}
+            {remove && (
+                <button
+                    type="button"
+                    className="slot-remove band-chip-remove"
+                    aria-label={remove.label}
+                    title={remove.label}
+                    onClick={remove.onClick}
+                >
+                    <CloseIcon box={16} />
+                </button>
+            )}
         </span>
     );
 }
@@ -244,12 +252,12 @@ export function PowerIcon() {
 /** A chevron pointing left, or right when `right` is set. */
 export function ChevronIcon({ right = false }: { right?: boolean }) {
     return (
-        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
             <path
                 d={right ? 'M6 3l5 5-5 5' : 'M10 3 5 8l5 5'}
                 fill="none"
                 stroke="currentColor"
-                strokeWidth="1.8"
+                strokeWidth="2.8"
                 strokeLinecap="round"
                 strokeLinejoin="round"
             />
@@ -308,9 +316,19 @@ export function FileArrowIcon({ up = false }: { up?: boolean }) {
  * A remove cross, drawn rather than typed: a text "×" sits on the font's baseline and is never
  * quite centered, while these two strokes cross at the middle of their box.
  */
-export function CloseIcon({ size = 10 }: { size?: number }) {
+/**
+ * A cross `size` pixels wide. With `box`, the icon fills a square that large with the cross in its
+ * middle, so it stays centered in a button of that size at any display scale.
+ */
+export function CloseIcon({ size = 10, box = size }: { size?: number; box?: number }) {
+    const half = (8 * box) / size;
     return (
-        <svg viewBox="0 0 16 16" width={size} height={size} aria-hidden="true">
+        <svg
+            viewBox={`${8 - half} ${8 - half} ${2 * half} ${2 * half}`}
+            width={box}
+            height={box}
+            aria-hidden="true"
+        >
             <path
                 d="M3.5 3.5l9 9M12.5 3.5l-9 9"
                 fill="none"
@@ -617,17 +635,25 @@ export function AudioFileIcon() {
 
 export function ControlGroup({
     title,
+    aside,
     className,
     children,
 }: {
     title?: string;
+    /** Shown before the title, such as a color picker. */
+    aside?: ReactNode;
     /** `subpanel` nests the group inside another one. */
     className?: string;
     children: ReactNode;
 }) {
     return (
         <div className={className ? `control-group ${className}` : 'control-group'}>
-            {title && <div className="control-group-title">{title}</div>}
+            {title && (
+                <div className="control-group-title">
+                    {aside}
+                    <span>{title}</span>
+                </div>
+            )}
             <div className="control-group-body">{children}</div>
         </div>
     );

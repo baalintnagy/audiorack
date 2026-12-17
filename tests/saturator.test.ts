@@ -194,6 +194,20 @@ describe('saturator', () => {
         expect(db(rms(high, 6000) / 0.8)).toBeLessThan(-60);
     });
 
+    it("reports each band's output level after its heat, silent while muted", () => {
+        const kernel = saturator({
+            crossovers: [2000],
+            bands: [defaultSaturatorBand(), defaultSaturatorBand({ mute: true })],
+        });
+        run(kernel, sine(200, 0.25, 0.5));
+        const meters = kernel.takeMeters?.() ?? [];
+        expect(meters).toHaveLength(4);
+        // The low band carries the tone at about its own level; the muted band nothing.
+        expect(meters[2]).toBeGreaterThan(db(0.5) - 1.5);
+        expect(meters[2]).toBeLessThan(db(0.5) + 1.5);
+        expect(meters[3]).toBeLessThan(-100);
+    });
+
     it('plays only soloed bands', () => {
         const kernel = saturator({
             crossovers: [1000],

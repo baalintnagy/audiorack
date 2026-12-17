@@ -48,6 +48,8 @@ export interface PanelReorder {
 export type PanelPlacement =
     | {
           kind: 'rack';
+          /** Selects the item when the panel is used, among several panels open at once. */
+          onSelect?: () => void;
           onPopOut?: () => void;
           pin?: { pinned: boolean; onToggle: () => void };
           reorder?: PanelReorder;
@@ -65,6 +67,7 @@ function PanelToggle({
     label,
     hint,
     tint,
+    className,
     children,
 }: {
     pressed: boolean;
@@ -72,6 +75,7 @@ function PanelToggle({
     label: string;
     hint?: string;
     tint?: string;
+    className?: string;
     children: ReactNode;
 }) {
     if (tint) {
@@ -82,7 +86,7 @@ function PanelToggle({
                 color={tint}
                 label={label}
                 title={hint}
-                className="small"
+                className={className ? `small ${className}` : 'small'}
             >
                 {children}
             </Toggle>
@@ -116,6 +120,7 @@ function WindowControls({
             pressed={item.bypass}
             onChange={() => actions.toggleBypass(item.id)}
             tint="#ff5e7a"
+            className="danger-toggle"
             label="Bypass"
             hint={`${turnOnOff('Bypass', item.bypass)}\nCompare with the signal skipping this item`}
         >
@@ -147,7 +152,7 @@ function WindowControls({
                 hint={`Remove ${itemInfo(item).label} from the rack`}
                 onClick={() => actions.removeItem(item.id)}
             >
-                <CloseIcon size={12} />
+                <CloseIcon size={12} box={20} />
             </IconButton>
         </>
     );
@@ -303,8 +308,13 @@ export function ItemPanel({
     const [frozenId, setFrozenId] = useState<string>();
     const frozen = item !== undefined && frozenId === item.id;
     const reorder = placement.kind === 'rack' ? placement.reorder : undefined;
+    // Any press in the panel, or focus moving into it, selects its item. Captured, so knobs and
+    // displays that handle the press themselves still select it.
+    const onSelect = placement.kind === 'rack' ? placement.onSelect : undefined;
     return (
         <section
+            onPointerDownCapture={onSelect}
+            onFocusCapture={onSelect}
             className={`panel ${item?.bypass ? 'effect-bypassed' : ''} ${selected ? 'selected' : ''} ${frozen ? 'frozen' : ''} ${reorder?.marker ?? ''}`}
             data-item-id={item?.id}
             {...reorder?.target}

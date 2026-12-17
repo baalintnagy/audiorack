@@ -1,6 +1,8 @@
 :root {
     /* Removing things: the remove crosses of the chain and the panels. */
     --danger: #ff5e7a;
+    /* The fill of a remove cross under the pointer: the red, toned down. */
+    --danger-muted: color-mix(in srgb, var(--danger) 62%, #1a1e25);
     color-scheme: dark;
     font-family:
         Inter,
@@ -108,7 +110,7 @@ html.side-panel .header-row {
 
     /* A wrapping row moves items down before it shrinks them, so cap the button instead. */
     html.side-panel .header-row > .capture {
-        max-width: calc(100vw - 186px);
+        max-width: calc(100vw - 198px);
     }
 
     /* Room for the preset buttons: no caption on the dropdown and only + on Add. */
@@ -125,7 +127,7 @@ html.side-panel .header-row {
 /* Leaves room on the first row for the logo, the tab switch and the pop-out button. */
 @media (min-width: 421px) and (max-width: 620px) {
     html.side-panel .header-row > .capture {
-        max-width: calc(100vw - 272px);
+        max-width: calc(100vw - 284px);
     }
 }
 
@@ -357,7 +359,9 @@ button:disabled {
 .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
+    /* Room between the brand and the controls after it. */
+    margin-right: 12px;
 }
 
 .logo {
@@ -434,13 +438,13 @@ button:disabled {
 .capture:hover {
     color: var(--text);
     border-color: #586273;
-    box-shadow: 0 0 29px rgb(255 157 77 / 53%);
+    box-shadow: 0 0 22px rgb(255 157 77 / 42%);
 }
 
 .capture.on:hover {
     box-shadow:
         0 0 0 1px rgb(255 157 77 / 49%),
-        0 0 55px rgb(255 157 77 / 100%);
+        0 0 40px rgb(255 157 77 / 80%);
 }
 
 .capture.on {
@@ -606,6 +610,17 @@ button:disabled {
     min-width: 0;
     height: 28px;
     padding: 0;
+}
+
+/* The bypass and mute switches read red even while off, and redder under the pointer. */
+:is(.bypass-all, .danger-toggle):not(.on) {
+    color: color-mix(in srgb, var(--danger) 70%, var(--text-dim));
+    border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+}
+
+:is(.bypass-all, .danger-toggle):not(.on):hover:not(:disabled) {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
 }
 
 .segmented {
@@ -784,6 +799,9 @@ button:disabled {
     border: 1px solid var(--border);
     border-radius: 5px;
     background: #11141a;
+    transition:
+        border-color 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
 .badge {
@@ -842,9 +860,11 @@ button:disabled {
         box-shadow 0.12s ease;
 }
 
-.preset-button:hover {
+/* Dropdowns are wide fields, so they glow more softly than the buttons. */
+.preset-button:hover,
+.select-field select:hover:not(:disabled) {
     border-color: var(--border-strong);
-    box-shadow: var(--hover-glow);
+    box-shadow: 0 0 16px rgb(200 212 230 / 36%);
 }
 
 .preset-caption {
@@ -1049,15 +1069,23 @@ button:disabled {
     z-index: 2;
     display: grid;
     place-items: center;
-    width: 28px;
+    width: 36px;
     padding: 0;
     border: 0;
     color: var(--text-dim);
     transition: color 0.15s;
 }
 
+.chain-scroll svg {
+    transition: filter 0.15s;
+}
+
 .chain-scroll:hover {
     color: var(--accent);
+}
+
+.chain-scroll:hover svg {
+    filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 12px var(--accent));
 }
 
 .chain-scroll.left {
@@ -1065,7 +1093,7 @@ button:disabled {
     justify-content: start;
     padding-left: 4px;
     border-radius: var(--radius) 0 0 0;
-    background: linear-gradient(90deg, #12151b 55%, transparent);
+    background: linear-gradient(90deg, #12151b 85%, transparent);
 }
 
 .chain-scroll.right {
@@ -1073,7 +1101,26 @@ button:disabled {
     justify-content: end;
     padding-right: 4px;
     border-radius: 0 var(--radius) 0 0;
-    background: linear-gradient(270deg, #12151b 55%, transparent);
+    background: linear-gradient(270deg, #12151b 85%, transparent);
+}
+
+/* A line between the scroll arrow, or IN and OUT, and the chain. */
+.chain-scroll::after,
+.chain-io::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: var(--border);
+}
+
+.chain-scroll.left::after {
+    right: 6px;
+}
+
+.chain-scroll.right::after {
+    left: 6px;
 }
 
 .chain {
@@ -1102,6 +1149,7 @@ button:disabled {
 }
 
 .chain-io {
+    position: relative;
     align-self: stretch;
     display: grid;
     place-items: center;
@@ -1113,6 +1161,23 @@ button:disabled {
     color: var(--text-faint);
     writing-mode: vertical-rl;
     transform: rotate(180deg);
+}
+
+/* IN and OUT are turned half round, so the line on the chain side of IN is on its left. */
+.chain-io.in {
+    margin-right: 6px;
+}
+
+.chain-io.out {
+    margin-left: 6px;
+}
+
+.chain-io.in::after {
+    left: -7px;
+}
+
+.chain-io.out::after {
+    right: -7px;
 }
 
 .slot {
@@ -1201,7 +1266,6 @@ button:disabled {
 .slot-power.on {
     color: var(--slot-color);
     background: color-mix(in srgb, var(--slot-color) 18%, #1a1e25);
-    filter: drop-shadow(0 0 3px var(--slot-color));
 }
 
 .slot-power {
@@ -1217,10 +1281,11 @@ button:disabled {
     filter: drop-shadow(0 0 8px rgb(200 212 230 / 85%));
 }
 
+/* The glow comes only under the pointer. */
 .slot-power.on:hover {
     color: var(--slot-color);
     background: color-mix(in srgb, var(--slot-color) 30%, #1a1e25);
-    filter: drop-shadow(0 0 14px var(--slot-color));
+    filter: drop-shadow(0 0 3px var(--slot-color));
 }
 
 .slot-power svg {
@@ -1281,6 +1346,12 @@ button:disabled {
     display: block;
 }
 
+/* The button is wider than tall: the icon fills it and centers its square cross across. */
+.panel-remove svg {
+    width: 100%;
+    height: 100%;
+}
+
 /* Over its slot it stands out more; over the button itself it fills red. */
 .slot:hover .slot-remove,
 .slot:focus-within .slot-remove,
@@ -1297,9 +1368,9 @@ button:disabled {
 .panel-actions .panel-remove:focus-visible {
     opacity: 1;
     color: #fff;
-    border-color: var(--danger);
-    background: var(--danger);
-    box-shadow: 0 0 17px rgb(255 94 122 / 100%);
+    border-color: var(--danger-muted);
+    background: var(--danger-muted);
+    box-shadow: 0 0 12px rgb(255 94 122 / 50%);
 }
 
 /* The panel header's buttons glow more than others, in the effect's color, as its remove cross does in red. */
@@ -1317,7 +1388,7 @@ button:disabled {
 
 .panel-actions .panel-remove:hover:not(:disabled),
 .panel-actions .panel-remove:focus-visible {
-    box-shadow: 0 0 29px rgb(255 94 122 / 100%);
+    box-shadow: 0 0 18px rgb(255 94 122 / 55%);
 }
 
 .panel-remove {
@@ -1335,6 +1406,15 @@ button:disabled {
     width: 100%;
     height: 4px;
     border-radius: 2px;
+}
+
+/* A group's output meter runs along its bottom, under its lanes. */
+.group-activity {
+    position: absolute;
+    left: 32px;
+    bottom: 5px;
+    /* A canvas keeps its own width between left and right, so the width is set outright. */
+    width: calc(100% - 38px);
 }
 
 .add-button {
@@ -1445,18 +1525,19 @@ button:disabled {
 .group-lanes {
     display: flex;
     flex-direction: column;
-    gap: 3px;
-    padding: 4px 22px 4px 4px;
+    gap: 4px;
+    /* Room at the bottom for the group's output meter. */
+    padding: 5px 28px 14px 6px;
 }
 
 .lane {
     --lane-color: var(--accent);
     display: flex;
     align-items: center;
-    gap: 4px;
-    min-width: 120px;
-    height: 28px;
-    padding: 0 3px 0 0;
+    gap: 6px;
+    min-width: 146px;
+    height: 36px;
+    padding: 0 4px 0 0;
     border-radius: 4px;
     background: rgb(0 0 0 / 22%);
     box-shadow: inset 2px 0 0 var(--lane-color);
@@ -1486,14 +1567,15 @@ button:disabled {
     color: var(--text-faint);
 }
 
+/* A row of power, name and cross over a meter as wide as the card. */
 .slot.compact {
-    width: 76px;
-    height: 24px;
+    width: 98px;
+    height: 30px;
     flex-direction: row;
     align-items: center;
     justify-content: flex-start;
-    gap: 4px;
-    padding: 0 5px;
+    gap: 6px;
+    padding: 0 4px 6px 5px;
     border-radius: 4px;
 }
 
@@ -1504,6 +1586,18 @@ button:disabled {
 .slot.compact .slot-power {
     width: 15px;
     height: 15px;
+    flex: none;
+}
+
+.slot.compact .slot-remove {
+    width: 16px;
+    height: 16px;
+}
+
+/* The cross scales with its smaller button and stays centered in it. */
+.slot.compact .slot-remove svg {
+    width: 100%;
+    height: 100%;
 }
 
 .slot.compact .slot-power svg {
@@ -1513,15 +1607,18 @@ button:disabled {
 
 .slot.compact .slot-name {
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
     font-size: 11px;
 }
 
 .slot.compact .slot-activity {
     position: absolute;
     left: 4px;
-    right: 4px;
-    bottom: 2px;
-    width: auto;
+    bottom: 3px;
+    /* A canvas keeps its own width between left and right, so the width is set outright. */
+    width: calc(100% - 8px);
     height: 3px;
 }
 
@@ -1529,40 +1626,46 @@ button:disabled {
     margin-left: auto;
 }
 
+/* A smaller twin of the header's add button: tinted with the accent and glowing softly. */
 .lane-add {
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 22px;
+    height: 22px;
     padding: 0;
-    border: 1px dashed var(--border-strong);
-    border-radius: 4px;
-    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgb(255 255 255 / 3%);
+    transition:
+        border-color 0.12s ease,
+        background 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.lane-add:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
 }
 
 .lane-add .add-plus {
-    font-size: 11px;
+    font-size: 12px;
 }
 
 .lane-add:disabled {
     opacity: 0.4;
 }
 
-.lane-add {
-    transition:
-        border-color 0.12s ease,
-        color 0.12s ease,
-        box-shadow 0.12s ease;
-}
-
-.lane-add:hover:not(:disabled),
 .strip-add:hover {
     box-shadow: 0 0 21px color-mix(in srgb, var(--accent) 85%, transparent);
 }
 
 .lane-add:hover:not(:disabled) {
     border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
     color: var(--text);
+    box-shadow: 0 0 21px color-mix(in srgb, var(--accent) 85%, transparent);
 }
 
 /* Panel */
@@ -1609,12 +1712,16 @@ button:disabled {
     padding: 0;
     border: 1px solid rgb(255 255 255 / 25%);
     border-radius: 50%;
-    box-shadow: 0 0 6px var(--effect-color);
+    box-shadow: 0 0 6px var(--dot-color, var(--effect-color));
     cursor: pointer;
+    transition:
+        border-color 0.12s ease,
+        box-shadow 0.12s ease;
 }
 
 .color-dot:hover {
     border-color: rgb(255 255 255 / 70%);
+    box-shadow: 0 0 14px var(--dot-color, var(--effect-color));
 }
 
 .color-popover {
@@ -1904,8 +2011,49 @@ button:disabled {
     flex: none;
 }
 
-.band-chip-item .band-chip {
+.band-chip-item.with-remove .band-chip {
     padding-right: 26px;
+}
+
+/* The band's color dot sits in the chip's widened start, over the chip like the cross. */
+.band-chip-item.with-picker .band-chip {
+    padding-left: 24px;
+}
+
+.band-chip-picker {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+}
+
+/* A numbered chip's number is its color dot. */
+.band-chip-picker:has(.labeled) {
+    top: 4.5px;
+}
+
+.band-chip-item.with-picker:has(.labeled) .band-chip {
+    padding-left: 29px;
+}
+
+/* It fades with a band that is switched off, as the number inside the chip did. */
+.band-chip-item:has(.band-chip.off) .band-chip-picker {
+    opacity: 0.5;
+}
+
+.color-dot.labeled {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 0;
+    color: #0b0d10;
+    font-size: 9px;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.color-dot.labeled:hover {
+    box-shadow: 0 0 10px var(--dot-color);
 }
 
 .band-chip-remove {
@@ -1931,7 +2079,7 @@ button:disabled {
 .band-chip-item .slot-remove:hover,
 .band-chip-item .slot-remove:focus-visible {
     color: #fff;
-    background: var(--danger);
+    background: var(--danger-muted);
     box-shadow: none;
 }
 
@@ -2001,6 +2149,9 @@ button:disabled {
  * with the labels of the knobs under it.
  */
 .control-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     padding: 0 1px 4px;
     margin-bottom: 4px;
     border-bottom: 1px solid #2a313c;
@@ -2095,6 +2246,11 @@ button:disabled {
     stroke-width: 4;
     stroke-linecap: round;
     filter: drop-shadow(0 0 3px currentColor);
+}
+
+/* A bipolar knob at its center: a one-pixel line across the track. */
+.knob-center {
+    stroke-width: 1;
 }
 
 .knob-cap {
@@ -2440,9 +2596,11 @@ button:disabled {
 /* The mixer strips keep their width and scroll sideways, with the note after them. */
 .mixer {
     display: flex;
-    gap: 6px;
+    gap: 8px;
     flex: 1;
     min-height: 0;
+    /* Room inside the scrolling box for the strips' hover glows, which it would cut off. */
+    padding: 4px;
     overflow-x: auto;
     scrollbar-width: thin;
     container: mixer / size;
@@ -2454,9 +2612,10 @@ button:disabled {
     flex-direction: column;
     align-items: center;
     gap: 6px;
-    width: 104px;
+    /* Wide enough for its two knobs and three buttons, clear of its border. */
+    width: 120px;
     flex: none;
-    padding: 6px 6px 8px;
+    padding: 6px 8px 8px;
     border: 1px solid #262c36;
     border-top: 2px solid var(--strip-color);
     border-radius: 6px;
@@ -2499,6 +2658,12 @@ button:disabled {
         grid-column: 1 / -1;
     }
 
+    /* The head spans the strip, so its color dot and cross sit in the corners, clear of the
+       name. */
+    .strip:not(.sum) > .strip-head {
+        justify-self: stretch;
+    }
+
     .strip-controls {
         display: flex;
         flex-direction: column;
@@ -2539,6 +2704,13 @@ button:disabled {
     position: absolute;
     top: -2px;
     right: -2px;
+}
+
+/* The branch's color, at the other corner from its remove button. */
+.strip-head .color-picker {
+    position: absolute;
+    top: 3px;
+    left: 2px;
 }
 
 .strip:hover .slot-remove,

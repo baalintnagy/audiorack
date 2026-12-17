@@ -15,11 +15,12 @@ import {
     type Effect,
     type ParallelGroup,
 } from '../../shared/effects';
+import type { Telemetry } from '../../shared/messages';
 import { MAX_CHAIN_LENGTH } from '../../shared/normalize';
-import { BAND_COLORS } from '../editors/types';
+import { branchColor } from '../editors/types';
 import { branchName, formatBandRange, gainToDbValue } from '../format';
 import { css } from '../graph';
-import { outputPeak } from '../telemetry';
+import { groupOutputPeak, outputPeak } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { useChainDrag, type ChainDrag } from '../useChainDrag';
 import { AddMenu, type AddKind } from './AddMenu';
@@ -49,26 +50,37 @@ const METER_FLOOR_DB = -60;
 const METER_FALL_DB = 1.5;
 
 /**
- * A slot's meter: the level of the effect's own output, in its color. A bypassed effect has no
+ * A card's meter: the level of the item's own output, in its color. A bypassed item has no
  * readings, so its meter empties.
  */
-function SlotMeter({ effect }: { effect: Effect }) {
+function SlotMeter({
+    item,
+    peak,
+    className = 'slot-activity',
+}: {
+    item: ChainItem;
+    /** The item's output peak, linear. */
+    peak: (telemetry: Telemetry) => number;
+    className?: string;
+}) {
     const shown = useRef(METER_FLOOR_DB);
     const ref = useCanvas(
         ({ ctx, width, height, telemetry, live, ticks }) => {
-            if (live && telemetry) {
-                const levelDb = gainToDbValue(outputPeak(telemetry, effect.id));
+            if (!telemetry) {
+                shown.current = METER_FLOOR_DB;
+            } else if (live) {
+                const levelDb = gainToDbValue(peak(telemetry));
                 shown.current = Math.max(levelDb, shown.current - METER_FALL_DB * ticks);
             }
             ctx.fillStyle = css('--meter-bg');
             ctx.fillRect(0, 0, width, height);
             const level = Math.min(1, Math.max(0, 1 - shown.current / METER_FLOOR_DB));
-            ctx.fillStyle = itemColor(effect);
+            ctx.fillStyle = itemColor(item);
             ctx.fillRect(0, 0, width * level, height);
         },
-        [effect.id, effect.color],
+        [item.id, item.color],
     );
-    return <canvas ref={ref} className="slot-activity" title="Output level" />;
+    return <canvas ref={ref} className={className} title="Output level" />;
 }
 
 function PowerButton({
@@ -180,7 +192,7 @@ function EffectSlot({
                     <span className="slot-name">{info.short}</span>
                 </>
             )}
-            <SlotMeter effect={effect} />
+            <SlotMeter item={effect} peak={(telemetry) => outputPeak(telemetry, effect.id)} />
         </div>
     );
 }
@@ -213,7 +225,7 @@ function BranchLane({
                 branch.mute ? 'muted' : '',
                 branch.effects.length === 0 && drag.isTarget(end) ? 'drop-into' : '',
             ].join(' ')}
-            style={{ ['--lane-color' as string]: BAND_COLORS[index] }}
+            style={{ ['--lane-color' as string]: branchColor(group, index) }}
             role="list"
             aria-label={`Branch ${branchName(index)}`}
             onDragOver={(event) => drag.over(event, ref)}
@@ -312,12 +324,17 @@ function GroupBlock({
                 ))}
             </div>
             <SlotRemove item={group} label={info.label} onRemove={handlers.onRemove} />
+            <SlotMeter
+                item={group}
+                peak={(telemetry) => groupOutputPeak(telemetry, group.id)}
+                className="slot-activity group-activity"
+            />
         </div>
     );
 }
 
 /** Width kept clear at each scrolled edge for the scroll arrows. */
-const EDGE = 32;
+const EDGE = 40;
 
 /** Selection steps for the keys the chain handles; Home and End go all the way. */
 const SELECTION_KEYS: Record<string, number> = {
@@ -474,7 +491,7 @@ export function ChainStrip({
                     }
                 }}
             >
-                <div className="chain-io">IN</div>
+                <div className="chain-io in">IN</div>
                 {chain.map((item, index) =>
                     isParallelGroup(item) ? (
                         <GroupBlock
@@ -504,7 +521,7 @@ export function ChainStrip({
                 {chain.length === 0 && (
                     <div className="chain-empty">No effects yet — add one with + above</div>
                 )}
-                <div className="chain-io">OUT</div>
+                <div className="chain-io out">OUT</div>
             </div>
             {overflow.left && (
                 <ScrollArrow onPage={() => page(-1)} scroller={scroller} bar={overflow.bar} />

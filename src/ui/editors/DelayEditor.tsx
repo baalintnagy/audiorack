@@ -18,7 +18,8 @@ import {
     linearScale,
     readingOf,
 } from './effectDisplay';
-import { BAND_COLORS, type EditorProps } from './types';
+import { BandColor } from './BandColor';
+import { placeColor, placeTint, type EditorProps } from './types';
 
 /** The timeline spans the longest delay and a little more. */
 const TIMELINE_SECONDS = 2.2;
@@ -27,10 +28,6 @@ const MAX_REPEATS = 24;
 /** Bandwidth on the filter graph's vertical axis: narrow at the top, wide at the bottom. */
 const BANDWIDTH_TOP_DB = 12;
 const BANDWIDTH_DB_PER_OCTAVE = 3;
-
-function tapColor(index: number) {
-    return BAND_COLORS[(index * 2 + 1) % BAND_COLORS.length];
-}
 
 function tapName(index: number) {
     return `Tap ${index + 1}`;
@@ -41,6 +38,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
     const [selected, setSelected] = useState(0);
     const tapIndex = Math.min(selected, p.taps.length - 1);
     const tap = p.taps[tapIndex];
+    const tapColor = placeTint(p.taps, 1, 2);
     const tint = tapColor(tapIndex);
 
     const updateTap = (index: number, patch: Partial<DelayTap>) =>
@@ -237,6 +235,16 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                         key={index}
                         color={tapColor(index)}
                         selected={index === tapIndex}
+                        picker={
+                            <BandColor
+                                name={tapName(index).toLowerCase()}
+                                kind="tap"
+                                color={item.color}
+                                fallback={placeColor(index, 1, 2)}
+                                onChange={(color) => updateTap(index, { color })}
+                                label={index + 1}
+                            />
+                        }
                         off={!item.enabled}
                         number={index + 1}
                         detail={`${formatValue(SPECS.pan, item.pan)}${item.pingPong ? ' ⇄' : ''}`}
@@ -247,7 +255,18 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                 ))}
             </div>
             <div className="control-row">
-                <ControlGroup title={tapName(tapIndex)}>
+                <ControlGroup
+                    title={tapName(tapIndex)}
+                    aside={
+                        <BandColor
+                            name={tapName(tapIndex).toLowerCase()}
+                            kind="tap"
+                            color={tap.color}
+                            fallback={placeColor(tapIndex, 1, 2)}
+                            onChange={(color) => updateTap(tapIndex, { color })}
+                        />
+                    }
+                >
                     <div className="stack">
                         <Toggle
                             active={tap.enabled}

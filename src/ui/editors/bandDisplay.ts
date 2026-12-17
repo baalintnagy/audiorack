@@ -4,7 +4,8 @@ import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import type { CanvasPoint, DragHandle } from '../display/pointer';
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
-import { css, frequencyToX, uiFont, xToFrequency } from '../graph';
+import { css, frequencyToX, uiFont, withAlpha, xToFrequency } from '../graph';
+import { levelShare } from './effectDisplay';
 
 /** Room left for the crossover labels above and the band names below the nodes. */
 const NODE_TOP = 34;
@@ -33,6 +34,64 @@ export interface BandNode {
     onChange: (index: number, patch: Partial<NodeValue>) => void;
     /** Shown next to the selected band's node. */
     format: (value: NodeValue) => string;
+}
+
+/** Level at which a band's glow fades out. */
+const GLOW_FLOOR_DB = -54;
+
+/** What a band display shows of each band behind its node. */
+export interface BandLight {
+    /** How loud the band is, linear. */
+    level: number;
+    /** Muted, or left out while other bands are soloed. */
+    silenced: boolean;
+}
+
+/**
+ * Lights each band of a band display by its level: the selected one a little more, a silenced
+ * one barely. The band split, the multiband and the saturator all show their bands so.
+ */
+export function drawBandGlow(
+    ctx: CanvasRenderingContext2D,
+    edges: number[],
+    height: number,
+    bands: BandLight[],
+    selected: number,
+    tint: (index: number) => string,
+) {
+    bands.forEach(({ level, silenced }, index) => {
+        const glow = 0.05 + 0.22 * levelShare(level, GLOW_FLOOR_DB);
+        const alpha = silenced ? 0.03 : index === selected ? glow + 0.08 : glow;
+        ctx.fillStyle = withAlpha(tint(index), alpha);
+        ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
+    });
+}
+
+/** What a band is set to, after its name: muted, soloed or bypassed, else `detail` if any. */
+export function bandState(
+    band: { mute: boolean; solo: boolean; bypass?: boolean },
+    detail?: string,
+): string {
+    const state = band.mute ? 'MUTED' : band.solo ? 'SOLO' : band.bypass ? 'BYPASS' : detail;
+    return state ? ` · ${state}` : '';
+}
+
+/** The names of the bands, with their states, along the bottom of a band display in their colors. */
+export function drawBandNames(
+    ctx: CanvasRenderingContext2D,
+    edges: number[],
+    height: number,
+    names: string[],
+    tint: (index: number) => string,
+) {
+    ctx.save();
+    ctx.font = uiFont(11, 600);
+    ctx.textAlign = 'center';
+    names.forEach((name, index) => {
+        ctx.fillStyle = tint(index);
+        ctx.fillText(name, (edges[index] + edges[index + 1]) / 2, height - 18);
+    });
+    ctx.restore();
 }
 
 /** The name of a band: Low, Mid, High and so on, or Full for an unsplit signal. */

@@ -77,10 +77,12 @@ export function useCanvas(draw: (frame: CanvasFrame) => void, deps: DependencyLi
         const observer = new ResizeObserver(() => schedule.current(0));
         observer.observe(canvas);
         const unsubscribe = store.subscribe((_, frames) => schedule.current(frames));
+        const unsubscribeClear = store.onClear(() => schedule.current(0));
         schedule.current(0);
         return () => {
             observer.disconnect();
             unsubscribe();
+            unsubscribeClear();
             cancelAnimationFrame(frame);
         };
     }, [store]);

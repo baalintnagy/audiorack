@@ -84,6 +84,7 @@ function normalizeBand(raw: unknown): EqBand {
         gainDb: num(band.gainDb, 'gainDb'),
         q: num(band.q, 'q'),
         slope: oneOf(band.slope, SLOPES, 24),
+        ...accentColor(band.color),
     };
 }
 
@@ -99,6 +100,7 @@ function normalizeMultibandBand(raw: unknown): MultibandBand {
         solo: bool(band.solo, false),
         bypass: bool(band.bypass, false),
         mute: bool(band.mute, false),
+        ...accentColor(band.color),
     };
 }
 
@@ -115,6 +117,7 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
         solo: bool(band.solo, false),
         mute: bool(band.mute, false),
         bypass: bool(band.bypass, false),
+        ...accentColor(band.color),
     };
 }
 
@@ -134,6 +137,7 @@ function normalizeDelayTap(raw: unknown, fallback: DelayTap, pingPong: boolean):
         levelDb: num(tap.levelDb, 'branchGainDb', fallback.levelDb),
         drift: num(tap.drift, 'tapDrift', fallback.drift),
         pingPong: bool(tap.pingPong, pingPong),
+        ...accentColor(tap.color),
     };
 }
 
@@ -499,6 +503,7 @@ function normalizeBranch(raw: unknown, budget: Budget): ParallelBranch {
         invert: bool(branch.invert, false),
         width: num(branch.width, 'branchWidth'),
         effects: budget.takeEffects(normalizeEffects(branch.effects)),
+        ...accentColor(branch.color),
     };
 }
 

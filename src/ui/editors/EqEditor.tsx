@@ -47,7 +47,8 @@ import { formatFrequency, fromNormalized, toNormalized } from '../format';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { placeNewBand } from './eqPlacement';
-import { BAND_COLORS, type EditorProps } from './types';
+import { BandColor } from './BandColor';
+import { placeColor, type EditorProps } from './types';
 
 const RANGES = [6, 12, 18, 30];
 const NODE_RADIUS = 7;
@@ -73,7 +74,7 @@ function hasGain(type: EqBandType) {
 }
 
 function bandColor(bands: EqBand[], band: EqBand) {
-    return BAND_COLORS[bands.indexOf(band) % BAND_COLORS.length];
+    return band.color ?? placeColor(bands.indexOf(band));
 }
 
 export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
@@ -468,6 +469,16 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             label: `Remove band ${index + 1}`,
                             onClick: () => removeBand(band.id),
                         }}
+                        picker={
+                            <BandColor
+                                name={`band ${index + 1}`}
+                                kind="band"
+                                color={band.color}
+                                fallback={placeColor(index)}
+                                onChange={(color) => updateBand(band.id, { color })}
+                                label={index + 1}
+                            />
+                        }
                     >
                         <span>{TYPE_LABELS[band.type]}</span>
                     </BandChip>
@@ -492,7 +503,18 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
             </div>
             <div className="control-row">
                 {selected ? (
-                    <ControlGroup title={`Band ${bands.indexOf(selected) + 1}`}>
+                    <ControlGroup
+                        title={`Band ${bands.indexOf(selected) + 1}`}
+                        aside={
+                            <BandColor
+                                name={`band ${bands.indexOf(selected) + 1}`}
+                                kind="band"
+                                color={selected.color}
+                                fallback={placeColor(bands.indexOf(selected))}
+                                onChange={(color) => updateBand(selected.id, { color })}
+                            />
+                        }
+                    >
                         <label className="select-field">
                             <span>Type</span>
                             <select

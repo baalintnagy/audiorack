@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { BRANCH_METER_VALUES } from '../dsp/parallel';
 import {
     METER_PERIOD_MS,
     type Levels,
@@ -43,6 +44,7 @@ export class TelemetryStore {
     /** When the last frame this store passed on was gathered; kept when it is cleared. */
     private lastTime: number | undefined;
     private listeners = new Set<Listener>();
+    private clearListeners = new Set<() => void>();
     /** How many open displays show each effect; see {@link watch}. */
     private readonly watchers = new Map<string, number>();
     private readonly watchListeners = new Set<(ids: string[]) => void>();
@@ -58,13 +60,21 @@ export class TelemetryStore {
         this.listeners.forEach((listener) => listener(telemetry, frames));
     }
 
+    /** Drops the readings, as when processing stops, and tells the displays to empty. */
     clear() {
         this.frame = undefined;
+        this.clearListeners.forEach((listener) => listener());
     }
 
     subscribe(listener: Listener): () => void {
         this.listeners.add(listener);
         return () => this.listeners.delete(listener);
+    }
+
+    /** Calls `listener` whenever the readings are dropped; see {@link clear}. */
+    onClear(listener: () => void): () => void {
+        this.clearListeners.add(listener);
+        return () => this.clearListeners.delete(listener);
     }
 
     get sampleRate() {
@@ -123,13 +133,23 @@ export class HoldableTelemetry extends TelemetryStore {
         return this.held ? this.frame : this.source.latest;
     }
 
-    /** Starts passing frames on; returns the function that stops it. */
+    /** Starts passing frames on, and their clearing; returns the function that stops it. */
     follow(): () => void {
-        return this.source.subscribe((telemetry) => {
+        const frames = this.source.subscribe((telemetry) => {
             if (!this.held) {
                 this.publish(telemetry);
             }
         });
+        // While held, the display keeps the frame it holds.
+        const clears = this.source.onClear(() => {
+            if (!this.held) {
+                this.clear();
+            }
+        });
+        return () => {
+            frames();
+            clears();
+        };
     }
 
     hold(held: boolean) {
@@ -155,6 +175,16 @@ export function signalOf(
 
 /** Levels of silence, for an effect without a reading. */
 export const SILENT_LEVELS: Levels = { peak: [0, 0], rms: [0, 0] };
+
+/**
+ * A parallel group's output peak, linear, of the louder channel: the sum of its branches, the
+ * last of its level slots; zero without a reading, as while it is bypassed.
+ */
+export function groupOutputPeak(telemetry: Telemetry, groupId: string): number {
+    const readings = telemetry.meters.effects[groupId] ?? [];
+    const sum = readings.length - BRANCH_METER_VALUES;
+    return sum < 0 ? 0 : Math.max(readings[sum], readings[sum + 1]);
+}
 
 /** An effect's own output peak, linear, of the louder channel; zero without a reading. */
 export function outputPeak(telemetry: Telemetry, effectId: string): number {

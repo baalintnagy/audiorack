@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { BandChip, Segmented } from '../components/Controls';
 import { bandLabel } from './bandDisplay';
 
@@ -20,6 +21,7 @@ export function BandStrip({
     counts,
     onCount,
     onListen,
+    picker,
     color,
 }: {
     bands: BandFlags[];
@@ -31,6 +33,8 @@ export function BandStrip({
     onCount: (count: number) => void;
     /** Right-clicking a chip listens to its band alone. */
     onListen?: (index: number) => void;
+    /** A color picker for each band, shown at the start of its chip. */
+    picker?: (index: number) => ReactNode;
     color: string;
 }) {
     return (
@@ -41,6 +45,7 @@ export function BandStrip({
                     color={tint(index)}
                     selected={index === selected}
                     onClick={() => onSelect(index)}
+                    picker={picker?.(index)}
                     onContextMenu={
                         onListen &&
                         ((event) => {

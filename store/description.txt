@@ -10,7 +10,7 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • A rack per tab: each tab starts from your shared rack and keeps its own changes, so a podcast can get a voice chain while music gets a bass-heavy one. Or switch a tab to follow the shared rack.
 • Side panel: dock the rack next to the page you are listening to and pin the effects you want in view. Pinned effects stack in chain order.
 • Hands-on displays: drag curves, lines and nodes right on the displays. A node sets two settings as you move it and a third with its ring, like the threshold, ratio and knee of the compressor.
-• Your colors: give every effect in the chain an accent color of its own.
+• Your colors: give every effect in the chain an accent color of its own, and every band, tap and branch a color of its own.
 • Global bypass for instant before/after comparison, plus input and output gain with level meters.
 • Copy a whole stack, side panel pins, processing and view included, and paste it into another tab.
 

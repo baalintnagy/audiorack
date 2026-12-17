@@ -250,6 +250,7 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                             active={p.mute}
                             onChange={(mute) => setParams({ mute })}
                             color="#ff5e7a"
+                            className="danger-toggle"
                         >
                             Mute
                         </Toggle>

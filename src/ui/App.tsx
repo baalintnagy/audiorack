@@ -168,6 +168,8 @@ function RackWindow({ backend }: { backend: Backend }) {
     const stack = useCopiedStack();
     // The panel moved with the keyboard, to give its grip focus again in its new place.
     const refocus = useRef<string | undefined>(undefined);
+    /** Set while a panel that was used becomes the selection: it is already in view. */
+    const pickedInPlace = useRef(false);
 
     useEffect(() => {
         document.documentElement.classList.toggle('popup', isPopup);
@@ -178,7 +180,9 @@ function RackWindow({ backend }: { backend: Backend }) {
     // the chain strip that stays at the top of the side panel.
     useEffect(() => {
         const main = document.querySelector<HTMLElement>('.main.stacked');
-        if (selectedId === undefined || !main) {
+        const inPlace = pickedInPlace.current;
+        pickedInPlace.current = false;
+        if (selectedId === undefined || !main || inPlace) {
             return;
         }
         const frame = main.querySelector<HTMLElement>('.chain-frame');
@@ -227,6 +231,14 @@ function RackWindow({ backend }: { backend: Backend }) {
     const select = (id: string) => {
         setSelectedId(id);
         setPicks((count) => count + 1);
+    };
+
+    // Using a panel selects its item in the chain strip, leaving the panel in place.
+    const selectInPlace = (id: string) => {
+        if (id !== selected?.id) {
+            pickedInPlace.current = true;
+            setSelectedId(id);
+        }
     };
 
     const add = (kind: AddKind, position?: ChainPosition) => {
@@ -513,6 +525,10 @@ function RackWindow({ backend }: { backend: Backend }) {
                                 }
                                 placement={{
                                     kind: 'rack',
+                                    onSelect:
+                                        pinnedIds.size > 0 && item
+                                            ? () => selectInPlace(item.id)
+                                            : undefined,
                                     onPopOut:
                                         backend.popOutItem && item
                                             ? () => void backend.popOutItem?.(item.id)

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { ACCENT_COLOR_PATTERN, ACCENT_SWATCHES } from '../../shared/effects';
 import { useDismiss } from '../useDismiss';
 import { ResetIcon } from './Controls';
@@ -7,16 +7,25 @@ const POPOVER_WIDTH = 188;
 
 /**
  * A color dot that opens a palette of accent colors. `color` is the user's choice, if any;
- * `fallback` is the default it returns to.
+ * `fallback` is the default it returns to. `subject` names what is colored, as in "the color of
+ * band 2"; it is the effect's accent color by default.
  */
 export function ColorPicker({
     color,
     fallback,
     onChange,
+    subject = 'accent color',
+    owner = 'this effect',
+    label,
 }: {
     color: string | undefined;
     fallback: string;
     onChange: (color: string | undefined) => void;
+    subject?: string;
+    /** Whose default color the reset returns to. */
+    owner?: string;
+    /** Shown in the dot, which grows to hold it: a band's number, say. */
+    label?: ReactNode;
 }) {
     // Panels clip their content, so the popover is positioned against the viewport.
     const [position, setPosition] = useState<{ left: number; top: number }>();
@@ -57,18 +66,23 @@ export function ColorPicker({
         <div className="color-picker" ref={ref}>
             <button
                 type="button"
-                className="color-dot"
-                style={{ background: current }}
-                onClick={toggle}
-                title="Change the accent color"
-                aria-label="Change the accent color"
+                className={label === undefined ? 'color-dot' : 'color-dot labeled'}
+                style={{ background: current, ['--dot-color' as string]: current }}
+                onClick={(event) => {
+                    event.stopPropagation();
+                    toggle();
+                }}
+                title={`Change the ${subject}`}
+                aria-label={`Change the ${subject}`}
                 aria-expanded={open}
-            />
+            >
+                {label}
+            </button>
             {position && (
                 <div
                     className="menu color-popover"
                     role="dialog"
-                    aria-label="Accent color"
+                    aria-label={subject}
                     style={{ left: position.left, top: position.top, width: POPOVER_WIDTH }}
                 >
                     <div className="color-swatches">
@@ -108,8 +122,8 @@ export function ColorPicker({
                         className="ghost small color-default"
                         disabled={color === undefined}
                         onClick={() => pick(undefined)}
-                        title="Use the default color of this effect"
-                        aria-label="Use the default color of this effect"
+                        title={`Use the default color of ${owner}`}
+                        aria-label={`Use the default color of ${owner}`}
                     >
                         <ResetIcon />
                         <span className="color-swatch small" style={{ background: fallback }} />

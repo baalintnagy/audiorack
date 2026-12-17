@@ -49,6 +49,14 @@ export function LevelMeter({
         gradient.addColorStop(1, css('--meter-clip'));
         ctx.fillStyle = css('--meter-bg');
         ctx.fillRect(0, 0, width, height);
+        // Without readings, as when processing stops, the meter empties at once.
+        if (!telemetry) {
+            smoothed.current = [-120, -120];
+            holds.current.forEach((hold) => {
+                hold.value = -120;
+                hold.age = 0;
+            });
+        }
         [0, 1].forEach((channel) => {
             const x = channel * (barWidth + 3);
             const peakDb = gainToDbValue(levels.peak[channel]);
@@ -115,7 +123,9 @@ export function ReductionMeter({
     const ref = useCanvas(
         ({ ctx, width, height, telemetry, live, ticks }) => {
             const reduction = telemetry ? value(telemetry) : 0;
-            if (live) {
+            if (!telemetry) {
+                shown.current = 0;
+            } else if (live) {
                 const keep = Math.pow(0.85, ticks);
                 shown.current = Math.max(reduction, shown.current * keep + reduction * (1 - keep));
             }
@@ -343,7 +353,9 @@ export function LoudnessBar({
             const reading = telemetry ? source(telemetry) : undefined;
             const momentary = reading?.momentary ?? -120;
             const shortTerm = reading?.shortTerm ?? -120;
-            if (live) {
+            if (!telemetry) {
+                shown.current = LOUDNESS_MIN;
+            } else if (live) {
                 shown.current = Math.max(momentary, shown.current - 0.6 * ticks);
             }
             const toX = (lufs: number) =>

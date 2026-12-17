@@ -5,6 +5,8 @@ import { ValueReadout, useValueControl } from './valueControl';
 
 const START_ANGLE = -135;
 const SWEEP = 270;
+/** How close to its center, in degrees, a bipolar knob shows its center mark. */
+const CENTER_MARK = 0.5;
 
 function polar(cx: number, cy: number, radius: number, degrees: number) {
     const radians = ((degrees - 90) * Math.PI) / 180;
@@ -49,6 +51,8 @@ export function Knob({
     const radius = size / 2 - 5;
     const pointer = polar(c, c, radius - 9, angle);
     const pointerBase = polar(c, c, radius * 0.2, angle);
+    const centerInner = polar(c, c, radius - 2, originAngle);
+    const centerOuter = polar(c, c, radius + 2, originAngle);
     const name = label ?? spec.label;
 
     const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
@@ -105,7 +109,7 @@ export function Knob({
                     d={arc(c, c, radius, START_ANGLE, START_ANGLE + SWEEP)}
                     className="knob-track"
                 />
-                {Math.abs(angle - originAngle) > 0.5 && (
+                {Math.abs(angle - originAngle) >= CENTER_MARK ? (
                     <path
                         d={arc(
                             c,
@@ -117,6 +121,18 @@ export function Knob({
                         className="knob-value"
                         style={{ stroke: color }}
                     />
+                ) : (
+                    // At its center a bipolar knob shows a thin line across the track there.
+                    bipolar && (
+                        <line
+                            x1={centerInner.x}
+                            y1={centerInner.y}
+                            x2={centerOuter.x}
+                            y2={centerOuter.y}
+                            className="knob-center"
+                            style={{ stroke: color }}
+                        />
+                    )
                 )}
                 <circle cx={c} cy={c} r={radius - 6} fill="url(#knob-cap)" className="knob-cap" />
                 <line

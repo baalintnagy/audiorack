@@ -1,7 +1,7 @@
 import type { MultibandParams } from '../../shared/effects';
 import { MultibandSplitter } from '../crossover';
 import { DynamicsCore } from '../dynamics';
-import { Smoother, dbToGain, ensureCapacity } from '../util';
+import { Smoother, dbToGain, ensureCapacity, gainToDb } from '../util';
 import type { Kernel } from './kernel';
 
 interface BandState {
@@ -9,6 +9,8 @@ interface BandState {
     makeup: Smoother;
     level: Smoother;
     active: boolean;
+    /** The band's output peak since the meters were last taken, linear. */
+    peak: number;
 }
 
 export class MultibandKernel implements Kernel<MultibandParams> {
@@ -31,6 +33,7 @@ export class MultibandKernel implements Kernel<MultibandParams> {
                 makeup: new Smoother(1, 20, this.sampleRate),
                 level: new Smoother(1, 10, this.sampleRate),
                 active: true,
+                peak: 0,
             });
             this.bandsLeft.push(new Float32Array(128));
             this.bandsRight.push(new Float32Array(128));
@@ -70,8 +73,14 @@ export class MultibandKernel implements Kernel<MultibandParams> {
                     (state.active ? state.core.gain(bl, br) : 1) *
                     state.makeup.next() *
                     state.level.next();
-                l += bl * gain;
-                r += br * gain;
+                const bandL = bl * gain;
+                const bandR = br * gain;
+                const peak = Math.max(Math.abs(bandL), Math.abs(bandR));
+                if (peak > state.peak) {
+                    state.peak = peak;
+                }
+                l += bandL;
+                r += bandR;
             }
             const output = this.output.next();
             left[i] = l * output;
@@ -81,10 +90,20 @@ export class MultibandKernel implements Kernel<MultibandParams> {
 
     reset() {
         this.splitter.reset();
-        this.states.forEach((state) => state.core.reset());
+        this.states.forEach((state) => {
+            state.core.reset();
+            state.peak = 0;
+        });
     }
 
+    /** Each band's peak gain reduction in dB, then each band's output peak in dB. */
     takeMeters() {
-        return this.states.map((state) => state.core.takePeakReduction());
+        const reductions = this.states.map((state) => state.core.takePeakReduction());
+        const levels = this.states.map((state) => {
+            const level = gainToDb(state.peak);
+            state.peak = 0;
+            return level;
+        });
+        return [...reductions, ...levels];
     }
 }

@@ -65,3 +65,32 @@ describe('accent colors', () => {
         expect(isParallelGroup(group) && group.branches[0].effects[0].color).toBe('#0000ff');
     });
 });
+
+describe('band colors', () => {
+    it('keeps valid colors of bands, taps and branches from untrusted state', () => {
+        const rack = normalizeRack({
+            chain: [
+                { type: 'eq', params: { bands: [{ color: '#AA0000' }, { color: 'blue' }] } },
+                { type: 'multiband', params: { bands: [{ color: '#00aa00' }] } },
+                {
+                    type: 'saturator',
+                    params: { crossovers: [500], bands: [{}, { color: '#0000aa' }] },
+                },
+                { type: 'delay', params: { taps: [{ color: '#aaaa00' }] } },
+                { type: 'parallel', branches: [{ color: '#00aaaa' }, { color: 7 }] },
+            ],
+        });
+        const [eq, multiband, saturator, delay, group] = rack.chain;
+        const params = (item: ChainItem) =>
+            (item as Effect).params as unknown as Record<string, unknown>;
+        const bands = (item: ChainItem) => params(item).bands as { color?: string }[];
+        expect(bands(eq)[0].color).toBe('#aa0000');
+        expect(bands(eq)[1]).not.toHaveProperty('color');
+        expect(bands(multiband)[0].color).toBe('#00aa00');
+        expect(bands(multiband)[1]).not.toHaveProperty('color');
+        expect(bands(saturator)[1].color).toBe('#0000aa');
+        expect((params(delay).taps as { color?: string }[])[0].color).toBe('#aaaa00');
+        expect(isParallelGroup(group) && group.branches[0].color).toBe('#00aaaa');
+        expect(isParallelGroup(group) && group.branches[1]).not.toHaveProperty('color');
+    });
+});

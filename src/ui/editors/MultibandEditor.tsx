@@ -9,6 +9,7 @@ import { ControlGroup, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { useCanvasDrag } from '../display/pointer';
 import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
+import { dbToGain } from '../../dsp/util';
 import { useCanvas } from '../useCanvas';
 import { BandStrip } from './BandStrip';
 import {
@@ -16,12 +17,16 @@ import {
     bandEdges,
     bandHandle,
     bandLabel,
+    bandState,
+    drawBandGlow,
+    drawBandNames,
     drawBandNodes,
     drawCrossovers,
     toggleSoloOnly,
     type BandNode,
 } from './bandDisplay';
-import { BAND_COLORS, type EditorProps } from './types';
+import { BandColor } from './BandColor';
+import { placeColor, placeTint, type EditorProps } from './types';
 import { signalOf } from '../telemetry';
 
 const GR_RANGE = 18;
@@ -72,7 +77,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
         format: ({ x, y, ring }) =>
             `${y.toFixed(1)} dB · ${x >= SPECS.ratio.max ? '∞' : x.toFixed(1)}:1 · makeup ${ring > 0 ? '+' : ''}${ring.toFixed(1)}`,
     };
-    const tint = (index: number) => BAND_COLORS[(index + 4) % BAND_COLORS.length];
+    const tint = placeTint(p.bands, 4);
     const listen = (index: number) => {
         setSelected(index);
         setParams({ bands: toggleSoloOnly(p.bands, index) });
@@ -92,18 +97,26 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
         ({ ctx, width: w, height, telemetry, live }) => {
             const edges = bandEdges(p.crossovers, w);
             const soloed = p.bands.some((item) => item.solo);
-            p.bands.forEach((item, index) => {
-                const tint = BAND_COLORS[(index + 4) % BAND_COLORS.length];
-                const silenced = item.mute || (soloed && !item.solo);
-                ctx.fillStyle = withAlpha(
-                    tint,
-                    silenced ? 0.02 : index === bandIndex ? 0.16 : 0.06,
-                );
-                ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
-            });
+            // The reduction of each band, then its output level in dB.
+            const meters = telemetry?.meters.effects[effect.id] ?? [];
+            const readings = meters.slice(0, count);
+            drawBandGlow(
+                ctx,
+                edges,
+                height,
+                p.bands.map((item, index) => ({
+                    level: dbToGain(meters[count + index] ?? -Infinity),
+                    silenced: item.mute || (soloed && !item.solo),
+                })),
+                bandIndex,
+                tint,
+            );
             drawGrid(ctx, w, height);
             drawSignalSpectra(ctx, signalOf(telemetry, effect.id), w, height);
-            const readings = (telemetry?.meters.effects[effect.id] ?? []).slice(0, count);
+            // Without readings, as when processing stops, the bars empty at once.
+            if (!telemetry) {
+                shown.current = [];
+            }
             p.bands.forEach((item, index) => {
                 const reading = readings[index] ?? 0;
                 const previous = shown.current[index] ?? 0;
@@ -112,33 +125,38 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                         ? reading
                         : previous * 0.85 + reading * 0.15
                     : previous;
-                const tint = BAND_COLORS[(index + 4) % BAND_COLORS.length];
                 const x = edges[index];
                 const bandWidth = edges[index + 1] - edges[index];
                 const barHeight =
                     (Math.min(GR_RANGE, shown.current[index]) / GR_RANGE) * height * 0.6;
-                ctx.fillStyle = withAlpha(tint, 0.55);
+                ctx.fillStyle = withAlpha(tint(index), 0.55);
                 ctx.fillRect(x + bandWidth * 0.3, 0, bandWidth * 0.4, barHeight);
-                ctx.fillStyle = css('--text');
-                ctx.font = uiFont(11, 600);
-                ctx.textAlign = 'center';
-                const label = item.mute
-                    ? 'MUTED'
-                    : item.bypass
-                      ? 'BYPASS'
-                      : `-${shown.current[index].toFixed(1)} dB`;
-                ctx.fillText(label, x + bandWidth / 2, barHeight + 16);
-                ctx.fillStyle = css('--grid-label');
-                ctx.fillText(bandLabel(index, count), x + bandWidth / 2, height - 18);
-                ctx.textAlign = 'start';
+                if (!item.mute && !item.bypass) {
+                    ctx.fillStyle = css('--text');
+                    ctx.font = uiFont(11, 600);
+                    ctx.textAlign = 'center';
+                    ctx.fillText(
+                        `-${shown.current[index].toFixed(1)} dB`,
+                        x + bandWidth / 2,
+                        barHeight + 16,
+                    );
+                    ctx.textAlign = 'start';
+                }
             });
+            drawBandNames(
+                ctx,
+                edges,
+                height,
+                p.bands.map((item, index) => `${bandLabel(index, count)}${bandState(item)}`),
+                tint,
+            );
             drawBandNodes(ctx, nodes, edges, height, bandIndex, tint, hot);
             drawCrossovers(ctx, p.crossovers, w, height, color);
         },
         [p, bandIndex, color, count, hot],
     );
 
-    const bandColor = BAND_COLORS[(bandIndex + 4) % BAND_COLORS.length];
+    const bandColor = tint(bandIndex);
     return (
         <div className="editor multiband-editor">
             <div className="display">
@@ -155,6 +173,15 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
             </div>
             <BandStrip
                 bands={p.bands}
+                picker={(index) => (
+                    <BandColor
+                        name={`the ${bandLabel(index, count).toLowerCase()} band`}
+                        kind="band"
+                        color={p.bands[index].color}
+                        fallback={placeColor(index, 4)}
+                        onChange={(color) => updateBand(index, { color })}
+                    />
+                )}
                 selected={bandIndex}
                 onSelect={setSelected}
                 tint={tint}
@@ -167,7 +194,18 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                 color={color}
             />
             <div className="control-row">
-                <ControlGroup title={bandLabel(bandIndex, count)}>
+                <ControlGroup
+                    title={bandLabel(bandIndex, count)}
+                    aside={
+                        <BandColor
+                            name={`the ${bandLabel(bandIndex, count).toLowerCase()} band`}
+                            kind="band"
+                            color={band.color}
+                            fallback={placeColor(bandIndex, 4)}
+                            onChange={(color) => updateBand(bandIndex, { color })}
+                        />
+                    }
+                >
                     <Knob
                         spec={SPECS.thresholdDb}
                         value={band.thresholdDb}

@@ -76,6 +76,8 @@ interface BandState {
     readonly dcOut: Float64Array;
     /** Peak level into the curve since the last meter reading. */
     peak: number;
+    /** Peak of the band's output since the last meter reading, after level, mute and bypass. */
+    outputPeak: number;
 }
 
 /**
@@ -170,6 +172,7 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
             dcIn: new Float64Array(2),
             dcOut: new Float64Array(2),
             peak: 0,
+            outputPeak: 0,
         };
     }
 
@@ -257,24 +260,34 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
         const wetLeft = this.wetLeft;
         const wetRight = this.wetRight;
         const globalMix = this.mixRamp;
+        let outputPeak = state.outputPeak;
         for (let i = 0; i < length; i++) {
             const dryLeft = bandLeft[i];
             const dryRight = bandRight[i];
             const audible = state.audible.next();
+            let outLeft: number;
+            let outRight: number;
             if (bypassed) {
-                sumLeft[i] += dryLeft * audible;
-                sumRight[i] += dryRight * audible;
-                continue;
+                outLeft = dryLeft * audible;
+                outRight = dryRight * audible;
+            } else {
+                const mix = state.mix.next();
+                const level = state.level.next();
+                const processedLeft = (dryLeft + mix * (wetLeft[i] - dryLeft)) * level;
+                const processedRight = (dryRight + mix * (wetRight[i] - dryRight)) * level;
+                // Bypass, then the global dry/wet, both against the band before processing.
+                const amount = state.active.next() * globalMix[i];
+                outLeft = (dryLeft + amount * (processedLeft - dryLeft)) * audible;
+                outRight = (dryRight + amount * (processedRight - dryRight)) * audible;
             }
-            const mix = state.mix.next();
-            const level = state.level.next();
-            const processedLeft = (dryLeft + mix * (wetLeft[i] - dryLeft)) * level;
-            const processedRight = (dryRight + mix * (wetRight[i] - dryRight)) * level;
-            // Bypass, then the global dry/wet, both against the band before processing.
-            const amount = state.active.next() * globalMix[i];
-            sumLeft[i] += (dryLeft + amount * (processedLeft - dryLeft)) * audible;
-            sumRight[i] += (dryRight + amount * (processedRight - dryRight)) * audible;
+            sumLeft[i] += outLeft;
+            sumRight[i] += outRight;
+            const magnitude = Math.max(Math.abs(outLeft), Math.abs(outRight));
+            if (magnitude > outputPeak) {
+                outputPeak = magnitude;
+            }
         }
+        state.outputPeak = outputPeak;
     }
 
     /** Drives a band through its curve into the wet buffers. */
@@ -349,17 +362,24 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
         this.states.forEach((state) => {
             state.tone.reset();
             state.envelope = 0;
+            state.outputPeak = 0;
             state.dcIn.fill(0);
             state.dcOut.fill(0);
         });
     }
 
-    /** Peak level into each band's curve in dB, after drive. */
+    /** Peak level into each band's curve in dB, after drive, then each band's output peak in dB. */
     takeMeters() {
-        return this.states.map((state) => {
+        const heat = this.states.map((state) => {
             const reading = gainToDb(state.peak);
             state.peak = 0;
             return reading;
         });
+        const levels = this.states.map((state) => {
+            const reading = gainToDb(state.outputPeak);
+            state.outputPeak = 0;
+            return reading;
+        });
+        return [...heat, ...levels];
     }
 }

@@ -18,26 +18,27 @@ import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';
 import { useCanvasDrag } from '../display/pointer';
 import { branchName, formatBandRange } from '../format';
-import { drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
+import { drawGrid, drawSignalSpectra } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import {
     bandAtEvent,
     bandEdges,
     bandHandle,
+    bandState,
+    drawBandGlow,
+    drawBandNames,
     drawBandNodes,
     drawCrossovers,
     toggleSoloOnly,
     type BandNode,
 } from './bandDisplay';
-import { levelShare } from './effectDisplay';
-import { BAND_COLORS } from './types';
+import { BandColor } from './BandColor';
+import { branchColor, placeColor } from './types';
 
 const FADER_MARKS = [12, 6, 0, -6, -12, -24, -48];
 const MUTE_COLOR = '#ff5e7a';
 const SOLO_COLOR = '#ffd84f';
-/** Level at which a band's glow on the band display fades out. */
-const GLOW_FLOOR_DB = -54;
 
 /** Stereo levels of meter slot `index` of a group: a branch, or the sum after the branches. */
 function groupLevels(telemetry: Telemetry | undefined, groupId: string, index: number) {
@@ -66,7 +67,7 @@ function ChannelStrip({
     onRemove?: () => void;
 }) {
     const branch = group.branches[index];
-    const color = BAND_COLORS[index];
+    const color = branchColor(group, index);
     const path = branch.effects.map((effect) => EFFECT_INFO[effect.type].short).join(' → ');
     const silenced = branch.mute || (!branch.solo && group.branches.some((other) => other.solo));
     const range = group.crossovers && formatBandRange(group.crossovers, index);
@@ -78,6 +79,13 @@ function ChannelStrip({
         >
             <div className="strip-head">
                 <strong>{branchName(index)}</strong>
+                <BandColor
+                    name={`branch ${branchName(index)}`}
+                    kind="branch"
+                    color={branch.color}
+                    fallback={placeColor(index)}
+                    onChange={(next) => onChange({ color: next })}
+                />
                 {onRemove && (
                     <RemoveButton
                         label={`Remove branch ${branchName(index)}`}
@@ -122,6 +130,7 @@ function ChannelStrip({
                         Ø
                     </Toggle>
                     <Toggle
+                        className="danger-toggle"
                         active={branch.mute}
                         onChange={(mute) => onChange({ mute })}
                         color={MUTE_COLOR}
@@ -184,7 +193,7 @@ function BandSplitDisplay({
     useEffect(() => source.watch(group.id), [source, group.id]);
     const crossovers = group.crossovers ?? [];
     const color = itemColor(group);
-    const tint = (index: number) => BAND_COLORS[index];
+    const tint = (index: number) => branchColor(group, index);
     const nodes: BandNode = {
         specs: { x: SPECS.pan, y: SPECS.branchGainDb, ring: SPECS.branchWidth },
         values: group.branches.map((branch) => ({
@@ -214,26 +223,23 @@ function BandSplitDisplay({
         ({ ctx, width, height, telemetry }) => {
             const edges = bandEdges(crossovers, width);
             const soloed = group.branches.some((branch) => branch.solo);
-            group.branches.forEach((branch, index) => {
+            const lights = group.branches.map((branch, index) => {
                 const levels = groupLevels(telemetry, group.id, index);
-                const level = Math.max(levels.rms[0], levels.rms[1]);
-                const glow = 0.05 + 0.22 * levelShare(level, GLOW_FLOOR_DB);
-                const alpha = index === selected ? glow + 0.08 : glow;
-                const silenced = branch.mute || (soloed && !branch.solo);
-                ctx.fillStyle = withAlpha(tint(index), silenced ? 0.03 : alpha);
-                ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
+                return {
+                    level: Math.max(levels.rms[0], levels.rms[1]),
+                    silenced: branch.mute || (soloed && !branch.solo),
+                };
             });
+            drawBandGlow(ctx, edges, height, lights, selected, tint);
             drawGrid(ctx, width, height);
             drawSignalSpectra(ctx, signalOf(telemetry, group.id), width, height);
-            ctx.font = uiFont(11, 600);
-            ctx.textAlign = 'center';
-            group.branches.forEach((branch, index) => {
-                const middle = (edges[index] + edges[index + 1]) / 2;
-                ctx.fillStyle = tint(index);
-                const state = branch.mute ? ' · MUTED' : branch.solo ? ' · SOLO' : '';
-                ctx.fillText(`${branchName(index)}${state}`, middle, height - 18);
-            });
-            ctx.textAlign = 'start';
+            drawBandNames(
+                ctx,
+                edges,
+                height,
+                group.branches.map((branch, index) => `${branchName(index)}${bandState(branch)}`),
+                tint,
+            );
             drawBandNodes(ctx, nodes, edges, height, selected, tint, hot);
             drawCrossovers(ctx, crossovers, width, height, color);
         },

@@ -4,8 +4,8 @@
 **Website and live demo:** [baalintnagy.github.io/audiorack](https://baalintnagy.github.io/audiorack/)
 
 A Chrome extension that routes the audio of a browser tab through a configurable chain of
-effects, with a dark, analyzer-driven interface inspired by modern plug-in suites. Every effect
-and group can wear a [color of your own](#accent-colors), saved with the rack and its presets.
+effects, with a dark, analyzer-driven interface inspired by modern plug-in suites. Every effect,
+group and band can wear a [color of your own](#accent-colors), saved with the rack and its presets.
 
 <table>
     <tr>
@@ -170,8 +170,9 @@ button under Measurement); the
 history shows the last minute against a target (−14, −16, −23 or −24 LUFS, or any value).
 
 The chain can be reordered by dragging slots, each effect can be bypassed (with a short crossfade),
-and the whole rack can be bypassed for comparison. Each slot has a small meter of its own output
-level (−60 to 0 dBFS) in the effect's color; a bypassed effect's meter stays empty. Every display
+and the whole rack can be bypassed for comparison. Each slot, and each parallel group or band
+split, has a small meter of its own output level (−60 to 0 dBFS) in its color; a bypassed item's
+meter stays empty, and all meters drop to zero when processing stops. Every display
 shows its effect's own signal, so the rack's input and output gain do not change them. Factory
 presets are included; your own presets can be saved, exported and imported as JSON, and put in any
 order by dragging them in the preset menu (or with Alt+↑/↓). Saving over a preset keeps its place.
@@ -257,6 +258,13 @@ dot in front of its name to pick another one from the palette, the color picker 
 the reset button next to the default swatch restores the original. Colors belong to each item in the chain, so two equalizers
 can have different colors, and they are saved with the rack and in presets.
 
+Bands, taps and branches have colors of their own too: the bands of the equalizer, the multiband
+and the saturator, the taps of the filter delay and the branches of parallel groups and band
+splits. Click the dot at the start of a band's chip (the number on equalizer and delay chips),
+before the name of its control group, or in the corner of a branch's mixer strip. The display,
+chip, knobs and chain card follow the color; choosing the default swatch again returns to the
+color the band gets by its place.
+
 ### Pop-out windows
 
 The pop-out button in an effect's or group's header opens it in a window of its own, so several
@@ -278,9 +286,10 @@ pinned, and so does each item you add; unpin the ones you want out of the way. O
 the chain strip: left to right, and a parallel group before the effects of its branches, top to
 bottom. Each keeps its own height, also when it is the only one open, and the panel scrolls.
 Picking an item in the strip scrolls to its panel; an item that is not pinned opens in its place
-among the pinned ones and closes again when another item is picked. The chain strip
-stays at the top while the panel scrolls. Pins belong to the tab and are forgotten when it
-closes.
+among the pinned ones and closes again when another item is picked. Working in a panel, by
+clicking, dragging or tabbing into it, selects its item in the strip without moving the panel.
+The chain strip stays at the top while the panel scrolls. Pins belong to the tab and are
+forgotten when it closes.
 
 Presets you save and racks you export keep the tab's pins (exported files have an optional `pins`
 list of item ids). Loading one restores them, also in an open side panel when the preset is
@@ -314,9 +323,9 @@ loaded from the popup; factory presets and presets without pins clear them.
       range, ring for the hysteresis. Its guide through the node from top to bottom drags the
       threshold, the one across the range, and the one where the gate closes the hysteresis.
     - Multiband (one per band): up for the threshold, sideways for the ratio, ring for the
-      makeup gain.
+      makeup gain. Each band glows with its output level, as in the band split.
     - Saturator (one per band): up for drive, sideways for tone (left darker, right brighter),
-      ring for dynamics.
+      ring for dynamics. Each band glows with its output level, as in the band split.
     - Bass Booster: frequency and boost, ring for the harmonics.
     - De-esser: sideways for the frequency, down for more range, ring for the threshold.
     - Filter: cutoff and resonance, ring for drive.

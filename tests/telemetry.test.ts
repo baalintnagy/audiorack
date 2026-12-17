@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { METER_PERIOD_MS, type Telemetry } from '../src/shared/messages';
 import { NO_READING, skipHistory } from '../src/ui/display/history';
-import { HoldableTelemetry, TelemetryStore, framesBetween, settle } from '../src/ui/telemetry';
+import {
+    HoldableTelemetry,
+    TelemetryStore,
+    framesBetween,
+    groupOutputPeak,
+    settle,
+} from '../src/ui/telemetry';
 
 /** A frame told apart by its sample rate, gathered `period` meter periods in. */
 function frame(sampleRate: number, period = sampleRate): Telemetry {
@@ -49,6 +55,24 @@ describe('freezable telemetry', () => {
         expect(store.latest?.sampleRate).toBe(1);
         source.clear();
         expect(store.latest).toBeUndefined();
+    });
+
+    it('tells its displays when the readings are dropped, unless held', () => {
+        const source = new TelemetryStore();
+        const store = new HoldableTelemetry(source);
+        const stop = store.follow();
+        let cleared = 0;
+        store.onClear(() => (cleared += 1));
+        source.publish(frame(1));
+        source.clear();
+        expect(cleared).toBe(1);
+        // Held, it keeps its frame and stays quiet.
+        source.publish(frame(2));
+        store.hold(true);
+        source.clear();
+        expect(cleared).toBe(1);
+        expect(store.latest?.sampleRate).toBe(2);
+        stop();
     });
 
     it('keeps an effect watched until the last display showing it closes', () => {
@@ -126,5 +150,20 @@ describe('history gaps', () => {
         const a = new Float32Array([1, 2, 3]);
         expect(skipHistory([a], 1, 1000)).toBe(1);
         expect(a.every(Number.isNaN)).toBe(true);
+    });
+});
+
+describe('group output level', () => {
+    it('reads the louder channel of the sum, after the branches', () => {
+        const telemetry = frame(48000);
+        // Two branches, then the sum: peak left, peak right, rms left, rms right each.
+        telemetry.meters.effects.group = [
+            0.9, 0.9, 0.5, 0.5, 0.8, 0.8, 0.4, 0.4, 0.3, 0.6, 0.2, 0.4,
+        ];
+        expect(groupOutputPeak(telemetry, 'group')).toBe(0.6);
+    });
+
+    it('is silent without readings, as while bypassed', () => {
+        expect(groupOutputPeak(frame(48000), 'group')).toBe(0);
     });
 });

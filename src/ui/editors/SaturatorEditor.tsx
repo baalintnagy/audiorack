@@ -13,18 +13,23 @@ import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue, wheelStep } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
+import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
+import { dbToGain } from '../../dsp/util';
 import { useCanvas } from '../useCanvas';
 import { BandStrip } from './BandStrip';
 import {
     bandEdges,
     bandHandle,
     bandLabel,
+    bandState,
+    drawBandGlow,
+    drawBandNames,
     drawBandNodes,
     drawCrossovers,
     type BandNode,
 } from './bandDisplay';
-import { BAND_COLORS, type EditorProps } from './types';
+import { BandColor } from './BandColor';
+import { placeColor, placeTint, type EditorProps } from './types';
 import { signalOf } from '../telemetry';
 
 const STYLE_LABELS: Record<SaturationStyle, string> = {
@@ -60,10 +65,6 @@ function signed(value: number, decimals: number) {
     return `${value > 0 ? '+' : ''}${value.toFixed(decimals)}`;
 }
 
-function bandColor(index: number) {
-    return BAND_COLORS[(index + 1) % BAND_COLORS.length];
-}
-
 /** Changes the number of bands while keeping existing band settings where possible. */
 export function withSaturatorBandCount(params: SaturatorParams, count: number): SaturatorParams {
     const bands = Array.from(
@@ -80,6 +81,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
     const count = p.crossovers.length + 1;
     const bandIndex = Math.min(selected, count - 1);
     const band = p.bands[bandIndex];
+    const bandColor = placeTint(p.bands, 1);
     const tint = bandColor(bandIndex);
 
     const updateBand = (index: number, patch: Partial<SaturatorBand>) =>
@@ -114,14 +116,28 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
     const ref = useCanvas(
         ({ ctx, width: w, height, telemetry, live }) => {
             const edges = bandEdges(p.crossovers, w);
-            p.bands.forEach((_, index) => {
-                ctx.fillStyle = withAlpha(bandColor(index), index === bandIndex ? 0.07 : 0.025);
-                ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
-            });
+            const soloed = p.bands.some((item) => item.solo);
+            // The heat of each band, then its output level in dB.
+            const meters = telemetry?.meters.effects[effect.id] ?? [];
+            const readings = meters.slice(0, count);
+            drawBandGlow(
+                ctx,
+                edges,
+                height,
+                p.bands.map((item, index) => ({
+                    level: dbToGain(meters[count + index] ?? -Infinity),
+                    silenced: item.mute || (soloed && !item.solo),
+                })),
+                bandIndex,
+                bandColor,
+            );
             drawGrid(ctx, w, height);
             drawSignalSpectra(ctx, signalOf(telemetry, effect.id), w, height);
-            const readings = (telemetry?.meters.effects[effect.id] ?? []).slice(0, count);
-            p.bands.forEach((item, index) => {
+            // Without readings, as when processing stops, the heat empties at once.
+            if (!telemetry) {
+                shown.current = [];
+            }
+            p.bands.forEach((_, index) => {
                 const reading = readings[index] ?? HEAT_FLOOR;
                 const previous = shown.current[index] ?? HEAT_FLOOR;
                 shown.current[index] = live
@@ -138,22 +154,18 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                 const barHeight = heat * height * 0.6;
                 ctx.fillStyle = withAlpha(bandColor(index), 0.2 + 0.4 * heat);
                 ctx.fillRect(x + bandWidth * 0.3, height - barHeight, bandWidth * 0.4, barHeight);
-                // The band name and its curve at the bottom, clear of the node above.
-                const state = item.mute
-                    ? 'MUTED'
-                    : item.bypass
-                      ? 'BYPASS'
-                      : STYLE_LABELS[item.style];
-                ctx.font = uiFont(11, 600);
-                ctx.textAlign = 'center';
-                ctx.fillStyle = css('--grid-label');
-                ctx.fillText(
-                    `${bandLabel(index, count)} · ${state}`,
-                    x + bandWidth / 2,
-                    height - 18,
-                );
-                ctx.textAlign = 'start';
             });
+            // The band names and their curves at the bottom, clear of the nodes above.
+            drawBandNames(
+                ctx,
+                edges,
+                height,
+                p.bands.map(
+                    (item, index) =>
+                        `${bandLabel(index, count)}${bandState(item, STYLE_LABELS[item.style])}`,
+                ),
+                bandColor,
+            );
             drawBandNodes(ctx, nodes, edges, height, bandIndex, bandColor, hot);
             drawCrossovers(ctx, p.crossovers, w, height, color);
         },
@@ -217,6 +229,15 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
             </div>
             <BandStrip
                 bands={p.bands}
+                picker={(index) => (
+                    <BandColor
+                        name={`the ${bandLabel(index, count).toLowerCase()} band`}
+                        kind="band"
+                        color={p.bands[index].color}
+                        fallback={placeColor(index, 1)}
+                        onChange={(color) => updateBand(index, { color })}
+                    />
+                )}
                 selected={bandIndex}
                 onSelect={setSelected}
                 tint={bandColor}
@@ -228,7 +249,18 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                 color={color}
             />
             <div className="control-row">
-                <ControlGroup title={bandLabel(bandIndex, count)}>
+                <ControlGroup
+                    title={bandLabel(bandIndex, count)}
+                    aside={
+                        <BandColor
+                            name={`the ${bandLabel(bandIndex, count).toLowerCase()} band`}
+                            kind="band"
+                            color={band.color}
+                            fallback={placeColor(bandIndex, 1)}
+                            onChange={(color) => updateBand(bandIndex, { color })}
+                        />
+                    }
+                >
                     <div className="stack saturator-styles">
                         <Segmented
                             label="Curve"

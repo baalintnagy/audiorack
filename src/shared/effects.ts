@@ -62,6 +62,8 @@ export interface EqBand {
     gainDb: number;
     q: number;
     slope: number;
+    /** The band's own color as `#rrggbb`, replacing the one it gets by its place. */
+    color?: string;
 }
 
 export interface EqParams {
@@ -100,6 +102,8 @@ export interface MultibandBand {
     solo: boolean;
     bypass: boolean;
     mute: boolean;
+    /** The band's own color as `#rrggbb`, replacing the one it gets by its place. */
+    color?: string;
 }
 
 export interface MultibandParams {
@@ -138,6 +142,8 @@ export interface SaturatorBand {
     solo: boolean;
     mute: boolean;
     bypass: boolean;
+    /** The band's own color as `#rrggbb`, replacing the one it gets by its place. */
+    color?: string;
 }
 
 export interface SaturatorParams {
@@ -339,6 +345,8 @@ export interface DelayTap {
     drift: number;
     /** Its repeats bounce between the tap's position and its mirror image. */
     pingPong: boolean;
+    /** The tap's own color as `#rrggbb`, replacing the one it gets by its place. */
+    color?: string;
 }
 
 export const DELAY_TAPS = 3;
@@ -511,6 +519,8 @@ export interface ParallelBranch {
     width: number;
     /** An empty branch passes the dry signal. */
     effects: Effect[];
+    /** The branch's own color as `#rrggbb`, replacing the one it gets by its place. */
+    color?: string;
 }
 
 /** Splits the signal into branches that are processed side by side and summed. */

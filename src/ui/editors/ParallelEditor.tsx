@@ -74,7 +74,7 @@ function ChannelStrip({
     return (
         <div
             className={['strip', silenced ? 'silenced' : '', selected ? 'selected' : ''].join(' ')}
-            style={{ ['--strip-color' as string]: color }}
+            style={{ '--strip-color': color }}
             onPointerDown={onSelect}
         >
             <div className="strip-head">

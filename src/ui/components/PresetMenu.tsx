@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { countEffects, displayOrder } from '../../shared/chain';
 import type { RackState } from '../../shared/effects';
+import { isRecord } from '../../shared/guards';
 import { normalizeRack } from '../../shared/normalize';
 import {
     FACTORY_PRESETS,
@@ -233,10 +234,7 @@ export function PresetMenu({
         try {
             const parsed: unknown = JSON.parse(await file.text());
             const next = normalizeRack(parsed);
-            const extra =
-                typeof parsed === 'object' && parsed !== null
-                    ? (parsed as { pins?: unknown; order?: unknown })
-                    : {};
+            const extra: Record<string, unknown> = isRecord(parsed) ? parsed : {};
             load(
                 next,
                 { pins: presetPins(next, extra.pins), order: presetPanelOrder(next, extra.order) },

@@ -1,16 +1,17 @@
 import { arrangePanels, isCustomPanelOrder, panelOrder } from './chain';
 import { defaultRack, type RackState } from './effects';
+import { isRecord } from './guards';
 import { MAX_CHAIN_LENGTH, MAX_PARALLEL_GROUPS, normalizeRack } from './normalize';
 import { MAX_PRESET_NAME } from './presets';
 
-export const RACK_KEY = 'rack';
-export const TAB_RACK_PREFIX = 'tabRack:';
-export const TAB_SCOPE_PREFIX = 'tabScope:';
-export const PANEL_PINS_PREFIX = 'panelPins:';
-export const PANEL_ORDER_PREFIX = 'panelOrder:';
-export const PRESETS_KEY = 'userPresets';
+const RACK_KEY = 'rack';
+const TAB_RACK_PREFIX = 'tabRack:';
+const TAB_SCOPE_PREFIX = 'tabScope:';
+const PANEL_PINS_PREFIX = 'panelPins:';
+const PANEL_ORDER_PREFIX = 'panelOrder:';
+const PRESETS_KEY = 'userPresets';
 /** The stack last copied in any rack window, ready to paste into any other. */
-export const COPIED_STACK_KEY = 'copiedStack';
+const COPIED_STACK_KEY = 'copiedStack';
 /** The tabs being processed, kept in `chrome.storage.session` by the background worker. */
 export const SESSIONS_KEY = 'sessions';
 
@@ -50,6 +51,8 @@ async function read(area: AreaName, key: string): Promise<unknown> {
         const value = webStorage(area).getItem(`audiorack:${key}`);
         return value === null ? undefined : JSON.parse(value);
     } catch {
+        // Storage that cannot be read, or a value that is not JSON, reads as unset: callers then
+        // fall back to their defaults.
         return undefined;
     }
 }
@@ -173,12 +176,12 @@ function normalizeIds(raw: unknown, limit: number): string[] {
 }
 
 /** Validates an untrusted list of pinned item ids: unique, non-empty strings. */
-export function normalizePins(raw: unknown): string[] {
+function normalizePins(raw: unknown): string[] {
     return normalizeIds(raw, MAX_CHAIN_LENGTH);
 }
 
 /** Validates an untrusted custom panel order: unique, non-empty strings. */
-export function normalizePanelOrder(raw: unknown): string[] {
+function normalizePanelOrder(raw: unknown): string[] {
     return normalizeIds(raw, MAX_CHAIN_LENGTH + MAX_PARALLEL_GROUPS);
 }
 
@@ -263,9 +266,7 @@ export async function loadUserPresets(): Promise<UserPreset[]> {
     return raw
         .filter(
             (item): item is { name: string; rack: unknown; pins?: unknown; order?: unknown } =>
-                typeof item === 'object' &&
-                item !== null &&
-                typeof (item as { name?: unknown }).name === 'string',
+                isRecord(item) && typeof item.name === 'string',
         )
         .map((item) => {
             const rack = normalizeRack(item.rack);
@@ -285,7 +286,7 @@ export function saveUserPresets(presets: UserPreset[]): Promise<void> {
 }
 
 /** Where a rack is shown: the toolbar popup, the side panel or a window of its own. */
-export const RACK_VIEWS = ['popup', 'sidePanel', 'window'] as const;
+const RACK_VIEWS = ['popup', 'sidePanel', 'window'] as const;
 export type RackView = (typeof RACK_VIEWS)[number];
 
 /**
@@ -303,16 +304,10 @@ export interface CopiedStack {
 
 /** Validates an untrusted copied stack; `undefined` when there is none. */
 export function normalizeCopiedStack(raw: unknown): CopiedStack | undefined {
-    if (typeof raw !== 'object' || raw === null || !('rack' in raw)) {
+    if (!isRecord(raw) || !('rack' in raw)) {
         return undefined;
     }
-    const stack = raw as {
-        rack: unknown;
-        pins?: unknown;
-        order?: unknown;
-        processing?: unknown;
-        view?: unknown;
-    };
+    const stack = raw;
     const rack = normalizeRack(stack.rack);
     const view = RACK_VIEWS.find((name) => name === stack.view);
     return {

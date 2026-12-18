@@ -32,7 +32,7 @@ import { readingsOf, signalOf } from '../telemetry';
 const GR_RANGE = 18;
 
 /** Changes the number of bands while keeping existing band settings where possible. */
-export function withBandCount(params: MultibandParams, count: number): MultibandParams {
+function withBandCount(params: MultibandParams, count: number): MultibandParams {
     const presets: Record<number, number[]> = {
         2: [400],
         3: [200, 2500],

@@ -3,7 +3,7 @@ import { Smoother, dbToGain, gainToDb, timeCoefficient } from '../util';
 import type { Kernel } from './kernel';
 
 /** Running minimum over the most recent `length` values using a monotonic deque. */
-export class SlidingMinimum {
+class SlidingMinimum {
     private readonly values: Float64Array;
     private readonly indices: Float64Array;
     private head = 0;

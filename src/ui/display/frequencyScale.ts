@@ -4,7 +4,7 @@ import { css, drawGrid, frequencyToX, uiFont, xToFrequency } from '../graph';
 import { clamp } from '../../dsp/util';
 
 /** The height of the keyboard the semitone scale draws along the bottom. */
-export const KEYBOARD_HEIGHT = 12;
+const KEYBOARD_HEIGHT = 12;
 
 const SEMITONE = Math.pow(2, 1 / 12);
 /** Semitones above C that are black keys. */

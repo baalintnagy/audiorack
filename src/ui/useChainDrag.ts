@@ -80,7 +80,8 @@ export function useChainDrag(chain: ChainItem[], onMove: (id: string, to: ChainP
         },
         /** Hides the marker once the pointer leaves the element that handles it. */
         leave(event: DragEvent<HTMLElement>) {
-            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            const related = event.relatedTarget instanceof Node ? event.relatedTarget : null;
+            if (!event.currentTarget.contains(related)) {
                 setDrop(undefined);
             }
         },

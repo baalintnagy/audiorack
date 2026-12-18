@@ -14,7 +14,7 @@ const DRIFT_RATE = 0.45;
 const FLUTTER_RATE = 5.3;
 
 /** Edges of a tap's band-pass filter: its center frequency, half the bandwidth either way. */
-export function tapBand(tap: Pick<DelayTap, 'frequency' | 'bandwidth'>) {
+function tapBand(tap: Pick<DelayTap, 'frequency' | 'bandwidth'>) {
     const half = Math.pow(2, tap.bandwidth / 2);
     return {
         low: Math.min(18000, Math.max(20, tap.frequency / half)),

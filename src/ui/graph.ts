@@ -82,7 +82,7 @@ const SPECTRUM_FLOOR = -82;
 const SPECTRUM_CEILING = 8;
 
 /** Draws a log-spaced spectrum (from telemetry) as a filled area. */
-export function drawSpectrum(
+function drawSpectrum(
     ctx: CanvasRenderingContext2D,
     spectrum: number[] | undefined,
     width: number,

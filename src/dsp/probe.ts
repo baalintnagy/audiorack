@@ -55,7 +55,7 @@ type ProbeSpectra =
     | { kind: 'both'; pair: SpectrumPair; pre: SpectrumSmoothing; post: SpectrumSmoothing };
 
 /** What a probe records besides levels: no spectra, the output's, or the input's and output's. */
-export type SpectraKind = 'post' | 'both' | undefined;
+type SpectraKind = 'post' | 'both' | undefined;
 
 /** The spectra an effect's display draws; see {@link SPECTRA}. */
 export function effectSpectra(type: EffectType): SpectraKind {

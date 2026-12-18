@@ -13,7 +13,7 @@ export function chorusAmplitude(p: Pick<ChorusParams, 'depth' | 'delayMs'>): num
 }
 
 /** Where in the LFO cycle a voice of a channel is, as a share of the cycle. */
-export function chorusVoiceOffset(
+function chorusVoiceOffset(
     p: Pick<ChorusParams, 'voices' | 'spread'>,
     voice: number,
     channel: 0 | 1,

@@ -3,7 +3,7 @@ import { BandChip, Segmented } from '../components/Controls';
 import { bandLabel } from './bandDisplay';
 
 /** What a band chip marks: a band that is soloed, muted or bypassed. */
-export interface BandFlags {
+interface BandFlags {
     solo: boolean;
     mute: boolean;
     bypass: boolean;

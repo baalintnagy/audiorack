@@ -4,7 +4,7 @@
  * such a window to one effect or parallel group of the rack. `panel=side` marks the rack docked
  * in the browser's side panel.
  */
-export interface PageParams {
+interface PageParams {
     tabId?: number;
     itemId?: string;
     sidePanel?: boolean;

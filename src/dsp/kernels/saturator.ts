@@ -51,7 +51,7 @@ export function saturate(style: SaturationStyle, x: number): number {
 }
 
 /** Frequency the tone control tilts around: the geometric center of the band. */
-export function bandCenter(crossovers: number[], band: number): number {
+function bandCenter(crossovers: number[], band: number): number {
     const low = band === 0 ? 20 : crossovers[band - 1];
     const high = band === crossovers.length ? 20000 : crossovers[band];
     return Math.sqrt(low * high);

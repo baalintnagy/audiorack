@@ -1522,7 +1522,7 @@ export function createBranch(effects: Effect[] = [], gainDb = 0): ParallelBranch
 }
 
 /** Branch level of a new two-branch group, so that it starts at unity gain. */
-export const EQUAL_MIX_DB = -6;
+const EQUAL_MIX_DB = -6;
 
 export function createParallelGroup(
     branches: ParallelBranch[] = [createBranch([], EQUAL_MIX_DB), createBranch([], EQUAL_MIX_DB)],

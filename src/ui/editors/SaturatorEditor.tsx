@@ -66,7 +66,7 @@ function signed(value: number, decimals: number) {
 }
 
 /** Changes the number of bands while keeping existing band settings where possible. */
-export function withSaturatorBandCount(params: SaturatorParams, count: number): SaturatorParams {
+function withSaturatorBandCount(params: SaturatorParams, count: number): SaturatorParams {
     const bands = Array.from(
         { length: count },
         (_, index) => params.bands[index] ?? defaultSaturatorBand(),

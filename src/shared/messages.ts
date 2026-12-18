@@ -1,5 +1,6 @@
 import type { RackState } from './effects';
 import type { RackScope } from './storage';
+import { isRecord } from './guards';
 
 /** Stereo peak and RMS levels, linear. */
 export interface Levels {
@@ -87,7 +88,7 @@ export type OffscreenMessage =
     | { target: 'offscreen'; type: 'rack'; tabId: number; rack: RackState; scope: RackScope }
     | { target: 'offscreen'; type: 'list' };
 
-export type RuntimeMessage = BackgroundMessage | OffscreenMessage;
+type RuntimeMessage = BackgroundMessage | OffscreenMessage;
 
 export const TELEMETRY_PORT_PREFIX = 'telemetry:';
 
@@ -103,20 +104,13 @@ export interface WatchMessage {
 /** Whether a port message is a {@link WatchMessage}, as far as it can be trusted. */
 export function isWatchMessage(value: unknown): value is WatchMessage {
     return (
-        typeof value === 'object' &&
-        value !== null &&
-        (value as { type?: unknown }).type === 'watch' &&
-        Array.isArray((value as { ids?: unknown }).ids) &&
-        (value as { ids: unknown[] }).ids.every((id) => typeof id === 'string')
+        isRecord(value) &&
+        value.type === 'watch' &&
+        Array.isArray(value.ids) &&
+        value.ids.every((id) => typeof id === 'string')
     );
 }
 
 export function isRuntimeMessage(value: unknown): value is RuntimeMessage {
-    return (
-        typeof value === 'object' &&
-        value !== null &&
-        'target' in value &&
-        'type' in value &&
-        typeof (value as { type: unknown }).type === 'string'
-    );
+    return isRecord(value) && 'target' in value && typeof value.type === 'string';
 }

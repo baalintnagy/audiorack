@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as Chain from '../shared/chain';
-import type { ChainPosition } from '../shared/chain';
+import {
+    canInsert,
+    insertItem,
+    mapEffect,
+    mapGroup,
+    moveItem as chainMoveItem,
+    removeItem as chainRemoveItem,
+    setColor as chainSetColor,
+    setContinuous as chainSetContinuous,
+    toggleBypass as chainToggleBypass,
+    ungroup as chainUngroup,
+    type ChainPosition,
+} from '../shared/chain';
 import type {
     ChainItem,
     Effect,
@@ -49,7 +60,7 @@ export interface RackActions {
     setScope: (scope: RackScope) => Promise<void>;
 }
 
-export interface RackModel {
+interface RackModel {
     rack: RackState | undefined;
     scope: RackScope;
     /** Whether this page knows its tab, so the rack can be scoped to it. */
@@ -158,7 +169,7 @@ export function useRack(backend: Backend | undefined): RackModel {
 
     const updateEffect = useCallback(
         (id: string, updater: (effect: Effect) => Effect) =>
-            updateChain((chain) => Chain.mapEffect(chain, id, updater)),
+            updateChain((chain) => mapEffect(chain, id, updater)),
         [updateChain],
     );
 
@@ -173,53 +184,51 @@ export function useRack(backend: Backend | undefined): RackModel {
 
     const updateGroup = useCallback(
         (id: string, updater: (group: ParallelGroup) => ParallelGroup) =>
-            updateChain((chain) => Chain.mapGroup(chain, id, updater)),
+            updateChain((chain) => mapGroup(chain, id, updater)),
         [updateChain],
     );
 
     const toggleBypass = useCallback(
-        (id: string) => updateChain((chain) => Chain.toggleBypass(chain, id)),
+        (id: string) => updateChain((chain) => chainToggleBypass(chain, id)),
         [updateChain],
     );
 
     const setColor = useCallback(
         (id: string, color: string | undefined) =>
-            updateChain((chain) => Chain.setColor(chain, id, color)),
+            updateChain((chain) => chainSetColor(chain, id, color)),
         [updateChain],
     );
 
     const setContinuous = useCallback(
         (id: string, continuous: boolean) =>
-            updateChain((chain) => Chain.setContinuous(chain, id, continuous)),
+            updateChain((chain) => chainSetContinuous(chain, id, continuous)),
         [updateChain],
     );
 
     const addItem = useCallback(
         (item: ChainItem, position?: ChainPosition) => {
-            if (!rack || !Chain.canInsert(rack.chain, item)) {
+            if (!rack || !canInsert(rack.chain, item)) {
                 return false;
             }
-            updateChain((chain) =>
-                Chain.insertItem(chain, item, position ?? { index: chain.length }),
-            );
+            updateChain((chain) => insertItem(chain, item, position ?? { index: chain.length }));
             return true;
         },
         [updateChain, rack],
     );
 
     const removeItem = useCallback(
-        (id: string) => updateChain((chain) => Chain.removeItem(chain, id)),
+        (id: string) => updateChain((chain) => chainRemoveItem(chain, id)),
         [updateChain],
     );
 
     const moveItem = useCallback(
         (id: string, position: ChainPosition) =>
-            updateChain((chain) => Chain.moveItem(chain, id, position)),
+            updateChain((chain) => chainMoveItem(chain, id, position)),
         [updateChain],
     );
 
     const ungroup = useCallback(
-        (id: string) => updateChain((chain) => Chain.ungroup(chain, id)),
+        (id: string) => updateChain((chain) => chainUngroup(chain, id)),
         [updateChain],
     );
 

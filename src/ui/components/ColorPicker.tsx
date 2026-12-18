@@ -67,7 +67,7 @@ export function ColorPicker({
             <button
                 type="button"
                 className={label === undefined ? 'color-dot' : 'color-dot labeled'}
-                style={{ background: current, ['--dot-color' as string]: current }}
+                style={{ background: current, '--dot-color': current }}
                 onClick={(event) => {
                     event.stopPropagation();
                     toggle();

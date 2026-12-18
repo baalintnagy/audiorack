@@ -17,7 +17,8 @@ export function useDismiss(
             return;
         }
         const outside = (event: MouseEvent) => {
-            if (!ref.current?.contains(event.target as Node)) {
+            const inside = event.target instanceof Node && ref.current?.contains(event.target);
+            if (!inside) {
                 dismiss.current();
             }
         };

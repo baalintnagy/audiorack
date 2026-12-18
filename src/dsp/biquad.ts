@@ -2,7 +2,7 @@
  * Second-order IIR sections based on Robert Bristow-Johnson's Audio EQ Cookbook.
  * Coefficients are normalized so that a0 = 1.
  */
-export type BiquadType =
+type BiquadType =
     | 'peaking'
     | 'lowshelf'
     | 'highshelf'
@@ -20,7 +20,7 @@ export interface BiquadCoefficients {
     a2: number;
 }
 
-export const IDENTITY: BiquadCoefficients = { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
+const IDENTITY: BiquadCoefficients = { b0: 1, b1: 0, b2: 0, a1: 0, a2: 0 };
 
 export const BUTTERWORTH_Q = Math.SQRT1_2;
 

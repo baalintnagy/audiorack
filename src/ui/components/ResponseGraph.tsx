@@ -27,7 +27,7 @@ import { clamp } from '../../dsp/util';
  * A node on the response graph. Dragging sets its frequency and level; its `ring` controls a
  * third setting, shown around it.
  */
-export interface GraphNode {
+interface GraphNode {
     frequency: number;
     db: number;
     onDrag: (frequency: number, db: number) => void;

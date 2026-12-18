@@ -33,7 +33,7 @@ export function autoMakeupDb(thresholdDb: number, ratio: number): number {
     return gainReductionDb(0, thresholdDb, ratio, 0) * 0.5;
 }
 
-export interface DynamicsSettings {
+interface DynamicsSettings {
     thresholdDb: number;
     ratio: number;
     kneeDb: number;

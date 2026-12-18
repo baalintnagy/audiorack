@@ -61,7 +61,7 @@ const PALETTE_STOPS: Record<SpectrogramParams['palette'], number[][]> = {
 };
 
 /** 256-entry RGB lookup table interpolated from the palette stops. */
-export function buildPalette(name: SpectrogramParams['palette']): Uint8ClampedArray {
+function buildPalette(name: SpectrogramParams['palette']): Uint8ClampedArray {
     const stops = PALETTE_STOPS[name];
     const table = new Uint8ClampedArray(256 * 3);
     for (let i = 0; i < 256; i++) {

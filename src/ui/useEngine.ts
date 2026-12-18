@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import type { Backend, BackendStatus } from './backend';
 import { TelemetryStore } from './telemetry';
 
-export interface Engine {
+interface Engine {
     status: BackendStatus;
     setStatus: (status: BackendStatus) => void;
     /** Receives the engine's readings while it processes this page's tab. */

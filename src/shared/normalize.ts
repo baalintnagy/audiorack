@@ -46,12 +46,9 @@ import {
     type SaturatorBand,
     type SpecKey,
 } from './effects';
+import { isRecord } from './guards';
 
 type Loose = Record<string, unknown>;
-
-function isObject(value: unknown): value is Loose {
-    return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function num(value: unknown, spec: SpecKey, fallback?: number): number {
     const { min, max, default: initial } = SPECS[spec];
@@ -107,7 +104,7 @@ function readFields<P>(schema: Schema<P>): (raw: Loose) => P {
 type Colorless<T> = Omit<T, 'color'>;
 
 function normalizeBand(raw: unknown): EqBand {
-    const band = isObject(raw) ? raw : {};
+    const band = isRecord(raw) ? raw : {};
     const base = defaultEqBand();
     return {
         ...readFields<Colorless<EqBand>>({
@@ -124,7 +121,7 @@ function normalizeBand(raw: unknown): EqBand {
 }
 
 function normalizeMultibandBand(raw: unknown): MultibandBand {
-    const band = isObject(raw) ? raw : {};
+    const band = isRecord(raw) ? raw : {};
     const base = defaultMultibandBand();
     return {
         ...readFields<Colorless<MultibandBand>>({
@@ -142,7 +139,7 @@ function normalizeMultibandBand(raw: unknown): MultibandBand {
 }
 
 function normalizeSaturatorBand(raw: unknown): SaturatorBand {
-    const band = isObject(raw) ? raw : {};
+    const band = isRecord(raw) ? raw : {};
     const base = defaultSaturatorBand();
     return {
         ...readFields<Colorless<SaturatorBand>>({
@@ -165,7 +162,7 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
  * which a stored tap without its own takes over.
  */
 function normalizeDelayTap(raw: unknown, fallback: DelayTap, pingPong: boolean): DelayTap {
-    const tap = isObject(raw) ? raw : {};
+    const tap = isRecord(raw) ? raw : {};
     return {
         ...readFields<Colorless<DelayTap>>({
             enabled: flag(fallback.enabled),
@@ -489,11 +486,11 @@ function effectType(raw: unknown): EffectType | undefined {
 }
 
 export function normalizeEffect(raw: unknown): Effect | undefined {
-    const type = isObject(raw) ? effectType(raw.type) : undefined;
-    if (!isObject(raw) || type === undefined) {
+    const type = isRecord(raw) ? effectType(raw.type) : undefined;
+    if (!isRecord(raw) || type === undefined) {
         return undefined;
     }
-    const params = normalizers[type](isObject(raw.params) ? raw.params : {});
+    const params = normalizers[type](isRecord(raw.params) ? raw.params : {});
     return {
         id: id(raw.id),
         type,
@@ -538,7 +535,7 @@ function normalizeEffects(raw: unknown): Effect[] {
 }
 
 function normalizeBranch(raw: unknown, budget: Budget): ParallelBranch {
-    const branch = isObject(raw) ? raw : {};
+    const branch = isRecord(raw) ? raw : {};
     return {
         id: id(branch.id),
         gainDb: num(branch.gainDb, 'branchGainDb'),
@@ -589,7 +586,7 @@ function normalizeGroup(raw: Loose, budget: Budget): ParallelGroup | undefined {
 }
 
 function normalizeItem(raw: unknown, budget: Budget): ChainItem | undefined {
-    if (isObject(raw) && raw.type === 'parallel') {
+    if (isRecord(raw) && raw.type === 'parallel') {
         return normalizeGroup(raw, budget);
     }
     const effect = normalizeEffect(raw);
@@ -618,7 +615,7 @@ function withUniqueIds(chain: ChainItem[]): ChainItem[] {
 
 /** Validates untrusted rack state from storage, presets or imported files. */
 export function normalizeRack(raw: unknown): RackState {
-    if (!isObject(raw)) {
+    if (!isRecord(raw)) {
         return defaultRack();
     }
     const budget = new Budget(MAX_CHAIN_LENGTH, MAX_PARALLEL_GROUPS);

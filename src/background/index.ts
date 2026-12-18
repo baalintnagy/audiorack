@@ -82,6 +82,8 @@ async function startCapture(tabId: number): Promise<CaptureStatus> {
         await sendToOffscreen({ target: 'offscreen', type: 'start', tabId, streamId, rack, scope });
     } catch (error) {
         if (sessions.length === 0) {
+            // The start failed and is reported below; a document that is already gone needs no
+            // closing.
             await chrome.offscreen.closeDocument().catch(() => undefined);
         }
         throw error;
@@ -102,6 +104,8 @@ async function removeSession(tabId: number) {
 
 async function stopCapture(tabId: number): Promise<CaptureStatus> {
     if (await hasOffscreenDocument()) {
+        // A document closing meanwhile has stopped the session already; the session is removed
+        // either way.
         await sendToOffscreen({ target: 'offscreen', type: 'stop', tabId }).catch(() => undefined);
     }
     await removeSession(tabId);
@@ -139,6 +143,7 @@ async function openWindow(url: string, width: number, height: number) {
     });
     const windowId = window?.id;
     if (windowId !== undefined) {
+        // Raising it again only helps; a window closed meanwhile needs nothing.
         setTimeout(() => void raiseWindow(windowId).catch(() => undefined), REFOCUS_MS);
     }
 }

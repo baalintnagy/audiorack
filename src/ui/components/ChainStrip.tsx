@@ -27,7 +27,7 @@ import { AddMenu, type AddKind } from './AddMenu';
 import { ChevronIcon, PinIcon, PowerIcon, RemoveButton } from './Controls';
 import { clamp } from '../../dsp/util';
 
-export interface ChainHandlers {
+interface ChainHandlers {
     onSelect: (id: string) => void;
     onToggle: (id: string) => void;
     onRemove: (id: string) => void;
@@ -161,7 +161,7 @@ function EffectSlot({
                 effect.bypass ? 'bypassed' : '',
                 drag.markers(position, last),
             ].join(' ')}
-            style={{ ['--slot-color' as string]: itemColor(effect) }}
+            style={{ '--slot-color': itemColor(effect) }}
             draggable
             onDragStart={(event) => drag.start(event, effect.id, false)}
             onDragEnd={drag.end}
@@ -226,7 +226,7 @@ function BranchLane({
                 branch.mute ? 'muted' : '',
                 branch.effects.length === 0 && drag.isTarget(end) ? 'drop-into' : '',
             ].join(' ')}
-            style={{ ['--lane-color' as string]: branchColor(group, index) }}
+            style={{ '--lane-color': branchColor(group, index) }}
             role="list"
             aria-label={`Branch ${branchName(index)}`}
             onDragOver={(event) => drag.over(event, ref)}
@@ -294,7 +294,7 @@ function GroupBlock({
                 group.bypass ? 'bypassed' : '',
                 drag.markers({ index }, last),
             ].join(' ')}
-            style={{ ['--slot-color' as string]: itemColor(group) }}
+            style={{ '--slot-color': itemColor(group) }}
             draggable
             onDragStart={(event) => drag.start(event, group.id, true)}
             onDragEnd={drag.end}

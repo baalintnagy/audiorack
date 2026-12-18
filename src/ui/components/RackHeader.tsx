@@ -91,7 +91,7 @@ function AllTabsIcon() {
 }
 
 /** Runs a backend action that reports the new status, such as starting or stopping. */
-export type RunAction = (action: () => Promise<BackendStatus>) => Promise<void>;
+type RunAction = (action: () => Promise<BackendStatus>) => Promise<void>;
 
 /**
  * Starts and stops processing. It blinks when the window opens, until the blink ends or it is
@@ -198,7 +198,7 @@ function AudioFileButton({ backend, run }: { backend: Backend; run: RunAction })
 }
 
 /** Copying and pasting the whole stack, here or in another tab. */
-export interface StackTransfer {
+interface StackTransfer {
     done: 'copy' | 'paste' | undefined;
     available: boolean;
     copy: () => void;
@@ -240,7 +240,7 @@ function StackButtons({ stack, busy }: { stack: StackTransfer; busy: boolean }) 
 }
 
 /** Where a rack window is shown. */
-export interface WindowKind {
+interface WindowKind {
     isPopup: boolean;
     isSidePanel: boolean;
 }

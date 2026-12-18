@@ -34,7 +34,7 @@ import {
  * Moving a panel among those stacked in the side panel: `grip` goes on the handle in its header,
  * `target` on the panel it can be dropped on, and `marker` is the panel's drop marker class.
  */
-export interface PanelReorder {
+interface PanelReorder {
     grip: HTMLAttributes<HTMLElement> & { draggable: boolean };
     target: HTMLAttributes<HTMLElement>;
     marker: string;
@@ -45,7 +45,7 @@ export interface PanelReorder {
  * also pin it open and move it among the others, and a window of the item's own has no chain
  * strip. Every panel can bypass its item from its header.
  */
-export type PanelPlacement =
+type PanelPlacement =
     | {
           kind: 'rack';
           /** Selects the item when the panel is used, among several panels open at once. */
@@ -318,7 +318,7 @@ export function ItemPanel({
             className={`panel ${item?.bypass ? 'effect-bypassed' : ''} ${selected ? 'selected' : ''} ${frozen ? 'frozen' : ''} ${reorder?.marker ?? ''}`}
             data-item-id={item?.id}
             {...reorder?.target}
-            style={item ? { ['--effect-color' as string]: itemColor(item) } : undefined}
+            style={item ? { '--effect-color': itemColor(item) } : undefined}
         >
             {!item && (
                 <div className="empty">

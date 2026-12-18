@@ -41,7 +41,7 @@ export interface BandNode {
 const GLOW_FLOOR_DB = -54;
 
 /** What a band display shows of each band behind its node. */
-export interface BandLight {
+interface BandLight {
     /** How loud the band is, linear. */
     level: number;
     /** Muted, or left out while other bands are soloed. */

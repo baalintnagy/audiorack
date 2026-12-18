@@ -41,7 +41,8 @@ export function Fader({
             return;
         }
         event.currentTarget.setPointerCapture(event.pointerId);
-        const onCap = (event.target as HTMLElement).classList.contains('fader-cap');
+        const onCap =
+            event.target instanceof Element && event.target.classList.contains('fader-cap');
         const position = onCap ? control.normalized : positionAt(event.clientY);
         drag.current = { y: event.clientY, position };
         control.setNormalized(position);
@@ -69,7 +70,7 @@ export function Fader({
     const percent = (normalized: number) => `${normalized * 100}%`;
 
     return (
-        <div className="fader" style={{ ['--fader-color' as string]: color }}>
+        <div className="fader" style={{ '--fader-color': color }}>
             <div className="fader-body">
                 <div className="fader-scale" aria-hidden="true">
                     {marks.map((mark) => (

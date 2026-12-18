@@ -1,4 +1,4 @@
-export const MIN_DB = -120;
+const MIN_DB = -120;
 
 export function dbToGain(db: number): number {
     return Math.pow(10, db / 20);

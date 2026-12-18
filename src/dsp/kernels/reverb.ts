@@ -39,7 +39,7 @@ const DIFFUSER_MS = [4.77, 3.59, 12.73, 9.31];
 /** Below this frequency the tail decays at the bass ratio. */
 export const BASS_CROSSOVER_HZ = 250;
 /** Highs above the damping frequency ring this share of the decay time. */
-export const HIGH_DECAY_RATIO = 0.25;
+const HIGH_DECAY_RATIO = 0.25;
 
 const MAX_SCALE = 1.6;
 

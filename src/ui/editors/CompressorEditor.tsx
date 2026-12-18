@@ -22,7 +22,7 @@ const CURVE_MIN = -60;
 const RATIO_INSET = RING_RADIUS + 4;
 
 /** Inverts the static curve to estimate the detector level from a reduction reading. */
-export function levelForReduction(
+function levelForReduction(
     reduction: number,
     thresholdDb: number,
     ratio: number,
@@ -152,7 +152,7 @@ function curveHandle(
  * The static curve of the compressor, with a dot at the current detector level. With
  * `onChange` it can be edited: see {@link curveHandle}.
  */
-export function TransferCurve({
+function TransferCurve({
     thresholdDb,
     ratio,
     kneeDb,

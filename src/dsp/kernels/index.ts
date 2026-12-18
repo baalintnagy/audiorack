@@ -27,7 +27,7 @@ type KernelFactories = {
     [T in EffectType]: new (sampleRate: number) => Kernel<EffectParamsMap[T]>;
 };
 
-export const KERNELS: KernelFactories = {
+const KERNELS: KernelFactories = {
     eq: EqKernel,
     compressor: CompressorKernel,
     limiter: LimiterKernel,

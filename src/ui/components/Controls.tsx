@@ -101,7 +101,7 @@ export function BandChip({
         <button
             type="button"
             className={`band-chip ${selected ? 'on' : ''} ${off ? 'off' : ''} ${listening ? 'listening' : ''}`}
-            style={{ ['--chip-color' as string]: color }}
+            style={{ '--chip-color': color }}
             onClick={onClick}
             onContextMenu={onContextMenu}
         >
@@ -183,7 +183,7 @@ export function Toggle({
             aria-pressed={active}
             aria-label={label}
             title={title ?? label}
-            style={color ? { ['--toggle-color' as string]: color } : undefined}
+            style={color ? { '--toggle-color': color } : undefined}
             onClick={() => onChange(!active)}
         >
             {children}
@@ -212,7 +212,7 @@ export function Segmented<T extends string | number>({
             className={`segmented ${vertical ? 'vertical' : ''}`}
             role="radiogroup"
             aria-label={label}
-            style={color ? { ['--toggle-color' as string]: color } : undefined}
+            style={color ? { '--toggle-color': color } : undefined}
         >
             {label && <span className="segmented-label">{label}</span>}
             <div className="segmented-options">

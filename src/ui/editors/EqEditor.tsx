@@ -520,11 +520,15 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             <span>Type</span>
                             <select
                                 value={selected.type}
-                                onChange={(event) =>
-                                    updateBand(selected.id, {
-                                        type: event.target.value as EqBandType,
-                                    })
-                                }
+                                onChange={(event) => {
+                                    // The options are the band types, so one always matches.
+                                    const type = EQ_BAND_TYPES.find(
+                                        (option) => option === event.target.value,
+                                    );
+                                    if (type) {
+                                        updateBand(selected.id, { type });
+                                    }
+                                }}
                             >
                                 {EQ_BAND_TYPES.map((type) => (
                                     <option key={type} value={type}>

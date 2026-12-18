@@ -20,7 +20,7 @@ type Listener = (telemetry: Telemetry, frames: number) => void;
  * time, also gets the frames measured while its display was frozen, one by one once it thaws,
  * so the time it held still shows what was measured then; see {@link HoldableTelemetry}.
  */
-export interface ListenOptions {
+interface ListenOptions {
     history?: boolean;
 }
 

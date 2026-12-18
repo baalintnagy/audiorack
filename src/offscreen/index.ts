@@ -22,6 +22,7 @@ const routing = new RackRouting();
 
 function notifyEnded(tabId: number) {
     const message: BackgroundMessage = { target: 'background', type: 'session-ended', tabId };
+    // Without a receiver, as while the extension reloads, there is no session left to end.
     void chrome.runtime.sendMessage(message).catch(() => undefined);
 }
 

@@ -61,6 +61,7 @@ class ExtensionBackend implements Backend {
     static async create(): Promise<ExtensionBackend> {
         const { tabId } = pageParams();
         if (tabId !== undefined) {
+            // A tab closed meanwhile, or one the extension cannot read, goes by its number.
             const tab = await chrome.tabs.get(tabId).catch(() => undefined);
             return new ExtensionBackend(tabId, tab?.title ?? `Tab ${tabId}`);
         }
@@ -68,8 +69,10 @@ class ExtensionBackend implements Backend {
         return new ExtensionBackend(tab?.id ?? -1, tab?.title ?? 'Current tab');
     }
 
-    private async send(type: BackgroundMessage['type']): Promise<BackendStatus> {
-        const message = { target: 'background', type, tabId: this.tabId } as BackgroundMessage;
+    private async send(
+        type: 'get-status' | 'start-capture' | 'stop-capture',
+    ): Promise<BackendStatus> {
+        const message: BackgroundMessage = { target: 'background', type, tabId: this.tabId };
         try {
             const result = (await chrome.runtime.sendMessage(message)) as CaptureStatus;
             return {
@@ -235,7 +238,8 @@ class LocalBackend implements Backend {
     readonly kind = 'local';
 
     constructor() {
-        // Render the demo track in the background so Play starts immediately.
+        // Render the demo track in the background so Play starts immediately. A failure is
+        // reported when Play waits for the same track.
         void demoTrack().catch(() => undefined);
     }
     private context?: AudioContext;
@@ -335,7 +339,7 @@ class LocalBackend implements Backend {
     }
 }
 
-export function isExtensionPage(): boolean {
+function isExtensionPage(): boolean {
     return typeof chrome !== 'undefined' && chrome.runtime?.id !== undefined && !!chrome.tabs;
 }
 

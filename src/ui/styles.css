@@ -1391,8 +1391,12 @@ button:disabled {
     box-shadow: 0 0 18px rgb(255 94 122 / 55%);
 }
 
+/* At rest it looks like the bypass switch beside it; under the pointer it fills red as above. */
 .panel-remove {
-    color: var(--danger);
+    border-radius: 5px;
+    background: linear-gradient(180deg, #232832, #191d24);
+    color: color-mix(in srgb, var(--danger) 70%, var(--text-dim));
+    border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
 }
 
 .slot-name {

@@ -1,38 +1,55 @@
-/** Accumulates stereo peak and RMS levels between reads. */
+/**
+ * Accumulates stereo peak and RMS levels between reads. `add` runs for every effect on every
+ * audio block, so it keeps its state in plain fields and allocates nothing.
+ */
 export class LevelMeter {
-    private peak = [0, 0];
-    private squares = [0, 0];
+    private peakLeft = 0;
+    private peakRight = 0;
+    private squaresLeft = 0;
+    private squaresRight = 0;
     private count = 0;
 
     add(left: Float32Array, right: Float32Array, frames: number) {
-        [left, right].forEach((buffer, channel) => {
-            let peak = this.peak[channel];
-            let squares = this.squares[channel];
-            for (let i = 0; i < frames; i++) {
-                const value = buffer[i];
-                const magnitude = Math.abs(value);
-                if (magnitude > peak) {
-                    peak = magnitude;
-                }
-                squares += value * value;
+        let peak = this.peakLeft;
+        let squares = this.squaresLeft;
+        for (let i = 0; i < frames; i++) {
+            const value = left[i];
+            const magnitude = Math.abs(value);
+            if (magnitude > peak) {
+                peak = magnitude;
             }
-            this.peak[channel] = peak;
-            this.squares[channel] = squares;
-        });
+            squares += value * value;
+        }
+        this.peakLeft = peak;
+        this.squaresLeft = squares;
+        peak = this.peakRight;
+        squares = this.squaresRight;
+        for (let i = 0; i < frames; i++) {
+            const value = right[i];
+            const magnitude = Math.abs(value);
+            if (magnitude > peak) {
+                peak = magnitude;
+            }
+            squares += value * value;
+        }
+        this.peakRight = peak;
+        this.squaresRight = squares;
         this.count += frames;
     }
 
     take(): { peak: [number, number]; rms: [number, number] } {
         const count = Math.max(this.count, 1);
         const result = {
-            peak: [this.peak[0], this.peak[1]] as [number, number],
-            rms: [Math.sqrt(this.squares[0] / count), Math.sqrt(this.squares[1] / count)] as [
+            peak: [this.peakLeft, this.peakRight] as [number, number],
+            rms: [Math.sqrt(this.squaresLeft / count), Math.sqrt(this.squaresRight / count)] as [
                 number,
                 number,
             ],
         };
-        this.peak = [0, 0];
-        this.squares = [0, 0];
+        this.peakLeft = 0;
+        this.peakRight = 0;
+        this.squaresLeft = 0;
+        this.squaresRight = 0;
         this.count = 0;
         return result;
     }

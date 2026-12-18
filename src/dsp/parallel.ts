@@ -200,13 +200,15 @@ export class ParallelStage implements Stage {
                 if (this.bandsLeft.length > 0) {
                     into.signals[this.id] = this.probe.take(spectra);
                 }
-                into.effects[this.id] = [
-                    ...this.branches.map((branch) => branch.meter),
-                    this.sumMeter,
-                ].flatMap((meter) => {
+                // Filled in place rather than spread together: this runs on the audio thread.
+                const readings: number[] = [];
+                const push = (meter: LevelMeter) => {
                     const { peak, rms } = meter.take();
-                    return [...peak, ...rms];
-                });
+                    readings.push(peak[0], peak[1], rms[0], rms[1]);
+                };
+                this.branches.forEach((branch) => push(branch.meter));
+                push(this.sumMeter);
+                into.effects[this.id] = readings;
             },
         });
     }

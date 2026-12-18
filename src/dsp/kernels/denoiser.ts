@@ -185,16 +185,16 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
         this.useProfile = p.mode === 'profile' && this.hasProfile;
     }
 
-    /** The profile learned so far: mean power per band in dB. */
-    private learnedProfile(): number[] {
-        return this.bandBins.map(([from, to]) => {
+    /** Appends the profile learned so far to `readings`: mean power per band in dB. */
+    private pushLearnedProfile(readings: number[]) {
+        for (const [from, to] of this.bandBins) {
             let sum = 0;
             for (let k = from; k <= to; k++) {
                 sum += this.learnSum[k];
             }
             const mean = sum / (to - from + 1) / Math.max(1, this.learnFrames);
-            return Math.round(10 * Math.log10(Math.max(mean, 1e-20)) * 10) / 10;
-        });
+            readings.push(Math.round(10 * Math.log10(Math.max(mean, 1e-20)) * 10) / 10);
+        }
     }
 
     reset() {
@@ -360,16 +360,24 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
         const offset = 20 * Math.log10(this.displayScale) - 10 * Math.log10(2);
         const toDb = (power: number) =>
             Math.round(Math.max(-140, 10 * Math.log10(Math.max(power, 1e-20)) + offset) * 10) / 10;
-        const bins = Array.from(this.displayBins);
-        return [
-            Math.round(reduction * 10) / 10,
-            ...bins.map((bin) => toDb(this.power[bin])),
-            ...bins.map((bin) => toDb(Number.isFinite(this.applied[bin]) ? this.applied[bin] : 0)),
-            ...bins.map(
-                (bin) => Math.round(20 * Math.log10(Math.max(this.gains[bin], 1e-4)) * 10) / 10,
-            ),
-            Math.round(this.learnFrames * this.frameSeconds * 10) / 10,
-            ...(this.learning && this.learnFrames > 0 ? this.learnedProfile() : []),
-        ];
+        // Filled in place rather than spread together: this runs on the audio thread.
+        const bins = this.displayBins;
+        const readings: number[] = [Math.round(reduction * 10) / 10];
+        for (let i = 0; i < bins.length; i++) {
+            readings.push(toDb(this.power[bins[i]]));
+        }
+        for (let i = 0; i < bins.length; i++) {
+            const applied = this.applied[bins[i]];
+            readings.push(toDb(Number.isFinite(applied) ? applied : 0));
+        }
+        for (let i = 0; i < bins.length; i++) {
+            const gain = this.gains[bins[i]];
+            readings.push(Math.round(20 * Math.log10(Math.max(gain, 1e-4)) * 10) / 10);
+        }
+        readings.push(Math.round(this.learnFrames * this.frameSeconds * 10) / 10);
+        if (this.learning && this.learnFrames > 0) {
+            this.pushLearnedProfile(readings);
+        }
+        return readings;
     }
 }

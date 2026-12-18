@@ -1,5 +1,10 @@
 /** In-place iterative radix-2 complex FFT with precomputed twiddles and bit reversal. */
 export class FFT {
+    /**
+     * The twiddles of each stage side by side, so a stage reads them in order: the stage of
+     * butterflies `length` wide starts at `length / 2 - 1` and holds `length / 2` of them. They
+     * are the same values as `exp(-2πi k / size)` read with a stride.
+     */
     private readonly cos: Float64Array;
     private readonly sin: Float64Array;
     private readonly reversed: Uint32Array;
@@ -9,12 +14,22 @@ export class FFT {
             throw new Error(`FFT size must be a power of two, got ${size}`);
         }
         const half = size / 2;
-        this.cos = Float64Array.from({ length: half }, (_, i) =>
+        const cos = Float64Array.from({ length: half }, (_, i) =>
             Math.cos((-2 * Math.PI * i) / size),
         );
-        this.sin = Float64Array.from({ length: half }, (_, i) =>
+        const sin = Float64Array.from({ length: half }, (_, i) =>
             Math.sin((-2 * Math.PI * i) / size),
         );
+        this.cos = new Float64Array(size - 1);
+        this.sin = new Float64Array(size - 1);
+        for (let length = 2; length <= size; length <<= 1) {
+            const offset = (length >> 1) - 1;
+            const step = size / length;
+            for (let k = 0; k < length >> 1; k++) {
+                this.cos[offset + k] = cos[k * step];
+                this.sin[offset + k] = sin[k * step];
+            }
+        }
         const bits = Math.log2(size);
         this.reversed = Uint32Array.from({ length: size }, (_, i) => {
             let value = 0;
@@ -38,13 +53,15 @@ export class FFT {
                 im[j] = m;
             }
         }
+        const cos = this.cos;
+        const sin = this.sin;
         for (let length = 2; length <= n; length <<= 1) {
             const half = length >> 1;
-            const step = n / length;
+            const offset = half - 1;
             for (let start = 0; start < n; start += length) {
                 for (let k = 0; k < half; k++) {
-                    const wr = this.cos[k * step];
-                    const wi = this.sin[k * step];
+                    const wr = cos[offset + k];
+                    const wi = sin[offset + k];
                     const a = start + k;
                     const b = a + half;
                     const tr = re[b] * wr - im[b] * wi;

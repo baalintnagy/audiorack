@@ -327,25 +327,26 @@ export class StereoKernel implements Kernel<StereoParams> {
         const correlation = silent ? 0 : lr / Math.sqrt(Math.max(ll * rr, 1e-20));
         const balance = silent ? 0 : 10 * Math.log10(Math.max(ll, 1e-12) / Math.max(rr, 1e-12));
         const width = silent ? 0 : Math.sqrt(side / Math.max(mid, 1e-12));
-        const points = Array.from({ length: STEREO_POINTS * 2 }, (_, i) => {
-            const index = this.tap.index(STEREO_POINTS - 1 - (i >> 1));
-            return round(i & 1 ? right[index] : left[index]);
-        });
-        return [
+        // Filled in place rather than spread together: this runs on the audio thread.
+        const readings: number[] = [
             round(Math.max(-1, Math.min(1, correlation))),
             round(Math.max(-60, Math.min(60, balance))),
             round(Math.min(width, 10)),
             round(peak),
-            ...points,
-            ...this.bands(),
         ];
+        for (let point = 0; point < STEREO_POINTS; point++) {
+            const index = this.tap.index(STEREO_POINTS - 1 - point);
+            readings.push(round(left[index]), round(right[index]));
+        }
+        this.pushBands(readings);
+        return readings;
     }
 
     /**
-     * Stereo statistics per band from one FFT of both channels (left in the real part, right
-     * in the imaginary part).
+     * Appends stereo statistics per band to `readings`, from one FFT of both channels (left in
+     * the real part, right in the imaginary part).
      */
-    private bands(): number[] {
+    private pushBands(readings: number[]) {
         const n = STEREO_FFT;
         const { left, right } = this.tap;
         for (let i = 0; i < n; i++) {
@@ -357,7 +358,8 @@ export class StereoKernel implements Kernel<StereoParams> {
         const weight = 1 - Math.exp(-this.pending / this.averageSamples);
         this.pending = 0;
         const averages = this.averages;
-        return this.bandBins.flatMap(([from, to], band) => {
+        for (let band = 0; band < STEREO_BANDS; band++) {
+            const [from, to] = this.bandBins[band];
             let ll = 0;
             let rr = 0;
             let lr = 0;
@@ -388,20 +390,21 @@ export class StereoKernel implements Kernel<StereoParams> {
             const averageLr = averages[slot + 2];
             const averageTotal = averageL + averageR;
             if (total / count < 1e-14 || averageTotal / count < 1e-14) {
-                return [-140, 0, 0, 0];
+                readings.push(-140, 0, 0, 0);
+                continue;
             }
             // Rounding can push either one just below zero for mono or anti-phase content.
             const mid = Math.max(0, averageTotal + 2 * averageLr);
             const side = Math.max(0, averageTotal - 2 * averageLr);
             const correlation = averageLr / Math.sqrt(Math.max(averageL * averageR, 1e-30));
-            return [
+            readings.push(
                 Math.round(
                     Math.max(-140, 10 * Math.log10(total / 2 / count) + this.levelOffset) * 10,
                 ) / 10,
                 round((averageR - averageL) / averageTotal),
                 round(Math.min(10, Math.sqrt(side / Math.max(mid, 1e-20)))),
                 round(Math.max(-1, Math.min(1, correlation))),
-            ];
-        });
+            );
+        }
     }
 }

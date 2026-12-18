@@ -91,6 +91,8 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
         column: 0,
         /** How many columns were ever added, for the hatching of gaps to line up. */
         total: 0,
+        /** Columns added since the image was last painted; see `flush`. */
+        unpainted: 0,
     });
     const image = useMemo(() => {
         const canvas = document.createElement('canvas');
@@ -138,36 +140,24 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
             paintColumn((column + x) % COLUMNS, x, total - COLUMNS + x);
         }
         image.context.putImageData(image.pixels, 0, 0);
+        history.current.unpainted = 0;
     };
 
-    useEffect(repaint, [palette, p.floorDb, p.ceilingDb, p.tilt]);
-
-    const missedFrames = useMissedFrames();
-    useTelemetry((telemetry, frames) => {
+    /**
+     * Brings the image up to the history: scrolls it left by the columns added since it was last
+     * painted and paints them at the edge. Done once per drawn frame rather than per reading, so
+     * catching up on many readings at once, as after a freeze, scrolls only once.
+     */
+    const flush = () => {
         const h = history.current;
-        // Frames missed meanwhile leave a gap, so the display keeps to time, unless it runs on
-        // continuously.
-        const missed = Math.min(missedFrames(frames), COLUMNS);
-        for (let gap = 0; gap < missed; gap++) {
-            h.values.fill(
-                NO_READING,
-                h.column * SPECTROGRAM_BINS,
-                (h.column + 1) * SPECTROGRAM_BINS,
-            );
-            h.column = (h.column + 1) % COLUMNS;
+        const added = h.unpainted;
+        if (added === 0) {
+            return;
         }
-        // Without readings, as while bypassed, time keeps scrolling by in silence.
-        const readings = telemetry.meters.effects[effect.id];
-        const data = readings?.length === SPECTROGRAM_BINS ? readings : SILENT_COLUMN;
-        h.values.set(data, h.column * SPECTROGRAM_BINS);
-        h.column = (h.column + 1) % COLUMNS;
-        h.total += missed + 1;
-        const added = missed + 1;
         if (added >= COLUMNS) {
             repaint();
             return;
         }
-        // Scroll the existing pixels left and paint the new columns at the edge.
         const { pixels } = image;
         for (let row = 0; row < SPECTROGRAM_BINS; row++) {
             const start = row * COLUMNS * 4;
@@ -178,10 +168,41 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
             paintColumn(source, COLUMNS - added + k, h.total - added + k);
         }
         image.context.putImageData(pixels, 0, 0);
-    });
+        h.unpainted = 0;
+    };
+
+    useEffect(repaint, [palette, p.floorDb, p.ceilingDb, p.tilt]);
+
+    const missedFrames = useMissedFrames();
+    // A history: after a freeze it catches up on what was measured meanwhile.
+    useTelemetry(
+        (telemetry, frames) => {
+            const h = history.current;
+            // Frames missed meanwhile leave a gap, so the display keeps to time, unless it runs on
+            // continuously.
+            const missed = Math.min(missedFrames(frames), COLUMNS);
+            for (let gap = 0; gap < missed; gap++) {
+                h.values.fill(
+                    NO_READING,
+                    h.column * SPECTROGRAM_BINS,
+                    (h.column + 1) * SPECTROGRAM_BINS,
+                );
+                h.column = (h.column + 1) % COLUMNS;
+            }
+            // Without readings, as while bypassed, time keeps scrolling by in silence.
+            const readings = telemetry.meters.effects[effect.id];
+            const data = readings?.length === SPECTROGRAM_BINS ? readings : SILENT_COLUMN;
+            h.values.set(data, h.column * SPECTROGRAM_BINS);
+            h.column = (h.column + 1) % COLUMNS;
+            h.total += missed + 1;
+            h.unpainted += missed + 1;
+        },
+        { history: true },
+    );
 
     const ref = useCanvas(
         ({ ctx, width, height }) => {
+            flush();
             ctx.imageSmoothingEnabled = true;
             ctx.drawImage(image.canvas, 0, 0, width, height);
             ctx.font = uiFont(10);

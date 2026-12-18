@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { METER_PERIOD_MS, type Telemetry } from '../src/shared/messages';
 import { NO_READING, skipHistory } from '../src/ui/display/history';
 import {
+    HOLD_BACKLOG,
     HoldableTelemetry,
     TelemetryStore,
     framesBetween,
@@ -38,14 +39,15 @@ describe('freezable telemetry', () => {
         source.publish(frame(3));
         expect(seen).toEqual([1]);
         expect(store.latest?.sampleRate).toBe(1);
-        // Released, it follows again from the next frame.
+        // Released, it passes the latest frame on at once and follows again.
         store.hold(false);
         expect(store.latest?.sampleRate).toBe(3);
+        expect(seen).toEqual([1, 3]);
         source.publish(frame(4));
-        expect(seen).toEqual([1, 4]);
+        expect(seen).toEqual([1, 3, 4]);
         stop();
         source.publish(frame(5));
-        expect(seen).toEqual([1, 4]);
+        expect(seen).toEqual([1, 3, 4]);
     });
 
     it('follows the source while live, including when it is cleared', () => {
@@ -108,10 +110,86 @@ describe('freezable telemetry', () => {
         store.hold(true);
         source.publish(frame(7));
         source.publish(frame(8));
+        // Released, it passes the latest frame on at once, standing for the two it missed.
         store.hold(false);
         source.publish(frame(9));
         expect(direct).toEqual([1, 1, 4, 1, 1, 1]);
-        expect(held).toEqual([1, 1, 4, 3]);
+        expect(held).toEqual([1, 1, 4, 2, 1]);
+    });
+
+    it('lets histories catch up on what was measured while frozen', () => {
+        const source = new TelemetryStore();
+        const store = new HoldableTelemetry(source, 'sgram');
+        const history: [number, number][] = [];
+        const live: [number, number][] = [];
+        store.subscribe((telemetry, frames) => history.push([telemetry.sampleRate, frames]), {
+            history: true,
+        });
+        store.subscribe((telemetry, frames) => live.push([telemetry.sampleRate, frames]));
+        store.follow();
+        source.publish(frame(1));
+        store.hold(true);
+        source.publish(frame(2));
+        // The page was hidden for a frame while frozen: that one is missed even so.
+        source.publish(frame(4));
+        expect(history).toEqual([[1, 1]]);
+        store.hold(false);
+        expect(history).toEqual([
+            [1, 1],
+            [2, 1],
+            [4, 2],
+        ]);
+        expect(live).toEqual([
+            [1, 1],
+            [4, 3],
+        ]);
+        source.publish(frame(5));
+        expect(history.at(-1)).toEqual([5, 1]);
+        expect(live.at(-1)).toEqual([5, 1]);
+    });
+
+    it('keeps only the effect it shows, and at most a minute of frames', () => {
+        const source = new TelemetryStore();
+        const store = new HoldableTelemetry(source, 'sgram');
+        const seen: Telemetry[] = [];
+        const frames: number[] = [];
+        store.subscribe(
+            (telemetry, count) => {
+                seen.push(telemetry);
+                frames.push(count);
+            },
+            { history: true },
+        );
+        store.follow();
+        source.publish(frame(1));
+        store.hold(true);
+        for (let period = 2; period <= HOLD_BACKLOG + 11; period++) {
+            const telemetry = frame(period);
+            telemetry.meters.effects = { sgram: [period], other: [0] };
+            source.publish(telemetry);
+        }
+        seen.length = 0;
+        frames.length = 0;
+        store.hold(false);
+        expect(seen).toHaveLength(HOLD_BACKLOG);
+        expect(seen[0].meters.effects).toEqual({ sgram: [12] });
+        // The ten frames that did not fit count as missed.
+        expect(frames[0]).toBe(11);
+        expect(frames.slice(1).every((count) => count === 1)).toBe(true);
+    });
+
+    it('keeps nothing while held when no history listens', () => {
+        const source = new TelemetryStore();
+        const store = new HoldableTelemetry(source);
+        const seen: number[] = [];
+        store.subscribe((telemetry) => seen.push(telemetry.sampleRate));
+        store.follow();
+        source.publish(frame(1));
+        store.hold(true);
+        source.publish(frame(2));
+        source.publish(frame(3));
+        store.hold(false);
+        expect(seen).toEqual([1, 3]);
     });
 });
 

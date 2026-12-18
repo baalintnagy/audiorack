@@ -242,7 +242,7 @@ function EffectPanel({
     frozen: boolean;
     onFreeze: (frozen: boolean) => void;
 }) {
-    const telemetry = useFreezableTelemetry(frozen);
+    const telemetry = useFreezableTelemetry(frozen, effect.id);
     // While this panel shows the effect, the engine measures it in detail.
     const source = useTelemetryStore();
     useEffect(() => source.watch(effect.id), [source, effect.id]);

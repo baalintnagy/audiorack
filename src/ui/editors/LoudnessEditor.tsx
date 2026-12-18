@@ -230,30 +230,34 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
         position: 0,
     });
     const missedFrames = useMissedFrames();
-    useTelemetry((telemetry, frames) => {
-        const data = telemetry.meters.effects[effect.id];
-        const h = history.current;
-        h.position = skipHistory([h.momentary, h.shortTerm], h.position, missedFrames(frames));
-        if (!data || data.length <= LOUDNESS_FIELDS.seconds) {
-            // Without readings, as while bypassed, nothing is measured: the readouts clear and
-            // the history runs on in silence.
-            latest.current = undefined;
-            h.momentary[h.position] = -120;
-            h.shortTerm[h.position] = -120;
+    // A history: after a freeze it catches up on what was measured meanwhile.
+    useTelemetry(
+        (telemetry, frames) => {
+            const data = telemetry.meters.effects[effect.id];
+            const h = history.current;
+            h.position = skipHistory([h.momentary, h.shortTerm], h.position, missedFrames(frames));
+            if (!data || data.length <= LOUDNESS_FIELDS.seconds) {
+                // Without readings, as while bypassed, nothing is measured: the readouts clear and
+                // the history runs on in silence.
+                latest.current = undefined;
+                h.momentary[h.position] = -120;
+                h.shortTerm[h.position] = -120;
+                h.position = (h.position + 1) % HISTORY_LENGTH;
+                return;
+            }
+            const previous = latest.current?.[LOUDNESS_FIELDS.seconds] ?? 0;
+            if (data[LOUDNESS_FIELDS.seconds] < previous) {
+                // The measurement was reset; start the history over too.
+                h.momentary.fill(-120);
+                h.shortTerm.fill(-120);
+            }
+            latest.current = data;
+            h.momentary[h.position] = data[LOUDNESS_FIELDS.momentary];
+            h.shortTerm[h.position] = data[LOUDNESS_FIELDS.shortTerm];
             h.position = (h.position + 1) % HISTORY_LENGTH;
-            return;
-        }
-        const previous = latest.current?.[LOUDNESS_FIELDS.seconds] ?? 0;
-        if (data[LOUDNESS_FIELDS.seconds] < previous) {
-            // The measurement was reset; start the history over too.
-            h.momentary.fill(-120);
-            h.shortTerm.fill(-120);
-        }
-        latest.current = data;
-        h.momentary[h.position] = data[LOUDNESS_FIELDS.momentary];
-        h.shortTerm[h.position] = data[LOUDNESS_FIELDS.shortTerm];
-        h.position = (h.position + 1) % HISTORY_LENGTH;
-    });
+        },
+        { history: true },
+    );
     const read = () => latest.current;
     return (
         <div className="editor analyzer-editor loudness-editor">

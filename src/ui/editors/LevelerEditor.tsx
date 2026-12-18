@@ -209,17 +209,20 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
     });
     const latest = useRef<Readings | undefined>(undefined);
     const missedFrames = useMissedFrames();
-    useTelemetry((telemetry, frames) => {
-        const data = telemetry.meters.effects[effect.id];
-        // Without readings, as while bypassed, nothing is levelled: the history runs on in
-        // silence and the gain reads zero.
-        latest.current = data && data.length > LEVELER_FIELDS.output ? data : undefined;
-        const h = history.current;
-        h.position = skipHistory([h.input, h.output], h.position, missedFrames(frames));
-        h.input[h.position] = latest.current?.[LEVELER_FIELDS.input] ?? SILENT;
-        h.output[h.position] = latest.current?.[LEVELER_FIELDS.output] ?? SILENT;
-        h.position = (h.position + 1) % HISTORY_LENGTH;
-    });
+    useTelemetry(
+        (telemetry, frames) => {
+            const data = telemetry.meters.effects[effect.id];
+            // Without readings, as while bypassed, nothing is levelled: the history runs on in
+            // silence and the gain reads zero.
+            latest.current = data && data.length > LEVELER_FIELDS.output ? data : undefined;
+            const h = history.current;
+            h.position = skipHistory([h.input, h.output], h.position, missedFrames(frames));
+            h.input[h.position] = latest.current?.[LEVELER_FIELDS.input] ?? SILENT;
+            h.output[h.position] = latest.current?.[LEVELER_FIELDS.output] ?? SILENT;
+            h.position = (h.position + 1) % HISTORY_LENGTH;
+        },
+        { history: true },
+    );
     const read = () => latest.current;
     return (
         <div className="editor leveler-editor">

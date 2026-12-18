@@ -15,7 +15,9 @@ export const HistoryGapsContext = createContext(true);
 
 /**
  * How many slots a history of the effect being shown leaves empty before a frame that stands
- * for `frames` meter periods: the missed ones, or none while it runs on continuously.
+ * for `frames` meter periods: the missed ones, or none while it runs on continuously. A history
+ * listens with `useTelemetry(..., { history: true })`, so the time its display was frozen holds
+ * what was measured then rather than counting as missed.
  */
 export function useMissedFrames(): (frames: number) => number {
     const gaps = useContext(HistoryGapsContext);

@@ -187,13 +187,16 @@ export function DynamicsHistory({
     // Record every reading, even when several arrive between animation frames, and leave a gap
     // for the frames missed meanwhile unless the effect runs on continuously.
     const missedFrames = useMissedFrames();
-    useTelemetry((telemetry, frames) => {
-        const h = history.current;
-        h.position = skipHistory([h.levels, h.reductions], h.position, missedFrames(frames));
-        h.levels[h.position] = gainToDbValue(level(telemetry));
-        h.reductions[h.position] = reduction(telemetry);
-        h.position = (h.position + 1) % HISTORY_LENGTH;
-    });
+    useTelemetry(
+        (telemetry, frames) => {
+            const h = history.current;
+            h.position = skipHistory([h.levels, h.reductions], h.position, missedFrames(frames));
+            h.levels[h.position] = gainToDbValue(level(telemetry));
+            h.reductions[h.position] = reduction(telemetry);
+            h.position = (h.position + 1) % HISTORY_LENGTH;
+        },
+        { history: true },
+    );
     // The scale may follow the threshold; it holds still while the line is dragged.
     const [heldRange, setHeldRange] = useState<number>();
     const scale = heldRange ?? range;

@@ -361,17 +361,20 @@ function TransientHistory({ effectId, color }: { effectId: string; color: string
         position: 0,
     });
     const missedFrames = useMissedFrames();
-    useTelemetry((telemetry: Telemetry, frames: number) => {
-        const h = history.current;
-        const rings = [h.input, h.output, h.attack, h.sustain];
-        h.position = skipHistory(rings, h.position, missedFrames(frames));
-        const readings = telemetry.meters.effects[effectId] ?? [];
-        h.input[h.position] = gainToDbValue(readings[TRANSIENT_FIELDS.input] ?? 0);
-        h.output[h.position] = gainToDbValue(readings[TRANSIENT_FIELDS.output] ?? 0);
-        h.attack[h.position] = readings[TRANSIENT_FIELDS.attack] ?? 0;
-        h.sustain[h.position] = readings[TRANSIENT_FIELDS.sustain] ?? 0;
-        h.position = (h.position + 1) % HISTORY_LENGTH;
-    });
+    useTelemetry(
+        (telemetry: Telemetry, frames: number) => {
+            const h = history.current;
+            const rings = [h.input, h.output, h.attack, h.sustain];
+            h.position = skipHistory(rings, h.position, missedFrames(frames));
+            const readings = telemetry.meters.effects[effectId] ?? [];
+            h.input[h.position] = gainToDbValue(readings[TRANSIENT_FIELDS.input] ?? 0);
+            h.output[h.position] = gainToDbValue(readings[TRANSIENT_FIELDS.output] ?? 0);
+            h.attack[h.position] = readings[TRANSIENT_FIELDS.attack] ?? 0;
+            h.sustain[h.position] = readings[TRANSIENT_FIELDS.sustain] ?? 0;
+            h.position = (h.position + 1) % HISTORY_LENGTH;
+        },
+        { history: true },
+    );
     const ref = useCanvas(
         ({ ctx, width, height }) => {
             const h = history.current;

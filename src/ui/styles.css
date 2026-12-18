@@ -1799,14 +1799,29 @@ button:disabled {
     justify-content: center;
 }
 
+/*
+ * The name stays on one line. The description beside it gives way first; only once it is gone
+ * does the name shorten, in a header too narrow for both the name and the buttons.
+ */
 .panel-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     font-size: 13px;
     font-weight: 700;
     color: var(--effect-color);
     letter-spacing: 0.03em;
 }
 
+/*
+ * Sized from zero, it takes only the room left over, up to its whole text, so it is gone before
+ * the name has to shorten.
+ */
 .panel-description {
+    flex: 1000 1 0;
+    min-width: 0;
+    max-width: max-content;
     color: var(--text-dim);
     font-size: 11px;
     overflow: hidden;

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { countEffects, insertionPoint, type ChainPosition } from '../shared/chain';
 import {
     createEffect,
+    isEffectType,
     createBandSplit,
     createParallelGroup,
     type ChainItem,
@@ -63,11 +64,14 @@ function RackWindow({ backend }: { backend: Backend }) {
     }
 
     const add = (kind: AddKind, position?: ChainPosition) => {
-        const groups: Record<string, () => ChainItem> = {
+        const groups: Record<Exclude<AddKind, EffectType>, () => ChainItem> = {
             parallel: () => createParallelGroup(),
             bandsplit: () => createBandSplit(),
         };
-        const item: ChainItem = groups[kind]?.() ?? (createEffect(kind as EffectType) as Effect);
+        // A new effect of any one type is an `Effect`, which TypeScript cannot see for a union.
+        const item: ChainItem = isEffectType(kind)
+            ? (createEffect(kind) as Effect)
+            : groups[kind]();
         if (actions.addItem(item, position ?? insertionPoint(rack.chain, item, selected?.id))) {
             layout.setSelectedId(item.id);
             layout.pin(item.id, layout.known);

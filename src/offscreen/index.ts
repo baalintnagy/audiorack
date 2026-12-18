@@ -37,6 +37,7 @@ async function start(tabId: number, streamId: string, rack: unknown, scope: Rack
         return;
     }
     assignRack(tabId, rack, scope);
+    // Tab capture takes Chrome's legacy `mandatory` constraints, which the DOM types lack.
     const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
             mandatory: { chromeMediaSource: 'tab', chromeMediaSourceId: streamId },

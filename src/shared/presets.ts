@@ -1,6 +1,7 @@
 import {
     createBranch,
     createEffect,
+    withParams,
     createParallelGroup,
     defaultEqBand,
     defaultRack,
@@ -12,8 +13,7 @@ import {
 } from './effects';
 
 function effect<T extends EffectType>(type: T, params: Partial<EffectParamsMap[T]> = {}): Effect {
-    const base = createEffect(type);
-    return { ...base, params: { ...base.params, ...params } } as Effect;
+    return withParams(createEffect(type), params);
 }
 
 function rack(chain: ChainItem[], partial: Partial<RackState> = {}): RackState {

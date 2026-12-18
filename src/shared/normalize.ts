@@ -5,7 +5,6 @@ import {
     CHORUS_VOICES,
     DELAY_TAPS,
     DISTORTION_STYLES,
-    EFFECT_TYPES,
     FFT_SIZES,
     HISTORY_EFFECTS,
     SPECTROGRAM_PALETTES,
@@ -25,6 +24,7 @@ import {
     SPECS,
     createBranch,
     createId,
+    isEffectType,
     defaultCrossovers,
     defaultDelayTap,
     defaultEqBand,
@@ -482,7 +482,7 @@ function effectType(raw: unknown): EffectType | undefined {
         return undefined;
     }
     const type = Object.hasOwn(LEGACY_EFFECT_TYPES, raw) ? LEGACY_EFFECT_TYPES[raw] : raw;
-    return EFFECT_TYPES.includes(type as EffectType) ? (type as EffectType) : undefined;
+    return isEffectType(type) ? type : undefined;
 }
 
 export function normalizeEffect(raw: unknown): Effect | undefined {
@@ -491,6 +491,7 @@ export function normalizeEffect(raw: unknown): Effect | undefined {
         return undefined;
     }
     const params = normalizers[type](isRecord(raw.params) ? raw.params : {});
+    // `params` comes from the normalizer of `type`, but TypeScript cannot tie the two together.
     return {
         id: id(raw.id),
         type,

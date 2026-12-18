@@ -49,6 +49,9 @@ const HISTORY_SPLIT = 0.58;
 
 type NodeKind = 'attack' | 'sustain';
 
+/** The parameters the nodes set, all of them numbers. */
+type NodeParam = 'attack' | 'sustain' | 'speedMs' | 'releaseMs' | 'focusHz' | 'mix';
+
 /** What each node sets: its amount up and down, its time across and a third setting on its ring. */
 const NODES: Record<
     NodeKind,
@@ -136,8 +139,11 @@ function shapeNode(
     const { amount, time, ring, specs } = NODES[kind];
     const middle = height / 2;
     const half = middle - AMOUNT_MARGIN;
-    const set = (key: keyof TransientParams, spec: NumberSpec, value: number) =>
-        ({ [key]: specValue(spec, value) }) as Partial<TransientParams>;
+    const set = (key: NodeParam, spec: NumberSpec, value: number) => {
+        const patch: Partial<TransientParams> = {};
+        patch[key] = specValue(spec, value);
+        return patch;
+    };
     return {
         x: timeToX(p[time], width),
         y: middle - (p[amount] / 100) * half,

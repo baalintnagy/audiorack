@@ -3,7 +3,7 @@ import type { RackState } from '../shared/effects';
 import {
     TELEMETRY_PORT_PREFIX,
     type BackgroundMessage,
-    type CaptureStatus,
+    isCaptureStatus,
     type OffscreenMessage,
     type WatchMessage,
 } from '../shared/messages';
@@ -74,7 +74,10 @@ class ExtensionBackend implements Backend {
     ): Promise<BackendStatus> {
         const message: BackgroundMessage = { target: 'background', type, tabId: this.tabId };
         try {
-            const result = (await chrome.runtime.sendMessage(message)) as CaptureStatus;
+            const result: unknown = await chrome.runtime.sendMessage(message);
+            if (!isCaptureStatus(result)) {
+                throw new Error('The background sent an unexpected reply.');
+            }
             return {
                 active: result.sessions.includes(this.tabId),
                 label: this.tabTitle,

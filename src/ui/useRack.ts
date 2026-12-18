@@ -12,13 +12,14 @@ import {
     ungroup as chainUngroup,
     type ChainPosition,
 } from '../shared/chain';
-import type {
-    ChainItem,
-    Effect,
-    EffectParamsMap,
-    EffectType,
-    ParallelGroup,
-    RackState,
+import {
+    withParams,
+    type ChainItem,
+    type Effect,
+    type EffectParamsMap,
+    type EffectType,
+    type ParallelGroup,
+    type RackState,
 } from '../shared/effects';
 import { normalizeRack } from '../shared/normalize';
 import {
@@ -175,10 +176,7 @@ export function useRack(backend: Backend | undefined): RackModel {
 
     const setParams = useCallback(
         <T extends EffectType>(id: string, patch: Partial<EffectParamsMap[T]>) =>
-            updateEffect(
-                id,
-                (effect) => ({ ...effect, params: { ...effect.params, ...patch } }) as Effect,
-            ),
+            updateEffect(id, (effect) => withParams(effect, patch)),
         [updateEffect],
     );
 

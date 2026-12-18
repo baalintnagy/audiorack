@@ -5,7 +5,7 @@ import { TelemetryStore } from '../src/ui/telemetry';
 type TabListener = (tabId: number, change: { title?: string; status?: string }) => void;
 
 /** Just enough of the extension API for a rack page of tab 7, which is being processed. */
-function fakeChrome(title: string) {
+function fakeChrome(title: string, reply: unknown = { capturing: true, sessions: [7] }) {
     const tabListeners = new Set<TabListener>();
     /** What the page sent over its telemetry port. */
     const sent: unknown[] = [];
@@ -17,7 +17,7 @@ function fakeChrome(title: string) {
     vi.stubGlobal('chrome', {
         runtime: {
             id: 'audiorack',
-            sendMessage: async () => ({ capturing: true, sessions: [7] }),
+            sendMessage: async () => reply,
             connect: () => ({
                 onMessage: { addListener: () => undefined },
                 postMessage: (message: unknown) => sent.push(message),
@@ -87,5 +87,13 @@ describe('extension backend telemetry', () => {
         disconnect();
         closeSpectrum();
         expect(tab.sent).toHaveLength(3);
+    });
+
+    it('reports a malformed reply from the background as an error', async () => {
+        fakeChrome('First video', { capturing: true, sessions: ['7'] });
+        const backend = await createBackend();
+        const status = await backend.status();
+        expect(status.active).toBe(false);
+        expect(status.error).toBe('The background sent an unexpected reply.');
     });
 });

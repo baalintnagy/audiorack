@@ -2,6 +2,7 @@ import { turnOnOff } from '../format';
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from 'react';
 import {
     defaultParams,
+    withParams,
     EFFECT_INFO,
     HISTORY_EFFECTS,
     isParallelGroup,
@@ -267,10 +268,8 @@ function EffectPanel({
                     small
                     label="Reset the settings to their defaults"
                     onClick={() =>
-                        actions.updateEffect(
-                            effect.id,
-                            (previous) =>
-                                ({ ...previous, params: defaultParams(previous.type) }) as Effect,
+                        actions.updateEffect(effect.id, (previous) =>
+                            withParams(previous, defaultParams(previous.type)),
                         )
                     }
                 >

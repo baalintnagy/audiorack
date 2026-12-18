@@ -243,6 +243,7 @@ export function setColor(chain: ChainItem[], id: string, color: string | undefin
 export function setContinuous(chain: ChainItem[], id: string, continuous: boolean): ChainItem[] {
     return mapEffect(chain, id, (effect) => {
         const { continuous: _previous, ...rest } = effect;
+        // Dropping a field common to every effect keeps the type; TypeScript loses track of it.
         return (continuous ? { ...rest, continuous: true } : rest) as Effect;
     });
 }

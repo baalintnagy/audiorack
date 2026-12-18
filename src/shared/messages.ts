@@ -56,6 +56,17 @@ export interface CaptureStatus {
     error?: string;
 }
 
+/** Whether a reply from the background is a {@link CaptureStatus}, as far as it can be trusted. */
+export function isCaptureStatus(value: unknown): value is CaptureStatus {
+    return (
+        isRecord(value) &&
+        typeof value.capturing === 'boolean' &&
+        Array.isArray(value.sessions) &&
+        value.sessions.every((id) => typeof id === 'number') &&
+        (value.error === undefined || typeof value.error === 'string')
+    );
+}
+
 export type BackgroundMessage =
     | { target: 'background'; type: 'start-capture'; tabId: number }
     | { target: 'background'; type: 'stop-capture'; tabId: number }

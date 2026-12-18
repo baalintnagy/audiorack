@@ -1135,7 +1135,12 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
     },
 };
 
-export const EFFECT_TYPES = Object.keys(EFFECT_INFO) as EffectType[];
+/** Whether `value` names an effect type of this version. */
+export function isEffectType(value: string): value is EffectType {
+    return Object.hasOwn(EFFECT_INFO, value);
+}
+
+export const EFFECT_TYPES: readonly EffectType[] = Object.keys(EFFECT_INFO).filter(isEffectType);
 
 /** Effects whose displays draw their readings over time, which can run on without gaps. */
 export const HISTORY_EFFECTS: ReadonlySet<EffectType> = new Set<EffectType>([
@@ -1538,14 +1543,24 @@ export function createBandSplit(bands = 3): ParallelGroup {
     };
 }
 
+/**
+ * `effect` with some of its parameters changed. The caller passes parameters of the effect's own
+ * type; TypeScript cannot tie a spread to one member of the `Effect` union, hence the cast.
+ */
+export function withParams<T extends EffectType>(
+    effect: EffectOf<T> | Effect,
+    params: Partial<EffectParamsMap[T]>,
+): Effect {
+    return { ...effect, params: { ...effect.params, ...params } } as Effect;
+}
+
 /** A new effect of `type` with some of its parameters, and optionally its color, changed. */
 function tunedEffect<T extends EffectType>(
     type: T,
     params: Partial<EffectParamsMap[T]>,
     color?: string,
 ): Effect {
-    const base = createEffect(type);
-    const effect = { ...base, params: { ...base.params, ...params } } as Effect;
+    const effect = withParams(createEffect(type), params);
     return color === undefined ? effect : { ...effect, color };
 }
 

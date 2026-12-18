@@ -64,6 +64,7 @@ export class HistoryRings<Series extends string> {
             series,
             new Float32Array(length).fill(fill),
         ]);
+        // `Object.fromEntries` and `Object.keys` only know string keys; these are the series.
         this.rings = Object.fromEntries(entries) as Record<Series, Float32Array>;
     }
 
@@ -84,6 +85,7 @@ export class HistoryRings<Series extends string> {
 
     /** Writes one reading of each series and moves on to the next slot. */
     push(readings: Record<Series, number>) {
+        // As in the constructor, `Object.keys` only knows string keys.
         (Object.keys(readings) as Series[]).forEach((series) => {
             this.rings[series][this.position] = readings[series];
         });

@@ -1,6 +1,6 @@
 import type { LoudnessParams } from '../../shared/effects';
 import { LoudnessMeter, SILENCE_LUFS, TruePeakMeter } from '../loudness';
-import { gainToDb } from '../util';
+import { gainToDb, roundTo } from '../util';
 import type { Kernel } from './kernel';
 
 /** Layout of the readings produced by {@link LoudnessKernel}. */
@@ -17,7 +17,7 @@ export const LOUDNESS_FIELDS = {
 };
 
 function round(value: number) {
-    return Math.round(Math.max(SILENCE_LUFS, value) * 100) / 100;
+    return roundTo(Math.max(SILENCE_LUFS, value), 2);
 }
 
 /**
@@ -65,7 +65,7 @@ export class LoudnessKernel implements Kernel<LoudnessParams> {
             round(gainToDb(this.truePeak.maxPeak)),
             round(m.maxMomentary),
             round(m.maxShortTerm),
-            Math.round((this.samples / this.sampleRate) * 10) / 10,
+            roundTo(this.samples / this.sampleRate, 1),
         ];
     }
 }

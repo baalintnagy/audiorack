@@ -1,6 +1,7 @@
 import type { SpectrumScale } from '../../shared/effects';
 import { MAX_FREQUENCY, MIN_FREQUENCY } from '../../shared/spectrum';
 import { css, drawGrid, frequencyToX, uiFont, xToFrequency } from '../graph';
+import { clamp } from '../../dsp/util';
 
 /** The height of the keyboard the semitone scale draws along the bottom. */
 export const KEYBOARD_HEIGHT = 12;
@@ -22,7 +23,7 @@ export function scaleToX(scale: SpectrumScale, frequency: number, width: number)
 /** The frequency at `x` across a display `width` wide. */
 export function scaleToFrequency(scale: SpectrumScale, x: number, width: number): number {
     if (scale === 'linear') {
-        const position = Math.min(1, Math.max(0, x / width));
+        const position = clamp(x / width, 0, 1);
         return MIN_FREQUENCY + position * (MAX_FREQUENCY - MIN_FREQUENCY);
     }
     return xToFrequency(x, width);

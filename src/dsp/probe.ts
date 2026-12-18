@@ -3,6 +3,7 @@ import type { SignalReading } from '../shared/messages';
 import { SPECTRUM_BINS } from '../shared/spectrum';
 import { SpectrumPair, SpectrumTap } from './kernels/analyzers';
 import { LevelMeter } from './meter';
+import { roundTo } from './util';
 
 /**
  * The spectra an effect's display draws behind its curves: what comes out of it, and for the
@@ -39,7 +40,7 @@ class SpectrumSmoothing {
             const magnitude =
                 this.smoothed[index] * SMOOTHING + Math.pow(10, db / 20) * (1 - SMOOTHING);
             this.smoothed[index] = magnitude;
-            return Math.round(20 * Math.log10(Math.max(magnitude, 1e-7)) * 10) / 10;
+            return roundTo(20 * Math.log10(Math.max(magnitude, 1e-7)), 1);
         });
     }
 

@@ -7,7 +7,7 @@ import {
 } from '../biquad';
 import { Phasor } from '../phasor';
 import { DelayLine } from '../delay';
-import { Smoother } from '../util';
+import { roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 /** Center delay the wow, flutter and warp swing around, in ms. */
@@ -369,8 +369,8 @@ export class VinylKernel implements Kernel<VinylParams> {
      */
     takeMeters() {
         const readings = [
-            Math.round(this.cents * 100) / 100,
-            Math.round(this.dropout.value * 100) / 100,
+            roundTo(this.cents, 2),
+            roundTo(this.dropout.value, 2),
             this.clicks,
             this.pops,
         ];

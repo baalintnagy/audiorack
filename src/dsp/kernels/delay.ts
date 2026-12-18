@@ -2,7 +2,7 @@ import type { DelayParams, DelayTap } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients, type BiquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
 import { Phasor } from '../phasor';
-import { Smoother, dbToGain, gainToDb, panGains } from '../util';
+import { dbToGain, gainToDb, panGains, roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 const MAX_DELAY_MS = 2000;
@@ -203,7 +203,7 @@ export class DelayKernel implements Kernel<DelayParams> {
         return this.taps.map((tap) => {
             const peak = gainToDb(tap.peak);
             tap.peak = 0;
-            return Math.round(peak * 10) / 10;
+            return roundTo(peak, 1);
         });
     }
 }

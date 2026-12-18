@@ -1,6 +1,6 @@
 import type { GateParams } from '../../shared/effects';
 import { BUTTERWORTH_Q, Biquad, biquadCoefficients } from '../biquad';
-import { dbToGain, gainToDb, timeCoefficient } from '../util';
+import { dbToGain, gainToDb, roundTo, timeCoefficient } from '../util';
 import type { Kernel } from './kernel';
 
 /** Release time of the level detector feeding the open/close decision. */
@@ -105,6 +105,6 @@ export class GateKernel implements Kernel<GateParams> {
         const readings = [this.peakReduction, this.peakLevel];
         this.peakReduction = -this.gainDb;
         this.peakLevel = this.envelope;
-        return readings.map((value) => Math.round(value * 10000) / 10000);
+        return readings.map((value) => roundTo(value, 4));
     }
 }

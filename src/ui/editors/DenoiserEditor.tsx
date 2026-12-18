@@ -18,9 +18,10 @@ import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
 import { css, drawGrid, frequencyToX, tracePath, uiFont, withAlpha, xToFrequency } from '../graph';
-import { settle, useTelemetry } from '../telemetry';
+import { readingsOf, settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 const FREQUENCIES = logFrequencies(DENOISER_POINTS);
 const FLOOR_DB = -120;
@@ -36,9 +37,7 @@ interface Curves {
 
 function toY(db: number, height: number) {
     return (
-        height -
-        ((Math.max(FLOOR_DB, Math.min(CEILING_DB, db)) - FLOOR_DB) / (CEILING_DB - FLOOR_DB)) *
-            height
+        height - ((clamp(db, FLOOR_DB, CEILING_DB) - FLOOR_DB) / (CEILING_DB - FLOOR_DB)) * height
     );
 }
 
@@ -88,7 +87,7 @@ function NoiseDisplay({
         gain: new Float32Array(DENOISER_POINTS),
     });
     useTelemetry((telemetry, frames) => {
-        const readings = telemetry.meters.effects[id];
+        const readings = readingsOf(telemetry, id);
         // Without readings, as while bypassed, the curves settle as they do in silence: no
         // input, no noise floor and no reduction. After missed frames they have settled as far
         // as that time would have taken them.
@@ -236,13 +235,14 @@ function NoiseDisplay({
 
 export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denoiser'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     const hasProfile = p.profile.length === NOISE_PROFILE_BANDS;
     const usesProfile = p.mode === 'profile' && hasProfile;
     // The profile being learned arrives with the readings; stopping saves the latest one.
     const learned = useRef<number[]>([]);
     const seconds = useRef<HTMLSpanElement>(null);
     useTelemetry((telemetry) => {
-        const data = telemetry.meters.effects[effect.id];
+        const data = readingsOf(telemetry, effect.id);
         if (!data || data.length <= DENOISER_FIELDS.learnedSeconds) {
             return;
         }
@@ -265,7 +265,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
         }
     };
     const reduction = (telemetry: Telemetry) =>
-        telemetry.meters.effects[effect.id]?.[DENOISER_FIELDS.reduction] ?? 0;
+        readingsOf(telemetry, effect.id)?.[DENOISER_FIELDS.reduction] ?? 0;
     return (
         <div className="editor dynamics-editor">
             <div className="display split">
@@ -284,28 +284,17 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                 <ControlGroup title="Reduction">
                     <Knob
                         spec={SPECS.denoiseReductionDb}
-                        value={p.reductionDb}
-                        onChange={(reductionDb) => setParams({ reductionDb })}
+                        {...bind('reductionDb')}
                         color={color}
                         size={64}
                     />
-                    <Knob
-                        spec={SPECS.denoiseThresholdDb}
-                        value={p.thresholdDb}
-                        onChange={(thresholdDb) => setParams({ thresholdDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.denoiseSmoothing}
-                        value={p.smoothing}
-                        onChange={(smoothing) => setParams({ smoothing })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.denoiseThresholdDb} {...bind('thresholdDb')} color={color} />
+                    <Knob spec={SPECS.denoiseSmoothing} {...bind('smoothing')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Noise floor">
                     <div className="stack">
                         <Segmented
-                            value={p.mode}
+                            {...bind('mode')}
                             options={[
                                 {
                                     value: 'adaptive',
@@ -318,7 +307,6 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                     title: 'Remove the learned noise profile',
                                 },
                             ]}
-                            onChange={(mode) => setParams({ mode })}
                             color={color}
                         />
                         <div className="denoiser-learn">
@@ -357,8 +345,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                     <div className="stack">
                         {!usesProfile && (
                             <Toggle
-                                active={p.freeze}
-                                onChange={(freeze) => setParams({ freeze })}
+                                {...bindToggle('freeze')}
                                 color={color}
                                 label="Freeze"
                                 title="Freeze: stop following the noise floor and keep the current one"
@@ -367,8 +354,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                             </Toggle>
                         )}
                         <Toggle
-                            active={p.listen}
-                            onChange={(listen) => setParams({ listen })}
+                            {...bindToggle('listen')}
                             color={color}
                             title="Hear only what is removed"
                         >

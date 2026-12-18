@@ -7,7 +7,7 @@ import {
 } from '../biquad';
 import { StereoDelay } from '../delay';
 import { MAX_OVERSAMPLING_LATENCY, Oversampler } from '../oversampling';
-import { Smoother, dbToGain, ensureCapacity, gainToDb } from '../util';
+import { dbToGain, ensureCapacity, gainToDb, roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 /** Center and boost of the overdrive's mid hump before the curve, like a classic pedal's. */
@@ -206,6 +206,6 @@ export class DistortionKernel implements Kernel<DistortionParams> {
     takeMeters() {
         const peak = gainToDb(this.peak);
         this.peak = 0;
-        return [Math.round(peak * 10) / 10];
+        return [roundTo(peak, 1)];
     }
 }

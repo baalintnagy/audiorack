@@ -1,4 +1,5 @@
 import { MAX_FREQUENCY, MIN_FREQUENCY, SPECTRUM_FREQUENCIES } from '../shared/spectrum';
+import { clamp } from '../dsp/util';
 
 const LOG_RANGE = Math.log(MAX_FREQUENCY / MIN_FREQUENCY);
 
@@ -100,7 +101,7 @@ export function drawSpectrum(
         // Tilt by +4.5 dB/octave so music reads roughly flat, as analyzers commonly do.
         const tilted = value + 4.5 * Math.log2(SPECTRUM_FREQUENCIES[index] / 1000);
         const level = (tilted - SPECTRUM_FLOOR) / (SPECTRUM_CEILING - SPECTRUM_FLOOR);
-        const y = height - Math.min(1, Math.max(0, level)) * height;
+        const y = height - clamp(level, 0, 1) * height;
         ctx.lineTo(x, y);
     });
     ctx.lineTo(width, height);

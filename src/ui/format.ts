@@ -1,4 +1,5 @@
 import type { NumberSpec } from '../shared/effects';
+import { clamp } from '../dsp/util';
 
 export function toNormalized(spec: NumberSpec, value: number): number {
     if (spec.scale === 'log') {
@@ -8,7 +9,7 @@ export function toNormalized(spec: NumberSpec, value: number): number {
 }
 
 export function fromNormalized(spec: NumberSpec, normalized: number): number {
-    const n = Math.min(1, Math.max(0, normalized));
+    const n = clamp(normalized, 0, 1);
     if (spec.scale === 'log') {
         return spec.min * Math.pow(spec.max / spec.min, n);
     }
@@ -68,7 +69,7 @@ export function parseValue(spec: NumberSpec, text: string): number | undefined {
         return undefined;
     }
     const value = Number(match[1]) * (match[2] ? 1000 : 1);
-    return Number.isFinite(value) ? Math.min(spec.max, Math.max(spec.min, value)) : undefined;
+    return Number.isFinite(value) ? clamp(value, spec.min, spec.max) : undefined;
 }
 
 export function gainToDbValue(gain: number): number {

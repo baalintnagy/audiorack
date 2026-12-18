@@ -2,6 +2,7 @@ import type { NumberSpec } from '../../shared/effects';
 import { fromNormalized, roundForSpec, toNormalized } from '../format';
 import { RING_RADIUS } from './draw';
 import type { CanvasPoint, DragHandle } from './pointer';
+import { clamp } from '../../dsp/util';
 
 /**
  * Hit tests and handles for the controls on the displays. A hit test tells which part of a
@@ -16,7 +17,7 @@ const RING_DRAG_PIXELS = 160;
 
 /** Clamps a value to its spec and rounds it the way the knobs do. */
 export function specValue(spec: NumberSpec, value: number): number {
-    return roundForSpec(spec, Math.min(spec.max, Math.max(spec.min, value)));
+    return roundForSpec(spec, clamp(value, spec.min, spec.max));
 }
 
 /** One mouse wheel step along the spec's own scale, like a knob. */

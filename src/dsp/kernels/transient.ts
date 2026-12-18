@@ -1,6 +1,6 @@
 import type { TransientParams } from '../../shared/effects';
 import { BUTTERWORTH_Q, Biquad, biquadCoefficients } from '../biquad';
-import { dbToGain, timeCoefficient } from '../util';
+import { dbToGain, roundTo, timeCoefficient } from '../util';
 import type { Kernel } from './kernel';
 
 /** Attack time of the fast envelopes, which follow the start of a hit at once. */
@@ -204,6 +204,6 @@ export class TransientKernel implements Kernel<TransientParams> {
         this.peakOutput = 0;
         this.extremeAttack = 0;
         this.extremeSustain = 0;
-        return readings.map((value) => Math.round(value * 10000) / 10000);
+        return readings.map((value) => roundTo(value, 4));
     }
 }

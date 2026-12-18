@@ -1,6 +1,6 @@
 import type { PhaserParams } from '../../shared/effects';
 import { DelayLine } from '../delay';
-import { Smoother } from '../util';
+import { roundTo, Smoother } from '../util';
 import { lfoValue } from './filter';
 import type { Kernel } from './kernel';
 
@@ -188,6 +188,6 @@ export class PhaserKernel implements Kernel<PhaserParams> {
 
     /** The LFO of each channel, -1 to 1, for the display. */
     takeMeters() {
-        return this.lfo.map((value) => Math.round(value * 1000) / 1000);
+        return this.lfo.map((value) => roundTo(value, 3));
     }
 }

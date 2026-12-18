@@ -6,6 +6,7 @@ import type { CanvasPoint, DragHandle } from '../display/pointer';
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
 import { css, frequencyToX, uiFont, withAlpha, xToFrequency } from '../graph';
 import { levelShare } from './effectDisplay';
+import { clamp } from '../../dsp/util';
 
 /** Room left for the crossover labels above and the band names below the nodes. */
 const NODE_TOP = 34;
@@ -287,7 +288,7 @@ export function bandHandle({
         return {
             cursor: 'ew-resize',
             drag: (to) => {
-                const frequency = Math.min(upper, Math.max(lower, xToFrequency(to.x, width)));
+                const frequency = clamp(xToFrequency(to.x, width), lower, upper);
                 onCrossovers(
                     crossovers.map((value, index) =>
                         index === crossover ? Math.round(frequency) : value,

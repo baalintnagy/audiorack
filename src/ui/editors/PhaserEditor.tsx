@@ -20,7 +20,7 @@ import {
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawCaption, readingOf } from './effectDisplay';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
 
 const RANGE = 24;
 /** Feedback on the vertical axis: full feedback this many dB from the center. */
@@ -40,6 +40,7 @@ function responseDb(p: PhaserParams, lfo: number, frequency: number, sampleRate:
 
 export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const store = useTelemetryStore();
     const flanger = p.mode === 'flanger';
     const frequenciesFor = useMemo(() => {
@@ -69,7 +70,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
             ),
         }),
         apply: (patch) => setParams(patch),
-        ring: { spec: SPECS.sweepDepth, value: p.depth, onChange: (depth) => setParams({ depth }) },
+        ring: { spec: SPECS.sweepDepth, ...bind('depth') },
         reset: {
             node: () =>
                 setParams({
@@ -154,7 +155,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                 <ControlGroup title="Mode">
                     <div className="stack">
                         <Segmented
-                            value={p.mode}
+                            {...bind('mode')}
                             label="Mode"
                             options={[
                                 {
@@ -164,96 +165,57 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 },
                                 { value: 'flanger', label: 'Flanger', title: 'Swept comb filter' },
                             ]}
-                            onChange={(mode) => setParams({ mode })}
                             color={color}
                         />
                         {flanger ? (
                             <Segmented
-                                value={p.lfoShape}
+                                {...bind('lfoShape')}
                                 label="LFO"
                                 options={[
                                     { value: 'sine', label: 'Sine' },
                                     { value: 'triangle', label: 'Tri' },
                                 ]}
-                                onChange={(lfoShape) => setParams({ lfoShape })}
                                 color={color}
                             />
                         ) : (
                             <Segmented
-                                value={p.stages}
+                                {...bind('stages')}
                                 label="Stages"
                                 options={PHASER_STAGES.map((value) => ({
                                     value,
                                     label: `${value}`,
                                     title: `${value / 2} notch${value > 2 ? 'es' : ''}`,
                                 }))}
-                                onChange={(stages) => setParams({ stages })}
                                 color={color}
                             />
                         )}
                     </div>
                     {flanger ? (
-                        <Knob
-                            spec={SPECS.flangerDelayMs}
-                            value={p.delayMs}
-                            onChange={(delayMs) => setParams({ delayMs })}
-                            color={color}
-                        />
+                        <Knob spec={SPECS.flangerDelayMs} {...bind('delayMs')} color={color} />
                     ) : (
-                        <Knob
-                            spec={SPECS.phaserFrequency}
-                            value={p.frequency}
-                            onChange={(frequency) => setParams({ frequency })}
-                            color={color}
-                        />
+                        <Knob spec={SPECS.phaserFrequency} {...bind('frequency')} color={color} />
                     )}
-                    <Knob
-                        spec={SPECS.phaserFeedback}
-                        value={p.feedback}
-                        onChange={(feedback) => setParams({ feedback })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.phaserFeedback} {...bind('feedback')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="LFO">
-                    <Knob
-                        spec={SPECS.phaserRate}
-                        value={p.rate}
-                        onChange={(rate) => setParams({ rate })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.sweepDepth}
-                        value={p.depth}
-                        onChange={(depth) => setParams({ depth })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.stereoPhase}
-                        value={p.stereo}
-                        onChange={(stereo) => setParams({ stereo })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.phaserRate} {...bind('rate')} color={color} />
+                    <Knob spec={SPECS.sweepDepth} {...bind('depth')} color={color} />
+                    <Knob spec={SPECS.stereoPhase} {...bind('stereo')} color={color} />
                     {!flanger && (
                         <div className="stack">
                             <Segmented
-                                value={p.lfoShape}
+                                {...bind('lfoShape')}
                                 options={[
                                     { value: 'sine', label: 'Sine' },
                                     { value: 'triangle', label: 'Tri' },
                                 ]}
-                                onChange={(lfoShape) => setParams({ lfoShape })}
                                 color={color}
                             />
                         </div>
                     )}
                 </ControlGroup>
                 <ControlGroup title="Mix">
-                    <Knob
-                        spec={SPECS.blendMix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.blendMix} {...bind('mix')} color={color} />
                 </ControlGroup>
             </div>
         </div>

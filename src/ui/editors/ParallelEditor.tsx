@@ -19,7 +19,7 @@ import { LevelMeter } from '../components/Meters';
 import { useCanvasDrag } from '../display/pointer';
 import { branchName, formatBandRange } from '../format';
 import { drawGrid, drawSignalSpectra } from '../graph';
-import { signalOf, useTelemetryStore } from '../telemetry';
+import { readingsOf, signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import {
     bandAtEvent,
@@ -42,7 +42,7 @@ const SOLO_COLOR = '#ffd84f';
 
 /** Stereo levels of meter slot `index` of a group: a branch, or the sum after the branches. */
 function groupLevels(telemetry: Telemetry | undefined, groupId: string, index: number) {
-    const readings = telemetry?.meters.effects[groupId] ?? [];
+    const readings = readingsOf(telemetry, groupId) ?? [];
     const at = (offset: number) => readings[index * BRANCH_METER_VALUES + offset] ?? 0;
     return {
         peak: [at(0), at(1)] as [number, number],

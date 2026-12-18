@@ -17,7 +17,7 @@ import {
     levelShare,
     readingOf,
 } from './effectDisplay';
-import { BAND_COLORS, type EditorProps } from './types';
+import { bindParams, BAND_COLORS, type EditorProps } from './types';
 
 const PAD = 14;
 /** The display shows two cycles of the LFO. */
@@ -31,6 +31,7 @@ function voiceColor(index: number, color: string) {
 
 export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const amplitude = chorusAmplitude(p);
 
     /**
@@ -70,8 +71,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
             apply: (patch) => setParams(patch),
             ring: {
                 spec: SPECS.chorusDelayMs,
-                value: p.delayMs,
-                onChange: (delayMs) => setParams({ delayMs }),
+                ...bind('delayMs'),
             },
             reset: {
                 node: () =>
@@ -181,59 +181,27 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                     <div className="stack">
                         <Segmented
                             label="Voices"
-                            value={p.voices}
+                            {...bind('voices')}
                             options={CHORUS_VOICES.map((value) => ({ value, label: `${value}` }))}
-                            onChange={(voices) => setParams({ voices })}
                             color={color}
                         />
                     </div>
-                    <Knob
-                        spec={SPECS.chorusDelayMs}
-                        value={p.delayMs}
-                        onChange={(delayMs) => setParams({ delayMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.spread}
-                        value={p.spread}
-                        onChange={(spread) => setParams({ spread })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.chorusDelayMs} {...bind('delayMs')} color={color} />
+                    <Knob spec={SPECS.spread} {...bind('spread')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Modulation">
-                    <Knob
-                        spec={SPECS.chorusRate}
-                        value={p.rate}
-                        onChange={(rate) => setParams({ rate })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.chorusDepth}
-                        value={p.depth}
-                        onChange={(depth) => setParams({ depth })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.signedFeedback}
-                        value={p.feedback}
-                        onChange={(feedback) => setParams({ feedback })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.chorusRate} {...bind('rate')} color={color} />
+                    <Knob spec={SPECS.chorusDepth} {...bind('depth')} color={color} />
+                    <Knob spec={SPECS.signedFeedback} {...bind('feedback')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Output">
                     <Knob
                         spec={SPECS.wetHighCut}
                         label="Tone"
-                        value={p.highCutHz}
-                        onChange={(highCutHz) => setParams({ highCutHz })}
+                        {...bind('highCutHz')}
                         color={color}
                     />
-                    <Knob
-                        spec={SPECS.blendMix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.blendMix} {...bind('mix')} color={color} />
                 </ControlGroup>
             </div>
         </div>

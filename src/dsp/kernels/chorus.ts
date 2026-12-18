@@ -2,7 +2,7 @@ import { CHORUS_VOICES, type ChorusParams } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
 import { Phasor } from '../phasor';
-import { Smoother } from '../util';
+import { roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 const MAX_DELAY_MS = 40;
@@ -129,6 +129,6 @@ export class ChorusKernel implements Kernel<ChorusParams> {
 
     /** The LFO phase, so the display can show where the voices are. */
     takeMeters() {
-        return [Math.round(this.phase * 1000) / 1000];
+        return [roundTo(this.phase, 3)];
     }
 }

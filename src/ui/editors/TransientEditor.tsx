@@ -1,19 +1,18 @@
 import { useMemo, useRef } from 'react';
 import { TRANSIENT_FIELDS, TransientDetector } from '../../dsp/kernels/transient';
-import { dbToGain } from '../../dsp/util';
+import { clamp, dbToGain } from '../../dsp/util';
 import { SPECS, type NumberSpec, type TransientParams } from '../../shared/effects';
-import type { Telemetry } from '../../shared/messages';
 import { ControlGroup, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
-import { skipHistory, useMissedFrames } from '../display/history';
+import { useHistory } from '../display/history';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
 import { useCanvasDrag, type CanvasPoint, type DragHandle } from '../display/pointer';
 import { gainToDbValue } from '../format';
 import { css, tracePath, uiFont, withAlpha } from '../graph';
-import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
+import { readingsOf } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
 
 /** The shape display's time axis, logarithmic from the first moments of a hit to its tail. */
 const TIME_MIN_MS = 0.3;
@@ -89,7 +88,7 @@ function xToTime(x: number, width: number): number {
 }
 
 function dbToY(db: number, height: number): number {
-    const clamped = Math.max(DB_BOTTOM, Math.min(DB_TOP, db));
+    const clamped = clamp(db, DB_BOTTOM, DB_TOP);
     return ((DB_TOP - clamped) / (DB_TOP - DB_BOTTOM)) * height;
 }
 
@@ -254,7 +253,7 @@ function ShapeDisplay({
     const ref = useCanvas(
         ({ ctx, width, height, telemetry, live }) => {
             if (live) {
-                const readings = telemetry?.meters.effects[effectId] ?? [];
+                const readings = readingsOf(telemetry, effectId) ?? [];
                 const fade = (previous: number, reading: number) =>
                     Math.abs(reading) > Math.abs(previous * GLOW_FADE)
                         ? reading
@@ -353,42 +352,30 @@ function ShapeDisplay({
  * gain the attack and the sustain applied in each meter frame, up for a boost and down for a cut.
  */
 function TransientHistory({ effectId, color }: { effectId: string; color: string }) {
-    const history = useRef({
-        input: new Float32Array(HISTORY_LENGTH).fill(Number.NaN),
-        output: new Float32Array(HISTORY_LENGTH).fill(Number.NaN),
-        attack: new Float32Array(HISTORY_LENGTH),
-        sustain: new Float32Array(HISTORY_LENGTH),
-        position: 0,
+    const fills = { input: Number.NaN, output: Number.NaN, attack: 0, sustain: 0 };
+    const history = useHistory(HISTORY_LENGTH, fills, (telemetry) => {
+        const readings = readingsOf(telemetry, effectId) ?? [];
+        return {
+            input: gainToDbValue(readings[TRANSIENT_FIELDS.input] ?? 0),
+            output: gainToDbValue(readings[TRANSIENT_FIELDS.output] ?? 0),
+            attack: readings[TRANSIENT_FIELDS.attack] ?? 0,
+            sustain: readings[TRANSIENT_FIELDS.sustain] ?? 0,
+        };
     });
-    const missedFrames = useMissedFrames();
-    useTelemetry(
-        (telemetry: Telemetry, frames: number) => {
-            const h = history.current;
-            const rings = [h.input, h.output, h.attack, h.sustain];
-            h.position = skipHistory(rings, h.position, missedFrames(frames));
-            const readings = telemetry.meters.effects[effectId] ?? [];
-            h.input[h.position] = gainToDbValue(readings[TRANSIENT_FIELDS.input] ?? 0);
-            h.output[h.position] = gainToDbValue(readings[TRANSIENT_FIELDS.output] ?? 0);
-            h.attack[h.position] = readings[TRANSIENT_FIELDS.attack] ?? 0;
-            h.sustain[h.position] = readings[TRANSIENT_FIELDS.sustain] ?? 0;
-            h.position = (h.position + 1) % HISTORY_LENGTH;
-        },
-        { history: true },
-    );
     const ref = useCanvas(
         ({ ctx, width, height }) => {
-            const h = history.current;
+            const h = history.rings;
             const levelHeight = height * HISTORY_SPLIT;
             const laneTop = levelHeight + 6;
             const laneMiddle = (laneTop + height) / 2;
             const laneHalf = (height - laneTop) / 2 - 2;
             const levelY = (db: number) =>
-                (Math.max(HISTORY_FLOOR_DB, Math.min(0, db)) / HISTORY_FLOOR_DB) * levelHeight;
+                (clamp(db, HISTORY_FLOOR_DB, 0) / HISTORY_FLOOR_DB) * levelHeight;
             const gainY = (db: number) =>
                 laneMiddle -
                 Math.sign(db) * Math.sqrt(Math.min(1, Math.abs(db) / HISTORY_GAIN_DB)) * laneHalf;
             const step = width / HISTORY_LENGTH;
-            const at = (index: number) => (h.position + index) % HISTORY_LENGTH;
+            const at = (index: number) => history.at(index);
             ctx.font = uiFont(10);
             ctx.strokeStyle = css('--grid');
             ctx.fillStyle = css('--grid-label');
@@ -474,6 +461,7 @@ function TransientHistory({ effectId, color }: { effectId: string; color: string
 
 export function TransientEditor({ effect, setParams, color }: EditorProps<'transient'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     return (
         <div className="editor transient-editor">
             <div className="display split">
@@ -484,55 +472,31 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                 <ControlGroup title="Attack">
                     <Knob
                         spec={SPECS.transientAttack}
-                        value={p.attack}
-                        onChange={(attack) => setParams({ attack })}
+                        {...bind('attack')}
                         color={color}
                         size={64}
                     />
-                    <Knob
-                        spec={SPECS.transientSpeedMs}
-                        value={p.speedMs}
-                        onChange={(speedMs) => setParams({ speedMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.transientFocusHz}
-                        value={p.focusHz}
-                        onChange={(focusHz) => setParams({ focusHz })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.transientSpeedMs} {...bind('speedMs')} color={color} />
+                    <Knob spec={SPECS.transientFocusHz} {...bind('focusHz')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Sustain">
                     <Knob
                         spec={SPECS.transientSustain}
-                        value={p.sustain}
-                        onChange={(sustain) => setParams({ sustain })}
+                        {...bind('sustain')}
                         color={SUSTAIN_TINT}
                         size={64}
                     />
                     <Knob
                         spec={SPECS.transientReleaseMs}
-                        value={p.releaseMs}
-                        onChange={(releaseMs) => setParams({ releaseMs })}
+                        {...bind('releaseMs')}
                         color={SUSTAIN_TINT}
                     />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob
-                        spec={SPECS.mix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.outputDb}
-                        value={p.outputDb}
-                        onChange={(outputDb) => setParams({ outputDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                     <Toggle
-                        active={p.clip}
-                        onChange={(clip) => setParams({ clip })}
+                        {...bindToggle('clip')}
                         color={color}
                         title="Soft-clip the output, so boosted attacks stay below full scale"
                     >

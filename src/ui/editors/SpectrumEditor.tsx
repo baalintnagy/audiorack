@@ -18,9 +18,10 @@ import {
     scaleToX,
 } from '../display/frequencyScale';
 import { css, tracePath, uiFont, withAlpha } from '../graph';
-import { useTelemetry } from '../telemetry';
+import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 export const CHANNEL_LABELS: Record<AnalyzerChannel, string> = {
     mono: 'Mono',
@@ -59,13 +60,14 @@ function valueAt(spectrum: Float32Array, frequency: number): number {
         (Math.log(frequency / SPECTRUM_FREQUENCIES[0]) /
             Math.log(SPECTRUM_FREQUENCIES[SPECTRUM_BINS - 1] / SPECTRUM_FREQUENCIES[0])) *
         (SPECTRUM_BINS - 1);
-    const base = Math.max(0, Math.min(SPECTRUM_BINS - 2, Math.floor(position)));
-    const fraction = Math.min(1, Math.max(0, position - base));
+    const base = clamp(Math.floor(position), 0, SPECTRUM_BINS - 2);
+    const fraction = clamp(position - base, 0, 1);
     return spectrum[base] * (1 - fraction) + spectrum[base + 1] * fraction;
 }
 
 export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectrum'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     const [hover, setHover] = useState<{ x: number; y: number }>();
     const display = useRef(new Float32Array(SPECTRUM_BINS).fill(SILENCE_DB));
     const peaks = useRef(new Float32Array(SPECTRUM_BINS).fill(SILENCE_DB));
@@ -73,7 +75,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
     useTelemetry((telemetry, frames) => {
         // Without readings, as while bypassed, the spectrum falls away as it does in silence.
         // After missed frames it has fallen as far as that time would have taken it.
-        const readings = telemetry.meters.effects[effect.id];
+        const readings = readingsOf(telemetry, effect.id);
         const data = readings?.length === SPECTRUM_BINS ? readings : SILENT_SPECTRUM;
         // Rise instantly, fall according to the smoothing setting.
         const keep = Math.pow(Math.min(0.97, (p.smoothing / 100) * 0.97), frames);
@@ -90,7 +92,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
             const range = p.rangeDb;
             // The semitone scale keeps its keyboard below the spectrum.
             const plot = plotHeight(p.scale, height);
-            const toY = (db: number) => Math.min(plot, Math.max(0, (-db / range) * plot));
+            const toY = (db: number) => clamp((-db / range) * plot, 0, plot);
             const toX = (frequency: number) => scaleToX(p.scale, frequency, width);
             drawFrequencyGrid(ctx, p.scale, width, height);
             ctx.save();
@@ -187,61 +189,39 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                     <div className="stack">
                         <Segmented
                             label="Channel"
-                            value={p.channel}
+                            {...bind('channel')}
                             options={ANALYZER_CHANNELS.map((value) => ({
                                 value,
                                 label: CHANNEL_LABELS[value],
                             }))}
-                            onChange={(channel) => setParams({ channel })}
                             color={color}
                         />
                         <Segmented
                             label="Resolution"
-                            value={p.fftSize}
+                            {...bind('fftSize')}
                             options={FFT_SIZES.map((value) => ({
                                 value,
                                 label: `${value / 1024}k`,
                             }))}
-                            onChange={(fftSize) => setParams({ fftSize })}
                             color={color}
                         />
                     </div>
                 </ControlGroup>
                 <ControlGroup title="Display">
-                    <Knob
-                        spec={SPECS.analyzerRange}
-                        value={p.rangeDb}
-                        onChange={(rangeDb) => setParams({ rangeDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.tilt}
-                        value={p.tilt}
-                        onChange={(tilt) => setParams({ tilt })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.smoothing}
-                        value={p.smoothing}
-                        onChange={(smoothing) => setParams({ smoothing })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.analyzerRange} {...bind('rangeDb')} color={color} />
+                    <Knob spec={SPECS.tilt} {...bind('tilt')} color={color} />
+                    <Knob spec={SPECS.smoothing} {...bind('smoothing')} color={color} />
                     <div className="stack">
                         <Segmented
                             label="Scale"
-                            value={p.scale}
+                            {...bind('scale')}
                             options={SPECTRUM_SCALES.map((value) => ({
                                 value,
                                 ...SCALE_LABELS[value],
                             }))}
-                            onChange={(scale) => setParams({ scale })}
                             color={color}
                         />
-                        <Toggle
-                            active={p.peakHold}
-                            onChange={(peakHold) => setParams({ peakHold })}
-                            color={color}
-                        >
+                        <Toggle {...bindToggle('peakHold')} color={color}>
                             Peaks
                         </Toggle>
                     </div>

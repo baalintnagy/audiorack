@@ -10,7 +10,8 @@ import { css, drawGrid, drawSignalSpectra, frequencyToX, withAlpha, xToFrequency
 import { signalOf } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawAxisLabel, drawCaption, linearScale, signed } from './effectDisplay';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 /** The partials of a note the display maps: the harmonics of A3. */
 const FUNDAMENTAL = 220;
@@ -30,6 +31,7 @@ function intervalLabel(p: PitchParams): string {
 
 export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const frequencyMode = p.mode === 'frequency';
 
     // The node: sideways moves the reference partial to its new place, up sets the mix, its
@@ -37,7 +39,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
     const node = (width: number, height: number): ControlNode<Partial<PitchParams>> => {
         const mix = linearScale(0, 100, height, PAD + 10, true);
         return {
-            x: frequencyToX(Math.min(20000, Math.max(20, shiftedFrequency(p, REFERENCE))), width),
+            x: frequencyToX(clamp(shiftedFrequency(p, REFERENCE), 20, 20000), width),
             y: mix.toPixel(p.mix),
             atX: (x) => {
                 const target = xToFrequency(x, width);
@@ -51,8 +53,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
             apply: (patch) => setParams(patch),
             ring: {
                 spec: SPECS.pitchFeedback,
-                value: p.feedback,
-                onChange: (feedback) => setParams({ feedback }),
+                ...bind('feedback'),
             },
             reset: {
                 node: () =>
@@ -146,7 +147,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                 <ControlGroup title="Shift">
                     <div className="stack">
                         <Segmented
-                            value={p.mode}
+                            {...bind('mode')}
                             label="Mode"
                             options={[
                                 {
@@ -160,18 +161,11 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                                     title: 'Move every partial by the same number of hertz',
                                 },
                             ]}
-                            onChange={(mode) => setParams({ mode })}
                             color={color}
                         />
                     </div>
                     {frequencyMode ? (
-                        <Knob
-                            spec={SPECS.shiftHz}
-                            value={p.shiftHz}
-                            onChange={(shiftHz) => setParams({ shiftHz })}
-                            color={color}
-                            size={58}
-                        />
+                        <Knob spec={SPECS.shiftHz} {...bind('shiftHz')} color={color} size={58} />
                     ) : (
                         <>
                             <Knob
@@ -189,34 +183,14 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                                 onChange={(cents) => setParams({ cents: Math.round(cents) })}
                                 color={color}
                             />
-                            <Knob
-                                spec={SPECS.windowMs}
-                                value={p.windowMs}
-                                onChange={(windowMs) => setParams({ windowMs })}
-                                color={color}
-                            />
+                            <Knob spec={SPECS.windowMs} {...bind('windowMs')} color={color} />
                         </>
                     )}
                 </ControlGroup>
                 <ControlGroup title="Character">
-                    <Knob
-                        spec={SPECS.pitchFeedback}
-                        value={p.feedback}
-                        onChange={(feedback) => setParams({ feedback })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.pitchSpread}
-                        value={p.spread}
-                        onChange={(spread) => setParams({ spread })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.blendMix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.pitchFeedback} {...bind('feedback')} color={color} />
+                    <Knob spec={SPECS.pitchSpread} {...bind('spread')} color={color} />
+                    <Knob spec={SPECS.blendMix} {...bind('mix')} color={color} />
                 </ControlGroup>
             </div>
         </div>

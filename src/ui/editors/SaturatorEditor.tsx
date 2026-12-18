@@ -29,8 +29,8 @@ import {
     type BandNode,
 } from './bandDisplay';
 import { BandColor } from './BandColor';
-import { placeColor, placeTint, type EditorProps } from './types';
-import { signalOf } from '../telemetry';
+import { bindParams, placeColor, placeTint, type EditorProps } from './types';
+import { readingsOf, signalOf } from '../telemetry';
 
 const STYLE_LABELS: Record<SaturationStyle, string> = {
     tube: 'Tube',
@@ -76,6 +76,7 @@ export function withSaturatorBandCount(params: SaturatorParams, count: number): 
 
 export function SaturatorEditor({ effect, setParams, color }: EditorProps<'saturator'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const [selected, setSelected] = useState(0);
     const shown = useRef<number[]>([]);
     const count = p.crossovers.length + 1;
@@ -118,7 +119,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
             const edges = bandEdges(p.crossovers, w);
             const soloed = p.bands.some((item) => item.solo);
             // The heat of each band, then its output level in dB.
-            const meters = telemetry?.meters.effects[effect.id] ?? [];
+            const meters = readingsOf(telemetry, effect.id) ?? [];
             const readings = meters.slice(0, count);
             drawBandGlow(
                 ctx,
@@ -343,7 +344,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                     <div className="stack">
                         <Segmented
                             label="Oversampling"
-                            value={p.oversampling}
+                            {...bind('oversampling')}
                             options={OVERSAMPLING_FACTORS.map((value) => ({
                                 value,
                                 label: `${value}×`,
@@ -352,23 +353,12 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                                         ? 'Off: lightest on the CPU, most aliasing'
                                         : `${value}× the sample rate against aliasing`,
                             }))}
-                            onChange={(oversampling) => setParams({ oversampling })}
                             color={color}
                         />
                     </div>
                     <div className="saturator-pair">
-                        <Knob
-                            spec={SPECS.mix}
-                            value={p.mix}
-                            onChange={(mix) => setParams({ mix })}
-                            color={color}
-                        />
-                        <Knob
-                            spec={SPECS.outputDb}
-                            value={p.outputDb}
-                            onChange={(outputDb) => setParams({ outputDb })}
-                            color={color}
-                        />
+                        <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
+                        <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                     </div>
                 </ControlGroup>
             </div>

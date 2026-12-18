@@ -1,6 +1,7 @@
 import { useState, type KeyboardEvent, type WheelEvent } from 'react';
 import type { NumberSpec } from '../../shared/effects';
 import { formatValue, fromNormalized, parseValue, roundForSpec, toNormalized } from '../format';
+import { clamp } from '../../dsp/util';
 
 const KEY_STEPS: Record<string, number> = {
     ArrowUp: 1,
@@ -26,17 +27,16 @@ export function useValueControl({
     defaultValue?: number;
     disabled?: boolean;
 }) {
-    const normalized = Math.min(1, Math.max(0, toNormalized(spec, value)));
+    const normalized = clamp(toNormalized(spec, value), 0, 1);
 
     const set = (next: number) => {
-        const rounded = roundForSpec(spec, Math.min(spec.max, Math.max(spec.min, next)));
+        const rounded = roundForSpec(spec, clamp(next, spec.min, spec.max));
         if (rounded !== value) {
             onChange(rounded);
         }
     };
 
-    const setNormalized = (position: number) =>
-        set(fromNormalized(spec, Math.min(1, Math.max(0, position))));
+    const setNormalized = (position: number) => set(fromNormalized(spec, clamp(position, 0, 1)));
 
     return {
         normalized,

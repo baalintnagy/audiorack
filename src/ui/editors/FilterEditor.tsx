@@ -11,8 +11,9 @@ import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { css, frequencyToX, tracePath, uiFont, withAlpha } from '../graph';
+import { readingsOf } from '../telemetry';
 import { levelShare } from './effectDisplay';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
 
 /** Meter frames of the LFO's sweep the trail behind the cutoff keeps. */
 const TRAIL_LENGTH = 18;
@@ -121,6 +122,7 @@ function drawLfoScope(
 
 export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const live = useRef(p.cutoff);
     const trail = useRef<number[]>([]);
     const glow = useRef(0);
@@ -135,7 +137,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                     deps={[p]}
                     title="Drag the handle sideways for cutoff, up and down for resonance · wheel for drive"
                     overlay={({ ctx, width, height, telemetry, live: fresh }) => {
-                        const readings = telemetry?.meters.effects[effect.id] ?? [];
+                        const readings = readingsOf(telemetry, effect.id) ?? [];
                         const modulated = readings[FILTER_READINGS.cutoff];
                         const sweeping = p.lfoDepth > 0;
                         live.current = sweeping && modulated ? modulated : p.cutoff;
@@ -193,8 +195,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                         guides: { frequency: true, level: true },
                         ring: {
                             spec: SPECS.driveDb,
-                            value: p.driveDb,
-                            onChange: (driveDb) => setParams({ driveDb }),
+                            ...bind('driveDb'),
                         },
                         onReset: () =>
                             setParams({
@@ -209,74 +210,41 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                 <ControlGroup title="Filter">
                     <div className="stack">
                         <Segmented
-                            value={p.mode}
+                            {...bind('mode')}
                             label="Mode"
                             options={FILTER_MODES.map((value) => ({
                                 value,
                                 label: MODE_LABELS[value],
                             }))}
-                            onChange={(mode) => setParams({ mode })}
                             color={color}
                         />
                         <Segmented
                             label="Slope"
-                            value={p.slope}
+                            {...bind('slope')}
                             options={SLOPES.map((value) => ({ value, label: `${value}` }))}
-                            onChange={(slope) => setParams({ slope })}
                             color={color}
                         />
                     </div>
-                    <Knob
-                        spec={SPECS.cutoff}
-                        value={p.cutoff}
-                        onChange={(cutoff) => setParams({ cutoff })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.filterQ}
-                        value={p.q}
-                        onChange={(q) => setParams({ q })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.driveDb}
-                        value={p.driveDb}
-                        onChange={(driveDb) => setParams({ driveDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.cutoff} {...bind('cutoff')} color={color} />
+                    <Knob spec={SPECS.filterQ} {...bind('q')} color={color} />
+                    <Knob spec={SPECS.driveDb} {...bind('driveDb')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="LFO">
-                    <Knob
-                        spec={SPECS.lfoRate}
-                        value={p.lfoRate}
-                        onChange={(lfoRate) => setParams({ lfoRate })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.lfoDepth}
-                        value={p.lfoDepth}
-                        onChange={(lfoDepth) => setParams({ lfoDepth })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.lfoRate} {...bind('lfoRate')} color={color} />
+                    <Knob spec={SPECS.lfoDepth} {...bind('lfoDepth')} color={color} />
                     <div className="stack">
                         <Segmented
-                            value={p.lfoShape}
+                            {...bind('lfoShape')}
                             options={[
                                 { value: 'sine', label: 'Sine' },
                                 { value: 'triangle', label: 'Tri' },
                             ]}
-                            onChange={(lfoShape) => setParams({ lfoShape })}
                             color={color}
                         />
                     </div>
                 </ControlGroup>
                 <ControlGroup title="Mix">
-                    <Knob
-                        spec={SPECS.mix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                 </ControlGroup>
             </div>
         </div>

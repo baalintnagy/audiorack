@@ -31,7 +31,8 @@ import {
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawAxisLabel, drawCaption, readingOf, signed } from './effectDisplay';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 const RANGE = 24;
 
@@ -51,6 +52,7 @@ const STYLE_TITLES: Record<DistortionStyle, string> = {
 
 export function DistortionEditor({ effect, setParams, color }: EditorProps<'distortion'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const store = useTelemetryStore();
     const crush = p.style === 'crush';
     const frequenciesFor = useMemo(() => {
@@ -196,7 +198,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
             ctx.beginPath();
             for (let px = 0; px <= size; px++) {
                 const input = (px / size) * 2 - 1;
-                const y = toY(Math.max(-1.1, Math.min(1.1, curve(input))));
+                const y = toY(clamp(curve(input), -1.1, 1.1));
                 if (px === 0) {
                     ctx.moveTo(left + px, y);
                 } else {
@@ -211,13 +213,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                 const input = Math.min(1, Math.pow(10, peakDb / 20) / drive);
                 [input, -input].forEach((value) => {
                     ctx.beginPath();
-                    ctx.arc(
-                        toX(value),
-                        toY(Math.max(-1.1, Math.min(1.1, curve(value)))),
-                        4,
-                        0,
-                        Math.PI * 2,
-                    );
+                    ctx.arc(toX(value), toY(clamp(curve(value), -1.1, 1.1)), 4, 0, Math.PI * 2);
                     ctx.fillStyle = '#ffffff';
                     ctx.fill();
                 });
@@ -248,56 +244,27 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                     <div className="stack distortion-styles">
                         <Segmented
                             label="Style"
-                            value={p.style}
+                            {...bind('style')}
                             options={DISTORTION_STYLES.map((value) => ({
                                 value,
                                 label: STYLE_LABELS[value],
                                 title: STYLE_TITLES[value],
                             }))}
-                            onChange={(style) => setParams({ style })}
                             color={color}
                         />
                     </div>
-                    <Knob
-                        spec={SPECS.distDriveDb}
-                        value={p.driveDb}
-                        onChange={(driveDb) => setParams({ driveDb })}
-                        color={color}
-                        size={58}
-                    />
-                    <Knob
-                        spec={SPECS.bias}
-                        value={p.bias}
-                        onChange={(bias) => setParams({ bias })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.distDriveDb} {...bind('driveDb')} color={color} size={58} />
+                    <Knob spec={SPECS.bias} {...bind('bias')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Tone">
-                    <Knob
-                        spec={SPECS.distLowCutHz}
-                        value={p.lowCutHz}
-                        onChange={(lowCutHz) => setParams({ lowCutHz })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.distToneHz}
-                        value={p.toneHz}
-                        onChange={(toneHz) => setParams({ toneHz })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.distLowCutHz} {...bind('lowCutHz')} color={color} />
+                    <Knob spec={SPECS.distToneHz} {...bind('toneHz')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Crush">
-                    <Knob
-                        spec={SPECS.bits}
-                        value={p.bits}
-                        onChange={(bits) => setParams({ bits })}
-                        color={color}
-                        disabled={!crush}
-                    />
+                    <Knob spec={SPECS.bits} {...bind('bits')} color={color} disabled={!crush} />
                     <Knob
                         spec={SPECS.downsample}
-                        value={p.downsample}
-                        onChange={(downsample) => setParams({ downsample })}
+                        {...bind('downsample')}
                         color={color}
                         disabled={!crush}
                     />
@@ -306,7 +273,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                     <div className="stack">
                         <Segmented
                             label="Oversampling"
-                            value={p.oversampling}
+                            {...bind('oversampling')}
                             options={OVERSAMPLING_FACTORS.map((value) => ({
                                 value,
                                 label: `${value}×`,
@@ -316,22 +283,11 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                                       ? 'Off: lightest on the CPU, most aliasing'
                                       : `${value}× the sample rate against aliasing`,
                             }))}
-                            onChange={(oversampling) => setParams({ oversampling })}
                             color={color}
                         />
                     </div>
-                    <Knob
-                        spec={SPECS.mix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.outputDb}
-                        value={p.outputDb}
-                        onChange={(outputDb) => setParams({ outputDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                 </ControlGroup>
             </div>
         </div>

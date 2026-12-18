@@ -13,10 +13,11 @@ import { Knob } from '../components/Knob';
 import { NO_READING, useMissedFrames } from '../display/history';
 import { formatFrequency } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
-import { useTelemetry } from '../telemetry';
+import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { CHANNEL_LABELS, noteName, tilted } from './SpectrumEditor';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 const COLUMNS = 480;
 const SILENT_COLUMN = new Array<number>(SPECTROGRAM_BINS).fill(SILENCE_DB);
@@ -83,6 +84,7 @@ function frequencyToRow(frequency: number, height: number) {
 
 export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spectrogram'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const [hoverY, setHoverY] = useState<number>();
     const palette = useMemo(() => buildPalette(p.palette), [p.palette]);
     const history = useRef({
@@ -124,7 +126,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                     p.tilt,
                 );
                 color = palette;
-                at = Math.round(Math.min(1, Math.max(0, (level - p.floorDb) / span)) * 255) * 3;
+                at = Math.round(clamp((level - p.floorDb) / span, 0, 1) * 255) * 3;
             }
             pixels.data[offset] = color[at];
             pixels.data[offset + 1] = color[at + 1];
@@ -190,7 +192,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                 h.column = (h.column + 1) % COLUMNS;
             }
             // Without readings, as while bypassed, time keeps scrolling by in silence.
-            const readings = telemetry.meters.effects[effect.id];
+            const readings = readingsOf(telemetry, effect.id);
             const data = readings?.length === SPECTROGRAM_BINS ? readings : SILENT_COLUMN;
             h.values.set(data, h.column * SPECTROGRAM_BINS);
             h.column = (h.column + 1) % COLUMNS;
@@ -235,7 +237,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                 const label = `${formatFrequency(frequency)} · ${noteName(frequency)}`;
                 ctx.font = uiFont(11, 600);
                 const textWidth = ctx.measureText(label).width;
-                const y = Math.min(height - 26, Math.max(4, hoverY - 26));
+                const y = clamp(hoverY - 26, 4, height - 26);
                 ctx.fillStyle = 'rgb(10 12 16 / 85%)';
                 ctx.fillRect(width - textWidth - 22, y, textWidth + 12, 20);
                 ctx.fillStyle = css('--text');
@@ -262,22 +264,20 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                     <div className="stack">
                         <Segmented
                             label="Channel"
-                            value={p.channel}
+                            {...bind('channel')}
                             options={ANALYZER_CHANNELS.map((value) => ({
                                 value,
                                 label: CHANNEL_LABELS[value],
                             }))}
-                            onChange={(channel) => setParams({ channel })}
                             color={color}
                         />
                         <Segmented
                             label="Resolution"
-                            value={p.fftSize}
+                            {...bind('fftSize')}
                             options={FFT_SIZES.map((value) => ({
                                 value,
                                 label: `${value / 1024}k`,
                             }))}
-                            onChange={(fftSize) => setParams({ fftSize })}
                             color={color}
                         />
                     </div>
@@ -299,23 +299,16 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                         }
                         color={color}
                     />
-                    <Knob
-                        spec={SPECS.tilt}
-                        value={p.tilt}
-                        defaultValue={3}
-                        onChange={(tilt) => setParams({ tilt })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.tilt} {...bind('tilt')} defaultValue={3} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Colors">
                     <div className="stack">
                         <Segmented
-                            value={p.palette}
+                            {...bind('palette')}
                             options={SPECTROGRAM_PALETTES.map((value) => ({
                                 value,
                                 label: value[0].toUpperCase() + value.slice(1),
                             }))}
-                            onChange={(palette) => setParams({ palette })}
                             color={color}
                         />
                     </div>

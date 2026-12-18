@@ -1,6 +1,6 @@
 import type { UtilityParams } from '../../shared/effects';
 import { LoudnessMeter } from '../loudness';
-import { Smoother, dbToGain, panGains } from '../util';
+import { dbToGain, panGains, roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 export function utilityGains(p: UtilityParams): { left: number; right: number; width: number } {
@@ -54,8 +54,6 @@ export class UtilityKernel implements Kernel<UtilityParams> {
     }
 
     takeMeters() {
-        return [this.loudness.momentary, this.loudness.shortTerm].map(
-            (value) => Math.round(value * 10) / 10,
-        );
+        return [this.loudness.momentary, this.loudness.shortTerm].map((value) => roundTo(value, 1));
     }
 }

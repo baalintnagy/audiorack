@@ -33,7 +33,8 @@ import {
     logScale,
     readingOf,
 } from './effectDisplay';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 /** Decay times the decay graph spans, in seconds. */
 const DECAY_MIN = 0.05;
@@ -56,6 +57,7 @@ const DESIGNED_PEAK_DB = -20;
 
 export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     const store = useTelemetryStore();
 
     // Decay by frequency: the node sets the damping across and the decay up, its ring the bass.
@@ -72,8 +74,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
             apply: (patch) => setParams(patch),
             ring: {
                 spec: SPECS.reverbBass,
-                value: p.bassRatio,
-                onChange: (bassRatio) => setParams({ bassRatio }),
+                ...bind('bassRatio'),
             },
             reset: {
                 node: () =>
@@ -136,7 +137,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                 ([, , reading]) => readingOf(telemetry, effect.id, reading) ?? -Infinity,
             );
             const loudest = Math.max(...levels);
-            const presence = Math.min(1, Math.max(0, (loudest - GLOW_FLOOR_DB) / 30));
+            const presence = clamp((loudest - GLOW_FLOOR_DB) / 30, 0, 1);
             bands.forEach(([left, right], index) => {
                 const share = Math.max(0, 1 - (loudest - levels[index]) / GLOW_RANGE_DB);
                 if (share > 0 && presence > 0) {
@@ -191,8 +192,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
             apply: (patch) => setParams(patch),
             ring: {
                 spec: SPECS.diffusion,
-                value: p.diffusion,
-                onChange: (diffusion) => setParams({ diffusion }),
+                ...bind('diffusion'),
             },
             reset: {
                 node: () =>
@@ -221,9 +221,8 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                 id: 'predelay',
                 cursor: 'ew-resize',
                 spec: SPECS.reverbPredelayMs,
-                value: p.predelayMs,
+                ...bind('predelayMs'),
                 toValue: (to) => x.fromPixel(to.x) * 1000,
-                onChange: (predelayMs) => setParams({ predelayMs }),
             });
         }
         return undefined;
@@ -311,35 +310,13 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
             </div>
             <div className="control-row">
                 <ControlGroup title="Decay">
-                    <Knob
-                        spec={SPECS.reverbDecayS}
-                        value={p.decayS}
-                        onChange={(decayS) => setParams({ decayS })}
-                        color={color}
-                        size={58}
-                    />
-                    <Knob
-                        spec={SPECS.reverbDampingHz}
-                        value={p.dampingHz}
-                        onChange={(dampingHz) => setParams({ dampingHz })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.reverbBass}
-                        value={p.bassRatio}
-                        onChange={(bassRatio) => setParams({ bassRatio })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.modulation}
-                        value={p.modulation}
-                        onChange={(modulation) => setParams({ modulation })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.reverbDecayS} {...bind('decayS')} color={color} size={58} />
+                    <Knob spec={SPECS.reverbDampingHz} {...bind('dampingHz')} color={color} />
+                    <Knob spec={SPECS.reverbBass} {...bind('bassRatio')} color={color} />
+                    <Knob spec={SPECS.modulation} {...bind('modulation')} color={color} />
                     <div className="stack">
                         <Toggle
-                            active={p.freeze}
-                            onChange={(freeze) => setParams({ freeze })}
+                            {...bindToggle('freeze')}
                             color={color}
                             title="Hold the tail forever and let no new sound in"
                         >
@@ -348,56 +325,16 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                     </div>
                 </ControlGroup>
                 <ControlGroup title="Space">
-                    <Knob
-                        spec={SPECS.reverbPredelayMs}
-                        value={p.predelayMs}
-                        onChange={(predelayMs) => setParams({ predelayMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.reverbSize}
-                        value={p.size}
-                        onChange={(size) => setParams({ size })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.early}
-                        value={p.early}
-                        onChange={(early) => setParams({ early })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.diffusion}
-                        value={p.diffusion}
-                        onChange={(diffusion) => setParams({ diffusion })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.reverbPredelayMs} {...bind('predelayMs')} color={color} />
+                    <Knob spec={SPECS.reverbSize} {...bind('size')} color={color} />
+                    <Knob spec={SPECS.early} {...bind('early')} color={color} />
+                    <Knob spec={SPECS.diffusion} {...bind('diffusion')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob
-                        spec={SPECS.wetLowCut}
-                        value={p.lowCutHz}
-                        onChange={(lowCutHz) => setParams({ lowCutHz })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.wetHighCut}
-                        value={p.highCutHz}
-                        onChange={(highCutHz) => setParams({ highCutHz })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.width}
-                        value={p.width}
-                        onChange={(width) => setParams({ width })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.wetMix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.wetLowCut} {...bind('lowCutHz')} color={color} />
+                    <Knob spec={SPECS.wetHighCut} {...bind('highCutHz')} color={color} />
+                    <Knob spec={SPECS.width} {...bind('width')} color={color} />
+                    <Knob spec={SPECS.wetMix} {...bind('mix')} color={color} />
                 </ControlGroup>
             </div>
         </div>

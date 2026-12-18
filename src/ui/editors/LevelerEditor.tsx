@@ -5,13 +5,14 @@ import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
-import { drawLevelGrid, skipHistory, strokeHistory, useMissedFrames } from '../display/history';
+import { drawLevelGrid, strokeHistory, useHistory, type HistoryRings } from '../display/history';
 import { useCanvasDrag } from '../display/pointer';
 import { formatValue } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
-import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
+import { readingsOf } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 /** One minute of history at the 30 fps telemetry rate. */
 const HISTORY_LENGTH = 1800;
@@ -27,13 +28,9 @@ const TARGETS = [
     { value: -23, label: '-23', title: 'EBU R128 broadcast' },
 ];
 
-interface LevelerHistory {
-    input: Float32Array;
-    output: Float32Array;
-    position: number;
-}
+type LevelerHistory = HistoryRings<'input' | 'output'>;
 
-type Readings = number[];
+type Readings = readonly number[];
 
 /**
  * Input and output loudness over the last minute, with the target and the gate as lines that
@@ -55,8 +52,7 @@ function HistoryView({
     onChange: (patch: { targetLufs?: number; gateLufs?: number }) => void;
 }) {
     const toY = (lufs: number, height: number) =>
-        ((LEVEL_MAX - Math.max(LEVEL_MIN, Math.min(LEVEL_MAX, lufs))) / (LEVEL_MAX - LEVEL_MIN)) *
-        height;
+        ((LEVEL_MAX - clamp(lufs, LEVEL_MIN, LEVEL_MAX)) / (LEVEL_MAX - LEVEL_MIN)) * height;
     const fromY = (y: number, height: number) => LEVEL_MAX - (y / height) * (LEVEL_MAX - LEVEL_MIN);
 
     const { handlers: pointer, hot } = useCanvasDrag(({ y, height }) => {
@@ -115,12 +111,12 @@ function HistoryView({
 
             ctx.strokeStyle = css('--history-level-top');
             ctx.lineWidth = 1;
-            strokeHistory(ctx, history.input, history.position, width, y, LEVEL_MIN);
+            strokeHistory(ctx, history.rings.input, history.position, width, y, LEVEL_MIN);
             ctx.strokeStyle = color;
             ctx.lineWidth = 2;
             ctx.shadowColor = color;
             ctx.shadowBlur = 6;
-            strokeHistory(ctx, history.output, history.position, width, y, LEVEL_MIN);
+            strokeHistory(ctx, history.rings.output, history.position, width, y, LEVEL_MIN);
             ctx.shadowBlur = 0;
 
             const readings = latest();
@@ -202,33 +198,24 @@ function GainMeter({
 
 export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler'>) {
     const p = effect.params;
-    const history = useRef<LevelerHistory>({
-        input: new Float32Array(HISTORY_LENGTH).fill(SILENT),
-        output: new Float32Array(HISTORY_LENGTH).fill(SILENT),
-        position: 0,
-    });
+    const { bind } = bindParams(p, setParams);
     const latest = useRef<Readings | undefined>(undefined);
-    const missedFrames = useMissedFrames();
-    useTelemetry(
-        (telemetry, frames) => {
-            const data = telemetry.meters.effects[effect.id];
-            // Without readings, as while bypassed, nothing is levelled: the history runs on in
-            // silence and the gain reads zero.
-            latest.current = data && data.length > LEVELER_FIELDS.output ? data : undefined;
-            const h = history.current;
-            h.position = skipHistory([h.input, h.output], h.position, missedFrames(frames));
-            h.input[h.position] = latest.current?.[LEVELER_FIELDS.input] ?? SILENT;
-            h.output[h.position] = latest.current?.[LEVELER_FIELDS.output] ?? SILENT;
-            h.position = (h.position + 1) % HISTORY_LENGTH;
-        },
-        { history: true },
-    );
+    const history = useHistory(HISTORY_LENGTH, { input: SILENT, output: SILENT }, (telemetry) => {
+        const data = readingsOf(telemetry, effect.id);
+        // Without readings, as while bypassed, nothing is levelled: the history runs on in
+        // silence and the gain reads zero.
+        latest.current = data && data.length > LEVELER_FIELDS.output ? data : undefined;
+        return {
+            input: latest.current?.[LEVELER_FIELDS.input] ?? SILENT,
+            output: latest.current?.[LEVELER_FIELDS.output] ?? SILENT,
+        };
+    });
     const read = () => latest.current;
     return (
         <div className="editor leveler-editor">
             <div className="display split">
                 <HistoryView
-                    history={history.current}
+                    history={history}
                     latest={read}
                     targetLufs={p.targetLufs}
                     gateLufs={p.gateLufs}
@@ -252,12 +239,7 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                             color={color}
                         />
                     </div>
-                    <Knob
-                        spec={SPECS.levelerTargetLufs}
-                        value={p.targetLufs}
-                        onChange={(targetLufs) => setParams({ targetLufs })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.levelerTargetLufs} {...bind('targetLufs')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Speed">
                     <div className="stack">
@@ -283,40 +265,19 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                     {p.fast ? (
                         <Knob
                             spec={SPECS.levelerFastResponse}
-                            value={p.fastResponseMs}
-                            onChange={(fastResponseMs) => setParams({ fastResponseMs })}
+                            {...bind('fastResponseMs')}
                             color={color}
                         />
                     ) : (
-                        <Knob
-                            spec={SPECS.levelerResponse}
-                            value={p.responseS}
-                            onChange={(responseS) => setParams({ responseS })}
-                            color={color}
-                        />
+                        <Knob spec={SPECS.levelerResponse} {...bind('responseS')} color={color} />
                     )}
                 </ControlGroup>
                 <ControlGroup title="Limits">
-                    <Knob
-                        spec={SPECS.maxBoostDb}
-                        value={p.maxBoostDb}
-                        onChange={(maxBoostDb) => setParams({ maxBoostDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.maxCutDb}
-                        value={p.maxCutDb}
-                        onChange={(maxCutDb) => setParams({ maxCutDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.maxBoostDb} {...bind('maxBoostDb')} color={color} />
+                    <Knob spec={SPECS.maxCutDb} {...bind('maxCutDb')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Gate">
-                    <Knob
-                        spec={SPECS.levelerGateLufs}
-                        value={p.gateLufs}
-                        onChange={(gateLufs) => setParams({ gateLufs })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.levelerGateLufs} {...bind('gateLufs')} color={color} />
                 </ControlGroup>
                 <div className="control-note">Add a limiter after it to catch peaks.</div>
             </div>

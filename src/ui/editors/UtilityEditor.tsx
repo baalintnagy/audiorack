@@ -9,8 +9,8 @@ import { useCanvasDrag } from '../display/pointer';
 import { formatValue, fromNormalized, toNormalized } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
-import { SILENT_LEVELS, signalOf } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
+import { readingsOf, signalOf, SILENT_LEVELS } from '../telemetry';
 
 /** Where the sound stage sits in a canvas of the given size. */
 function stage(w: number, height: number) {
@@ -179,6 +179,7 @@ function StereoField({
 
 export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     const gains = utilityGains(p);
     const balance = (value: number) =>
         Math.abs(value) < 1e-6 ? '-∞' : (20 * Math.log10(Math.abs(value))).toFixed(1);
@@ -207,7 +208,7 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                         <LoudnessBar
                             color={color}
                             source={(telemetry) => {
-                                const data = telemetry.meters.effects[effect.id];
+                                const data = readingsOf(telemetry, effect.id);
                                 return data && data.length > UTILITY_FIELDS.shortTerm
                                     ? {
                                           momentary: data[UTILITY_FIELDS.momentary],
@@ -225,46 +226,24 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
             </div>
             <div className="control-row">
                 <ControlGroup title="Stereo & gain">
-                    <Knob
-                        spec={SPECS.pan}
-                        value={p.pan}
-                        onChange={(pan) => setParams({ pan })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.width}
-                        value={p.width}
-                        onChange={(width) => setParams({ width })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.utilityGainDb}
-                        value={p.gainDb}
-                        onChange={(gainDb) => setParams({ gainDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.pan} {...bind('pan')} color={color} />
+                    <Knob spec={SPECS.width} {...bind('width')} color={color} />
+                    <Knob spec={SPECS.utilityGainDb} {...bind('gainDb')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Mute & polarity">
                     <div className="stack">
-                        <Toggle
-                            active={p.mute}
-                            onChange={(mute) => setParams({ mute })}
-                            color="#ff5e7a"
-                            className="danger-toggle"
-                        >
+                        <Toggle {...bindToggle('mute')} color="#ff5e7a" className="danger-toggle">
                             Mute
                         </Toggle>
                         <Toggle
-                            active={p.invertLeft}
-                            onChange={(invertLeft) => setParams({ invertLeft })}
+                            {...bindToggle('invertLeft')}
                             color={color}
                             title="Invert left channel polarity"
                         >
                             Ø L
                         </Toggle>
                         <Toggle
-                            active={p.invertRight}
-                            onChange={(invertRight) => setParams({ invertRight })}
+                            {...bindToggle('invertRight')}
                             color={color}
                             title="Invert right channel polarity"
                         >

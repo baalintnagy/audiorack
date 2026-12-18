@@ -247,6 +247,18 @@ export function signalOf(
     return telemetry?.meters.signals[effectId];
 }
 
+/**
+ * An effect's own readings in a frame of telemetry, laid out as its kernel reports them (see its
+ * `FIELDS`); nothing while the effect is bypassed, or for its levels and spectra alone while no
+ * view watches it.
+ */
+export function readingsOf(
+    telemetry: Telemetry | undefined,
+    effectId: string,
+): readonly number[] | undefined {
+    return telemetry?.meters.effects[effectId];
+}
+
 /** Levels of silence, for an effect without a reading. */
 export const SILENT_LEVELS: Levels = { peak: [0, 0], rms: [0, 0] };
 
@@ -255,7 +267,7 @@ export const SILENT_LEVELS: Levels = { peak: [0, 0], rms: [0, 0] };
  * last of its level slots; zero without a reading, as while it is bypassed.
  */
 export function groupOutputPeak(telemetry: Telemetry, groupId: string): number {
-    const readings = telemetry.meters.effects[groupId] ?? [];
+    const readings = readingsOf(telemetry, groupId) ?? [];
     const sum = readings.length - BRANCH_METER_VALUES;
     return sum < 0 ? 0 : Math.max(readings[sum], readings[sum + 1]);
 }

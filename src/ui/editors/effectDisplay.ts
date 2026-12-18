@@ -1,5 +1,7 @@
 import type { Telemetry } from '../../shared/messages';
 import { css, uiFont } from '../graph';
+import { readingsOf } from '../telemetry';
+import { clamp } from '../../dsp/util';
 
 /**
  * Drawing helpers shared by the displays of the effects (the add menu's second group): scales, axis labels and the
@@ -12,14 +14,14 @@ export function readingOf(
     effectId: string,
     index: number,
 ): number | undefined {
-    const value = telemetry?.meters.effects[effectId]?.[index];
+    const value = readingsOf(telemetry, effectId)?.[index];
     return value === undefined || !Number.isFinite(value) ? undefined : value;
 }
 
 /** A linear level as a share from 0 at `floorDb` to 1 at full scale. */
 export function levelShare(gain: number, floorDb: number): number {
     const db = 20 * Math.log10(Math.max(gain, 1e-9));
-    return Math.min(1, Math.max(0, 1 - db / floorDb));
+    return clamp(1 - db / floorDb, 0, 1);
 }
 
 /** A logarithmic scale between `min` and `max` over `size` pixels, inset by `pad` at each end. */
@@ -28,11 +30,11 @@ export function logScale(min: number, max: number, size: number, pad = 0, flip =
     const length = size - pad * 2;
     return {
         toPixel: (value: number) => {
-            const share = Math.log(Math.max(min, Math.min(max, value)) / min) / span;
+            const share = Math.log(clamp(value, min, max) / min) / span;
             return pad + (flip ? 1 - share : share) * length;
         },
         fromPixel: (pixel: number) => {
-            const share = Math.min(1, Math.max(0, (pixel - pad) / length));
+            const share = clamp((pixel - pad) / length, 0, 1);
             return min * Math.exp((flip ? 1 - share : share) * span);
         },
     };
@@ -43,11 +45,11 @@ export function linearScale(min: number, max: number, size: number, pad = 0, fli
     const length = size - pad * 2;
     return {
         toPixel: (value: number) => {
-            const share = (Math.max(min, Math.min(max, value)) - min) / (max - min);
+            const share = (clamp(value, min, max) - min) / (max - min);
             return pad + (flip ? 1 - share : share) * length;
         },
         fromPixel: (pixel: number) => {
-            const share = Math.min(1, Math.max(0, (pixel - pad) / length));
+            const share = clamp((pixel - pad) / length, 0, 1);
             return min + (flip ? 1 - share : share) * (max - min);
         },
     };

@@ -1,7 +1,7 @@
 import type { LevelerParams } from '../../shared/effects';
 import { Biquad } from '../biquad';
 import { LoudnessMeter, energyToLufs, kWeightingCoefficients } from '../loudness';
-import { dbToGain } from '../util';
+import { dbToGain, roundTo } from '../util';
 import type { Kernel } from './kernel';
 
 /** Layout of the readings produced by {@link LevelerKernel}, in dB and LUFS. */
@@ -173,8 +173,8 @@ export class LevelerKernel implements Kernel<LevelerParams> {
     }
 
     takeMeters() {
-        return [this.gainDb, this.input.momentary, this.output.momentary].map(
-            (value) => Math.round(value * 10) / 10,
+        return [this.gainDb, this.input.momentary, this.output.momentary].map((value) =>
+            roundTo(value, 1),
         );
     }
 }

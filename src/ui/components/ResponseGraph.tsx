@@ -21,6 +21,7 @@ import {
 } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas, type CanvasFrame } from '../useCanvas';
+import { clamp } from '../../dsp/util';
 
 /**
  * A node on the response graph. Dragging sets its frequency and level; its `ring` controls a
@@ -54,8 +55,8 @@ function controlNode(
     return {
         x: frequencyToX(node.frequency, width),
         y: dbToY(node.db, height, range),
-        atX: (x) => ({ frequency: Math.min(20000, Math.max(20, xToFrequency(x, width))) }),
-        atY: (y) => ({ db: Math.min(range, Math.max(-range, yToDb(y, height, range))) }),
+        atX: (x) => ({ frequency: clamp(xToFrequency(x, width), 20, 20000) }),
+        atY: (y) => ({ db: clamp(yToDb(y, height, range), -range, range) }),
         apply: ({ frequency = node.frequency, db = node.db }) => node.onDrag(frequency, db),
         ring: node.ring,
         reset: { node: node.onReset, x: node.onReset, y: node.onReset },

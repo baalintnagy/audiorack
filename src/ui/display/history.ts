@@ -1,5 +1,7 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useRef } from 'react';
+import type { Telemetry } from '../../shared/messages';
 import { css, uiFont } from '../graph';
+import { useTelemetry } from '../telemetry';
 
 /**
  * Drawing of rolling histories of readings, such as loudness over the last minute: one reading
@@ -43,6 +45,76 @@ export function skipHistory(rings: Float32Array[], position: number, missed: num
         }
     });
     return (position + count) % length;
+}
+
+/**
+ * Ring buffers of readings over time, one per named series, all written at the same position:
+ * {@link at} gives the slot `index` periods after the oldest one.
+ */
+export class HistoryRings<Series extends string> {
+    readonly rings: Record<Series, Float32Array>;
+    position = 0;
+
+    /** `fills` gives each series and what its slots hold before any reading arrives. */
+    constructor(
+        readonly length: number,
+        fills: Record<Series, number>,
+    ) {
+        const entries = Object.entries<number>(fills).map(([series, fill]) => [
+            series,
+            new Float32Array(length).fill(fill),
+        ]);
+        this.rings = Object.fromEntries(entries) as Record<Series, Float32Array>;
+    }
+
+    /** The slot `index` periods after the oldest one. */
+    at(index: number): number {
+        return (this.position + index) % this.length;
+    }
+
+    /** Sets every slot of every series to `value`, as when the measurement starts over. */
+    fill(value: number) {
+        Object.values<Float32Array>(this.rings).forEach((ring) => ring.fill(value));
+    }
+
+    /** Leaves `missed` slots empty; see {@link skipHistory}. */
+    skip(missed: number) {
+        this.position = skipHistory(Object.values(this.rings), this.position, missed);
+    }
+
+    /** Writes one reading of each series and moves on to the next slot. */
+    push(readings: Record<Series, number>) {
+        (Object.keys(readings) as Series[]).forEach((series) => {
+            this.rings[series][this.position] = readings[series];
+        });
+        this.position = (this.position + 1) % this.length;
+    }
+}
+
+/**
+ * A rolling history of the series in `fills`, `length` periods long, which `read` fills with
+ * one reading of each per meter frame. It listens as a history (see {@link useMissedFrames}), so
+ * it leaves a gap for the frames it missed, unless the effect runs on continuously, and catches
+ * up on what was measured while its display was frozen. `read` runs after the gap is left, and
+ * may start the history over with {@link HistoryRings.fill}.
+ */
+export function useHistory<Series extends string>(
+    length: number,
+    fills: Record<Series, number>,
+    read: (telemetry: Telemetry, history: HistoryRings<Series>) => Record<Series, number>,
+): HistoryRings<Series> {
+    const history = useRef<HistoryRings<Series>>(undefined);
+    history.current ??= new HistoryRings(length, fills);
+    const rings = history.current;
+    const missedFrames = useMissedFrames();
+    useTelemetry(
+        (telemetry, frames) => {
+            rings.skip(missedFrames(frames));
+            rings.push(read(telemetry, rings));
+        },
+        { history: true },
+    );
+    return rings;
 }
 
 /**

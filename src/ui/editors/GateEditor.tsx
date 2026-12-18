@@ -18,7 +18,9 @@ import { useCanvasDrag, type CanvasPoint, type DragHandle } from '../display/poi
 import { drawTransferGrid, transferScale } from '../display/transfer';
 import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
+import { readingsOf } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 /** The widest and the narrowest span of the transfer curve, in dB below full scale. */
 const CURVE_MIN = -84;
@@ -42,10 +44,9 @@ interface GateSettings {
  * full scale down to -84 dB.
  */
 export function gateCurveMin({ thresholdDb, rangeDb, hysteresisDb }: GateSettings): number {
-    const lowest =
-        thresholdDb - hysteresisDb - Math.max(CURVE_STEP, Math.min(rangeDb, CLOSED_SHOWN));
+    const lowest = thresholdDb - hysteresisDb - clamp(rangeDb, CURVE_STEP, CLOSED_SHOWN);
     const stepped = Math.floor((lowest - CURVE_MARGIN) / CURVE_STEP) * CURVE_STEP;
-    return Math.max(CURVE_MIN, Math.min(CURVE_MAX, stepped));
+    return clamp(stepped, CURVE_MIN, CURVE_MAX);
 }
 
 /**
@@ -230,7 +231,8 @@ function GateCurve({
 
 export function GateEditor({ effect, setParams, color }: EditorProps<'gate'>) {
     const p = effect.params;
-    const readings = (telemetry: Telemetry) => telemetry.meters.effects[effect.id];
+    const { bind } = bindParams(p, setParams);
+    const readings = (telemetry: Telemetry) => readingsOf(telemetry, effect.id);
     const reduction = (telemetry: Telemetry) => readings(telemetry)?.[GATE_FIELDS.reduction] ?? 0;
     const level = (telemetry: Telemetry) => readings(telemetry)?.[GATE_FIELDS.level] ?? 0;
     return (
@@ -248,7 +250,7 @@ export function GateEditor({ effect, setParams, color }: EditorProps<'gate'>) {
                     level={level}
                     color={color}
                     thresholdDb={p.thresholdDb}
-                    range={Math.min(84, Math.max(48, 12 - p.thresholdDb))}
+                    range={clamp(12 - p.thresholdDb, 48, 84)}
                     threshold={{
                         spec: SPECS.gateThresholdDb,
                         onChange: (thresholdDb) => setParams({ thresholdDb }),
@@ -260,52 +262,20 @@ export function GateEditor({ effect, setParams, color }: EditorProps<'gate'>) {
                 <ControlGroup title="Detection">
                     <Knob
                         spec={SPECS.gateThresholdDb}
-                        value={p.thresholdDb}
-                        onChange={(thresholdDb) => setParams({ thresholdDb })}
+                        {...bind('thresholdDb')}
                         color={color}
                         size={64}
                     />
-                    <Knob
-                        spec={SPECS.hysteresisDb}
-                        value={p.hysteresisDb}
-                        onChange={(hysteresisDb) => setParams({ hysteresisDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.sidechainHpHz}
-                        value={p.sidechainHpHz}
-                        onChange={(sidechainHpHz) => setParams({ sidechainHpHz })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.hysteresisDb} {...bind('hysteresisDb')} color={color} />
+                    <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Envelope">
-                    <Knob
-                        spec={SPECS.gateAttackMs}
-                        value={p.attackMs}
-                        onChange={(attackMs) => setParams({ attackMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.holdMs}
-                        value={p.holdMs}
-                        onChange={(holdMs) => setParams({ holdMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.gateReleaseMs}
-                        value={p.releaseMs}
-                        onChange={(releaseMs) => setParams({ releaseMs })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.gateAttackMs} {...bind('attackMs')} color={color} />
+                    <Knob spec={SPECS.holdMs} {...bind('holdMs')} color={color} />
+                    <Knob spec={SPECS.gateReleaseMs} {...bind('releaseMs')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Closed">
-                    <Knob
-                        spec={SPECS.gateRangeDb}
-                        value={p.rangeDb}
-                        onChange={(rangeDb) => setParams({ rangeDb })}
-                        color={color}
-                        size={64}
-                    />
+                    <Knob spec={SPECS.gateRangeDb} {...bind('rangeDb')} color={color} size={64} />
                 </ControlGroup>
                 <div className="control-note">
                     The gate opens when the level reaches the threshold and closes{' '}

@@ -2,7 +2,7 @@ import type { ReverbParams } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
 import { Phasor } from '../phasor';
-import { Smoother, gainToDb } from '../util';
+import { gainToDb, roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 /** Lengths of the tail's delay lines at full scale, in ms: mutually prime-ish, no common echo. */
@@ -385,7 +385,7 @@ export class ReverbKernel implements Kernel<ReverbParams> {
 
     /** The reverb's own readings for its display, laid out as {@link REVERB_READINGS} says. */
     takeMeters() {
-        const round = (db: number) => Math.round(db * 10) / 10;
+        const round = (db: number) => roundTo(db, 1);
         const readings = [this.wetPeak, ...this.bands.peaks].map((peak) => round(gainToDb(peak)));
         this.wetPeak = 0;
         this.bands.peaks.fill(0);

@@ -3,12 +3,13 @@ import type { Telemetry } from '../../shared/messages';
 import { ControlGroup } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { DynamicsHistory, ReductionMeter } from '../components/Meters';
-import type { EditorProps } from './types';
-import { outputPeak } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
+import { outputPeak, readingsOf } from '../telemetry';
 
 export function LimiterEditor({ effect, setParams, color }: EditorProps<'limiter'>) {
     const p = effect.params;
-    const reduction = (telemetry: Telemetry) => telemetry.meters.effects[effect.id]?.[0] ?? 0;
+    const { bind } = bindParams(p, setParams);
+    const reduction = (telemetry: Telemetry) => readingsOf(telemetry, effect.id)?.[0] ?? 0;
     return (
         <div className="editor dynamics-editor">
             <div className="display split">
@@ -27,36 +28,14 @@ export function LimiterEditor({ effect, setParams, color }: EditorProps<'limiter
             </div>
             <div className="control-row">
                 <ControlGroup title="Drive">
-                    <Knob
-                        spec={SPECS.inputDb}
-                        value={p.inputDb}
-                        onChange={(inputDb) => setParams({ inputDb })}
-                        color={color}
-                        size={64}
-                    />
+                    <Knob spec={SPECS.inputDb} {...bind('inputDb')} color={color} size={64} />
                 </ControlGroup>
                 <ControlGroup title="Ceiling">
-                    <Knob
-                        spec={SPECS.ceilingDb}
-                        value={p.ceilingDb}
-                        onChange={(ceilingDb) => setParams({ ceilingDb })}
-                        color={color}
-                        size={64}
-                    />
+                    <Knob spec={SPECS.ceilingDb} {...bind('ceilingDb')} color={color} size={64} />
                 </ControlGroup>
                 <ControlGroup title="Character">
-                    <Knob
-                        spec={SPECS.limiterReleaseMs}
-                        value={p.releaseMs}
-                        onChange={(releaseMs) => setParams({ releaseMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.lookaheadMs}
-                        value={p.lookaheadMs}
-                        onChange={(lookaheadMs) => setParams({ lookaheadMs })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.limiterReleaseMs} {...bind('releaseMs')} color={color} />
+                    <Knob spec={SPECS.lookaheadMs} {...bind('lookaheadMs')} color={color} />
                 </ControlGroup>
                 <div className="control-note">
                     Lookahead delays the audio by {p.lookaheadMs.toFixed(1)} ms so peaks are caught

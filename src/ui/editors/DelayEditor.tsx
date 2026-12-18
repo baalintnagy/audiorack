@@ -19,7 +19,7 @@ import {
     readingOf,
 } from './effectDisplay';
 import { BandColor } from './BandColor';
-import { placeColor, placeTint, type EditorProps } from './types';
+import { bindParams, placeColor, placeTint, type EditorProps } from './types';
 
 /** The timeline spans the longest delay and a little more. */
 const TIMELINE_SECONDS = 2.2;
@@ -35,6 +35,7 @@ function tapName(index: number) {
 
 export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const [selected, setSelected] = useState(0);
     const tapIndex = Math.min(selected, p.taps.length - 1);
     const tap = p.taps[tapIndex];
@@ -322,18 +323,8 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                     />
                 </ControlGroup>
                 <ControlGroup title="Global">
-                    <Knob
-                        spec={SPECS.delayModulation}
-                        value={p.modulation}
-                        onChange={(modulation) => setParams({ modulation })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.wetMix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.delayModulation} {...bind('modulation')} color={color} />
+                    <Knob spec={SPECS.wetMix} {...bind('mix')} color={color} />
                 </ControlGroup>
             </div>
         </div>

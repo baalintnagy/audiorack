@@ -49,6 +49,7 @@ import { useCanvas } from '../useCanvas';
 import { placeNewBand } from './eqPlacement';
 import { BandColor } from './BandColor';
 import { placeColor, type EditorProps } from './types';
+import { clamp, roundTo } from '../../dsp/util';
 
 const RANGES = [6, 12, 18, 30];
 const NODE_RADIUS = 7;
@@ -147,7 +148,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
         x: frequencyToX(band.frequency, width),
         y: dbToY(hasGain(band.type) ? band.gainDb : 0, height, range),
         atX: (x) => ({
-            frequency: Math.round(Math.min(20000, Math.max(20, xToFrequency(x, width))) * 10) / 10,
+            frequency: roundTo(clamp(xToFrequency(x, width), 20, 20000), 1),
         }),
         atY: (y) =>
             hasGain(band.type) ? { gainDb: specValue(SPECS.gainDb, yToDb(y, height, range)) } : {},
@@ -334,7 +335,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
         } else if (!guide && bands.length < MAX_EQ_BANDS) {
             addBand({
                 frequency: Math.round(xToFrequency(x, width)),
-                gainDb: Math.round(yToDb(y, height, range) * 10) / 10,
+                gainDb: roundTo(yToDb(y, height, range), 1),
             });
         }
     };
@@ -372,14 +373,14 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
             guide.drag?.({ x, y, width, height });
             return;
         }
-        const frequency = Math.min(20000, Math.max(20, xToFrequency(x, width)));
-        const patch: Partial<EqBand> = { frequency: Math.round(frequency * 10) / 10 };
+        const frequency = clamp(xToFrequency(x, width), 20, 20000);
+        const patch: Partial<EqBand> = { frequency: roundTo(frequency, 1) };
         if (hasGain(band.type) && !event.shiftKey) {
             const gain = Math.min(
                 SPECS.gainDb.max,
                 Math.max(SPECS.gainDb.min, yToDb(y, height, range)),
             );
-            patch.gainDb = Math.round(gain * 10) / 10;
+            patch.gainDb = roundTo(gain, 1);
         }
         updateBand(band.id, patch);
     };

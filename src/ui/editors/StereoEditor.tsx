@@ -10,9 +10,10 @@ import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../
 import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { css, uiFont, withAlpha } from '../graph';
-import { settle, useTelemetry } from '../telemetry';
+import { readingsOf, settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 interface Readings {
     correlation: number;
@@ -62,7 +63,7 @@ function FrequencyImage({ id }: { id: string }) {
         })),
     );
     useTelemetry((telemetry, frames) => {
-        const readings = telemetry.meters.effects[id];
+        const readings = readingsOf(telemetry, id);
         // After missed frames, every band has moved as far as that time would have taken it.
         const fall = settle(0.25, frames);
         const follow = settle(0.3, frames);
@@ -159,7 +160,7 @@ function drawBar(
     ctx.fillStyle = css('--meter-bg');
     ctx.fillRect(x, y, width, height);
     const center = x + width / 2;
-    const position = center + (Math.max(-1, Math.min(1, value)) * width) / 2;
+    const position = center + (clamp(value, -1, 1) * width) / 2;
     ctx.fillStyle = tint(value);
     ctx.fillRect(Math.min(center, position), y, Math.abs(position - center), height);
     ctx.fillStyle = '#ffffff';
@@ -179,13 +180,14 @@ function drawBar(
 
 export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     const readings = useRef<Readings>({ correlation: 0, balance: 0, width: 0 });
     const gain = useRef(1);
     const size = useRef({ width: 0, height: 0 });
     const trail = useMemo(() => document.createElement('canvas'), []);
 
     useTelemetry((telemetry, frames) => {
-        const latest = telemetry.meters.effects[effect.id];
+        const latest = readingsOf(telemetry, effect.id);
         // After missed frames, the meters, gain and trace have moved on as far as that time
         // would have taken them.
         const follow = settle(0.3, frames);
@@ -360,29 +362,22 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                 <ControlGroup title="Scope">
                     <div className="stack">
                         <Segmented
-                            value={p.display}
+                            {...bind('display')}
                             options={[
                                 { value: 'dots', label: 'Dots' },
                                 { value: 'lines', label: 'Lines' },
                             ]}
-                            onChange={(display) => setParams({ display })}
                             color={color}
                         />
                         <Toggle
-                            active={p.autoGain}
-                            onChange={(autoGain) => setParams({ autoGain })}
+                            {...bindToggle('autoGain')}
                             color={color}
                             title="Scale quiet signals up to fill the scope"
                         >
                             Auto zoom
                         </Toggle>
                     </div>
-                    <Knob
-                        spec={SPECS.persistence}
-                        value={p.persistence}
-                        onChange={(persistence) => setParams({ persistence })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.persistence} {...bind('persistence')} color={color} />
                 </ControlGroup>
                 <div className="control-note">
                     Scope: vertical traces are mono content, horizontal ones are side content. By

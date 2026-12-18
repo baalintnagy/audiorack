@@ -13,8 +13,9 @@ import { drawTransferGrid, transferScale, transferTop } from '../display/transfe
 import { fromNormalized, toNormalized } from '../format';
 import { css, uiFont } from '../graph';
 import { useCanvas } from '../useCanvas';
-import type { EditorProps } from './types';
-import { outputPeak } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
+import { outputPeak, readingsOf } from '../telemetry';
+import { clamp } from '../../dsp/util';
 
 const CURVE_MIN = -60;
 /** Space kept between the node's ratio track and the sides of the display. */
@@ -222,7 +223,7 @@ export function TransferCurve({
                 if (live) {
                     dot.current += (target - dot.current) * 0.5;
                 }
-                const input = Math.max(CURVE_MIN, Math.min(0, dot.current));
+                const input = clamp(dot.current, CURVE_MIN, 0);
                 ctx.beginPath();
                 ctx.arc(toX(input), toY(outputAt(input)), 5, 0, Math.PI * 2);
                 ctx.fillStyle = '#ffffff';
@@ -250,7 +251,8 @@ export function TransferCurve({
 
 export function CompressorEditor({ effect, setParams, color }: EditorProps<'compressor'>) {
     const p = effect.params;
-    const reduction = (telemetry: Telemetry) => telemetry.meters.effects[effect.id]?.[0] ?? 0;
+    const { bind, bindToggle } = bindParams(p, setParams);
+    const reduction = (telemetry: Telemetry) => readingsOf(telemetry, effect.id)?.[0] ?? 0;
     const makeup = p.makeupDb + (p.autoMakeup ? autoMakeupDb(p.thresholdDb, p.ratio) : 0);
     return (
         <div className="editor dynamics-editor">
@@ -278,74 +280,32 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
             </div>
             <div className="control-row">
                 <ControlGroup title="Detection">
-                    <Knob
-                        spec={SPECS.thresholdDb}
-                        value={p.thresholdDb}
-                        onChange={(thresholdDb) => setParams({ thresholdDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.ratio}
-                        value={p.ratio}
-                        onChange={(ratio) => setParams({ ratio })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.kneeDb}
-                        value={p.kneeDb}
-                        onChange={(kneeDb) => setParams({ kneeDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.thresholdDb} {...bind('thresholdDb')} color={color} />
+                    <Knob spec={SPECS.ratio} {...bind('ratio')} color={color} />
+                    <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />
                     <div className="stack">
                         <Segmented
-                            value={p.detection}
+                            {...bind('detection')}
                             options={[
                                 { value: 'peak', label: 'Peak' },
                                 { value: 'rms', label: 'RMS' },
                             ]}
-                            onChange={(detection) => setParams({ detection })}
                             color={color}
                             vertical
                         />
                     </div>
                 </ControlGroup>
                 <ControlGroup title="Timing">
-                    <Knob
-                        spec={SPECS.attackMs}
-                        value={p.attackMs}
-                        onChange={(attackMs) => setParams({ attackMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.releaseMs}
-                        value={p.releaseMs}
-                        onChange={(releaseMs) => setParams({ releaseMs })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.sidechainHpHz}
-                        value={p.sidechainHpHz}
-                        onChange={(sidechainHpHz) => setParams({ sidechainHpHz })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.attackMs} {...bind('attackMs')} color={color} />
+                    <Knob spec={SPECS.releaseMs} {...bind('releaseMs')} color={color} />
+                    <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob
-                        spec={SPECS.makeupDb}
-                        value={p.makeupDb}
-                        onChange={(makeupDb) => setParams({ makeupDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.mix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.makeupDb} {...bind('makeupDb')} color={color} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                     <div className="stack">
                         <Toggle
-                            active={p.autoMakeup}
-                            onChange={(autoMakeup) => setParams({ autoMakeup })}
+                            {...bindToggle('autoMakeup')}
                             color={color}
                             title="Automatically compensate part of the gain reduction"
                         >

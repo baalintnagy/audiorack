@@ -25,6 +25,7 @@ import { useCanvas } from '../useCanvas';
 import { useChainDrag, type ChainDrag } from '../useChainDrag';
 import { AddMenu, type AddKind } from './AddMenu';
 import { ChevronIcon, PinIcon, PowerIcon, RemoveButton } from './Controls';
+import { clamp } from '../../dsp/util';
 
 export interface ChainHandlers {
     onSelect: (id: string) => void;
@@ -74,7 +75,7 @@ function SlotMeter({
             }
             ctx.fillStyle = css('--meter-bg');
             ctx.fillRect(0, 0, width, height);
-            const level = Math.min(1, Math.max(0, 1 - shown.current / METER_FLOOR_DB));
+            const level = clamp(1 - shown.current / METER_FLOOR_DB, 0, 1);
             ctx.fillStyle = itemColor(item);
             ctx.fillRect(0, 0, width * level, height);
         },

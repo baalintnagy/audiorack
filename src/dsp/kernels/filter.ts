@@ -7,7 +7,7 @@ import {
     cutFilterCoefficients,
     type BiquadCoefficients,
 } from '../biquad';
-import { Smoother, dbToGain, ensureCapacity } from '../util';
+import { dbToGain, ensureCapacity, roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
 
 const UPDATE_INTERVAL = 32;
@@ -151,6 +151,6 @@ export class FilterKernel implements Kernel<FilterParams> {
         const atCutoff = this.watchFrames > 0 ? Math.sqrt(this.watchEnergy / this.watchFrames) : 0;
         this.watchEnergy = 0;
         this.watchFrames = 0;
-        return [this.currentCutoff, this.phase, Math.round(atCutoff * 10000) / 10000];
+        return [this.currentCutoff, this.phase, roundTo(atCutoff, 4)];
     }
 }

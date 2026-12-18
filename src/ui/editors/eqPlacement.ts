@@ -1,4 +1,5 @@
 /** The closest, in octaves, a new band comes to an existing one if there is room. */
+import { clamp } from '../../dsp/util';
 export const MIN_BAND_GAP_OCTAVES = 0.5;
 /** How far apart, in octaves, the places tried for a new band are. */
 const STEP_OCTAVES = 1 / 3;
@@ -12,7 +13,7 @@ const HIGHEST = 18000;
  * place farthest from every band.
  */
 export function placeNewBand(touched: number, frequencies: number[]): number {
-    const start = Math.log2(Math.min(HIGHEST, Math.max(LOWEST, touched)));
+    const start = Math.log2(clamp(touched, LOWEST, HIGHEST));
     const gap = (octave: number) =>
         frequencies.reduce(
             (closest, frequency) => Math.min(closest, Math.abs(Math.log2(frequency) - octave)),

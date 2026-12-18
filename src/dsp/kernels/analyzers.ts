@@ -7,6 +7,7 @@ import type {
 import { SPECTRUM_BINS, logFrequencies, powerToLogSpectrum } from '../../shared/spectrum';
 import { FFT, hannWindow } from '../fft';
 import type { Kernel } from './kernel';
+import { clamp, roundTo } from '../util';
 
 const HISTORY = 8192;
 const HISTORY_MASK = HISTORY - 1;
@@ -240,7 +241,7 @@ const STEREO_MIN_BINS = 3;
 const STEREO_AVERAGE_SECONDS = 0.4;
 
 function round(value: number) {
-    return Math.round(value * 10000) / 10000;
+    return roundTo(value, 4);
 }
 
 /**
@@ -274,8 +275,8 @@ export class StereoKernel implements Kernel<StereoParams> {
                 index < STEREO_BANDS - 1
                     ? Math.sqrt(frequency * frequencies[index + 1])
                     : frequency;
-            const from = Math.min(last, Math.max(1, Math.round(lower / binWidth)));
-            const to = Math.min(last, Math.max(from, Math.round(upper / binWidth) - 1));
+            const from = clamp(Math.round(lower / binWidth), 1, last);
+            const to = clamp(Math.round(upper / binWidth) - 1, from, last);
             if (to - from + 1 >= STEREO_MIN_BINS) {
                 return [from, to];
             }
@@ -329,8 +330,8 @@ export class StereoKernel implements Kernel<StereoParams> {
         const width = silent ? 0 : Math.sqrt(side / Math.max(mid, 1e-12));
         // Filled in place rather than spread together: this runs on the audio thread.
         const readings: number[] = [
-            round(Math.max(-1, Math.min(1, correlation))),
-            round(Math.max(-60, Math.min(60, balance))),
+            round(clamp(correlation, -1, 1)),
+            round(clamp(balance, -60, 60)),
             round(Math.min(width, 10)),
             round(peak),
         ];
@@ -403,7 +404,7 @@ export class StereoKernel implements Kernel<StereoParams> {
                 ) / 10,
                 round((averageR - averageL) / averageTotal),
                 round(Math.min(10, Math.sqrt(side / Math.max(mid, 1e-20)))),
-                round(Math.max(-1, Math.min(1, correlation))),
+                round(clamp(correlation, -1, 1)),
             );
         }
     }

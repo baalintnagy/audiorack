@@ -7,12 +7,13 @@ import { DynamicsHistory, ReductionMeter } from '../components/Meters';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { specValue } from '../display/handles';
 import { css, frequencyToX, uiFont } from '../graph';
-import type { EditorProps } from './types';
-import { outputPeak } from '../telemetry';
+import { bindParams, type EditorProps } from './types';
+import { outputPeak, readingsOf } from '../telemetry';
 
 export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser'>) {
     const p = effect.params;
-    const reduction = (telemetry: Telemetry) => telemetry.meters.effects[effect.id]?.[0] ?? 0;
+    const { bind, bindToggle } = bindParams(p, setParams);
+    const reduction = (telemetry: Telemetry) => readingsOf(telemetry, effect.id)?.[0] ?? 0;
     return (
         <div className="editor dynamics-editor">
             <div className="display split">
@@ -48,8 +49,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                         guides: { frequency: true, level: true },
                         ring: {
                             spec: SPECS.deessThresholdDb,
-                            value: p.thresholdDb,
-                            onChange: (thresholdDb) => setParams({ thresholdDb }),
+                            ...bind('thresholdDb'),
                         },
                         onReset: () =>
                             setParams({
@@ -69,45 +69,23 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
             </div>
             <div className="control-row">
                 <ControlGroup title="Detection">
-                    <Knob
-                        spec={SPECS.deessFrequency}
-                        value={p.frequency}
-                        onChange={(frequency) => setParams({ frequency })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.deessThresholdDb}
-                        value={p.thresholdDb}
-                        onChange={(thresholdDb) => setParams({ thresholdDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.rangeDb}
-                        value={p.rangeDb}
-                        onChange={(rangeDb) => setParams({ rangeDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.deessReleaseMs}
-                        value={p.releaseMs}
-                        onChange={(releaseMs) => setParams({ releaseMs })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.deessFrequency} {...bind('frequency')} color={color} />
+                    <Knob spec={SPECS.deessThresholdDb} {...bind('thresholdDb')} color={color} />
+                    <Knob spec={SPECS.rangeDb} {...bind('rangeDb')} color={color} />
+                    <Knob spec={SPECS.deessReleaseMs} {...bind('releaseMs')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Mode">
                     <div className="stack">
                         <Segmented
-                            value={p.mode}
+                            {...bind('mode')}
                             options={[
                                 { value: 'split', label: 'Split' },
                                 { value: 'wide', label: 'Wide' },
                             ]}
-                            onChange={(mode) => setParams({ mode })}
                             color={color}
                         />
                         <Toggle
-                            active={p.listen}
-                            onChange={(listen) => setParams({ listen })}
+                            {...bindToggle('listen')}
                             color={color}
                             title="Hear only the detected sibilance"
                         >

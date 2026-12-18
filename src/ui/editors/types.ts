@@ -6,6 +6,31 @@ export interface EditorProps<T extends EffectType> {
     color: string;
 }
 
+/** The keys of `P` that hold a boolean. */
+type BooleanKeys<P> = { [K in keyof P]: P[K] extends boolean ? K : never }[keyof P];
+
+/**
+ * Binds controls to an effect's parameters: `bind(key)` gives a knob, a selector or a ring its
+ * `value` and an `onChange` that sets that parameter alone, and `bindToggle(key)` gives a toggle
+ * its `active` state and `onChange`.
+ */
+export function bindParams<P extends object>(params: P, setParams: (patch: Partial<P>) => void) {
+    const setter =
+        <K extends keyof P>(key: K) =>
+        (value: P[K]) => {
+            const patch: Partial<P> = {};
+            patch[key] = value;
+            setParams(patch);
+        };
+    return {
+        bind: <K extends keyof P>(key: K) => ({ value: params[key], onChange: setter(key) }),
+        bindToggle: <K extends BooleanKeys<P>>(key: K) => ({
+            active: params[key] as boolean,
+            onChange: setter(key) as (active: boolean) => void,
+        }),
+    };
+}
+
 export const BAND_COLORS = [
     '#4fb3ff',
     '#ffb347',

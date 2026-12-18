@@ -20,6 +20,7 @@ import {
 import { useDismiss } from '../useDismiss';
 import { useReorder } from '../useReorder';
 import { FileArrowIcon, GripIcon, IconButton, SaveIcon } from './Controls';
+import { clamp } from '../../dsp/util';
 
 /** A rack as exported to a file, with the side panel pins and custom order when there are any. */
 type RackFile = RackState & { pins?: string[]; order?: string[] };
@@ -77,7 +78,7 @@ export function PresetMenu({
         }
         const fit = () => {
             const room = window.innerHeight - element.getBoundingClientRect().top - MENU_MARGIN;
-            element.style.maxHeight = `${Math.max(MENU_MIN_HEIGHT, Math.min(MENU_MAX_HEIGHT, room))}px`;
+            element.style.maxHeight = `${clamp(room, MENU_MIN_HEIGHT, MENU_MAX_HEIGHT)}px`;
         };
         fit();
         window.addEventListener('resize', fit);

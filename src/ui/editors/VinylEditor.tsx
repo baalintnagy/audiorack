@@ -10,7 +10,8 @@ import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawAxisLabel, drawGridLine, readingOf } from './effectDisplay';
 import { traceSpan } from './vinylTrace';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 const RANGE = 24;
 /** Saturation on the graph's vertical axis: none at 0 dB, full at the top. */
@@ -185,6 +186,7 @@ function drawReel(
 
 export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const tape = p.mode === 'tape';
     const band = vinylBand(p.age);
     const trace = useRef(new Float32Array(TRACE_LENGTH));
@@ -243,7 +245,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                 const radius = Math.min(split * 0.44, width * 0.36);
                 drawRecord(ctx, width / 2, split / 2 + 2, radius, angle, p.warp / 100, color);
                 // The tonearm resting in the groove, swaying with the bends.
-                const sway = (Math.max(-span, Math.min(span, cents)) / span) * 0.05;
+                const sway = (clamp(cents, -span, span) / span) * 0.05;
                 ctx.save();
                 ctx.translate(width / 2 + radius * 1.05, 8);
                 ctx.rotate(0.55 + sway);
@@ -278,7 +280,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                 ctx,
                 trace.current.length,
                 (index) => (index / (TRACE_LENGTH - 1)) * width,
-                (index) => toY(Math.max(-span, Math.min(span, trace.current[index]))),
+                (index) => toY(clamp(trace.current[index], -span, span)),
             );
             ctx.stroke();
             drawAxisLabel(ctx, `${cents >= 0 ? '+' : ''}${cents.toFixed(1)} ct`, 4, traceTop + 10);
@@ -315,8 +317,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                         guides: { frequency: true, level: true },
                         ring: {
                             spec: SPECS.width,
-                            value: p.width,
-                            onChange: (width) => setParams({ width }),
+                            ...bind('width'),
                         },
                         onReset: () =>
                             setParams({
@@ -328,7 +329,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                 />
                 <div className="display-overlay top-left">
                     <Segmented
-                        value={p.mode}
+                        {...bind('mode')}
                         options={[
                             {
                                 value: 'vinyl',
@@ -341,7 +342,6 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                                 title: 'Drifting wow, head bump, hiss and dropouts',
                             },
                         ]}
-                        onChange={(mode) => setParams({ mode })}
                         color={color}
                     />
                 </div>
@@ -353,99 +353,51 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
             </div>
             <div className="control-row">
                 <ControlGroup title="Wow">
-                    <Knob
-                        spec={SPECS.wow}
-                        label="Depth"
-                        value={p.wow}
-                        onChange={(wow) => setParams({ wow })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.wow} label="Depth" {...bind('wow')} color={color} />
                     <Knob
                         spec={SPECS.wowRate}
                         size={RATE_KNOB}
-                        value={p.wowRate}
-                        onChange={(wowRate) => setParams({ wowRate })}
+                        {...bind('wowRate')}
                         color={color}
                     />
                 </ControlGroup>
                 <ControlGroup title="Flutter">
-                    <Knob
-                        spec={SPECS.flutter}
-                        label="Depth"
-                        value={p.flutter}
-                        onChange={(flutter) => setParams({ flutter })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.flutter} label="Depth" {...bind('flutter')} color={color} />
                     <Knob
                         spec={SPECS.flutterRate}
                         size={RATE_KNOB}
-                        value={p.flutterRate}
-                        onChange={(flutterRate) => setParams({ flutterRate })}
+                        {...bind('flutterRate')}
                         color={color}
                     />
                 </ControlGroup>
                 <ControlGroup title={tape ? 'Stretch' : 'Warp'}>
-                    <Knob
-                        spec={SPECS.warp}
-                        label="Depth"
-                        value={p.warp}
-                        onChange={(warp) => setParams({ warp })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.warp} label="Depth" {...bind('warp')} color={color} />
                     <Knob
                         spec={SPECS.warpRate}
                         size={RATE_KNOB}
-                        value={p.warpRate}
-                        onChange={(warpRate) => setParams({ warpRate })}
+                        {...bind('warpRate')}
                         color={color}
                     />
                 </ControlGroup>
                 <ControlGroup title="Character">
-                    <Knob
-                        spec={SPECS.saturation}
-                        value={p.saturation}
-                        onChange={(saturation) => setParams({ saturation })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.age}
-                        value={p.age}
-                        onChange={(age) => setParams({ age })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.width}
-                        value={p.width}
-                        onChange={(width) => setParams({ width })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.mix}
-                        value={p.mix}
-                        onChange={(mix) => setParams({ mix })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.saturation} {...bind('saturation')} color={color} />
+                    <Knob spec={SPECS.age} {...bind('age')} color={color} />
+                    <Knob spec={SPECS.width} {...bind('width')} color={color} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Noise">
-                    <Knob
-                        spec={SPECS.noise}
-                        value={p.noise}
-                        onChange={(noise) => setParams({ noise })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.noise} {...bind('noise')} color={color} />
                     <Knob
                         spec={SPECS.crackle}
                         label={tape ? 'Dropouts' : 'Crackle'}
-                        value={p.crackle}
-                        onChange={(crackle) => setParams({ crackle })}
+                        {...bind('crackle')}
                         color={color}
                     />
                     {tape && (
                         <Knob
                             spec={SPECS.dropoutRate}
                             size={RATE_KNOB}
-                            value={p.dropoutRate}
-                            onChange={(dropoutRate) => setParams({ dropoutRate })}
+                            {...bind('dropoutRate')}
                             color={color}
                         />
                     )}

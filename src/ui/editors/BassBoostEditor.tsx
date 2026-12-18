@@ -4,10 +4,12 @@ import { ControlGroup, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { dbToY, frequencyToX, withAlpha } from '../graph';
-import type { EditorProps } from './types';
+import { bindParams, type EditorProps } from './types';
+import { clamp } from '../../dsp/util';
 
 export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassboost'>) {
     const p = effect.params;
+    const { bind, bindToggle } = bindParams(p, setParams);
     return (
         <div className="editor bass-editor">
             <div className="display">
@@ -46,16 +48,12 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                                         Math.max(SPECS.bassFrequency.min, frequency),
                                     ),
                                 ),
-                                boostDb:
-                                    Math.round(
-                                        Math.min(SPECS.boostDb.max, Math.max(0, db * 2)) * 10,
-                                    ) / 10,
+                                boostDb: Math.round(clamp(db * 2, 0, SPECS.boostDb.max) * 10) / 10,
                             }),
                         guides: { frequency: true, level: true },
                         ring: {
                             spec: SPECS.harmonics,
-                            value: p.harmonics,
-                            onChange: (harmonics) => setParams({ harmonics }),
+                            ...bind('harmonics'),
                         },
                         onReset: () =>
                             setParams({
@@ -68,39 +66,21 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
             </div>
             <div className="control-row">
                 <ControlGroup title="Boost">
-                    <Knob
-                        spec={SPECS.boostDb}
-                        value={p.boostDb}
-                        onChange={(boostDb) => setParams({ boostDb })}
-                        color={color}
-                        size={68}
-                    />
-                    <Knob
-                        spec={SPECS.bassFrequency}
-                        value={p.frequency}
-                        onChange={(frequency) => setParams({ frequency })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.boostDb} {...bind('boostDb')} color={color} size={68} />
+                    <Knob spec={SPECS.bassFrequency} {...bind('frequency')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Enhance">
-                    <Knob
-                        spec={SPECS.harmonics}
-                        value={p.harmonics}
-                        onChange={(harmonics) => setParams({ harmonics })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.harmonics} {...bind('harmonics')} color={color} />
                     <div className="stack">
                         <Toggle
-                            active={p.tighten}
-                            onChange={(tighten) => setParams({ tighten })}
+                            {...bindToggle('tighten')}
                             color={color}
                             title="Remove inaudible rumble below 25 Hz"
                         >
                             Tighten
                         </Toggle>
                         <Toggle
-                            active={p.monoBass}
-                            onChange={(monoBass) => setParams({ monoBass })}
+                            {...bindToggle('monoBass')}
                             color={color}
                             title="Sum the low end to mono"
                         >
@@ -109,12 +89,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                     </div>
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob
-                        spec={SPECS.outputDb}
-                        value={p.outputDb}
-                        onChange={(outputDb) => setParams({ outputDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                 </ControlGroup>
             </div>
         </div>

@@ -1,7 +1,7 @@
 import { NOISE_PROFILE_BANDS, type DenoiserParams } from '../../shared/effects';
 import { logFrequencies } from '../../shared/spectrum';
 import { FFT } from '../fft';
-import { dbToGain } from '../util';
+import { dbToGain, roundTo } from '../util';
 import type { Kernel } from './kernel';
 
 const FRAME = 2048;
@@ -193,7 +193,7 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
                 sum += this.learnSum[k];
             }
             const mean = sum / (to - from + 1) / Math.max(1, this.learnFrames);
-            readings.push(Math.round(10 * Math.log10(Math.max(mean, 1e-20)) * 10) / 10);
+            readings.push(roundTo(10 * Math.log10(Math.max(mean, 1e-20)), 1));
         }
     }
 
@@ -359,10 +359,10 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
         // Power is summed over both channels; the display shows their average.
         const offset = 20 * Math.log10(this.displayScale) - 10 * Math.log10(2);
         const toDb = (power: number) =>
-            Math.round(Math.max(-140, 10 * Math.log10(Math.max(power, 1e-20)) + offset) * 10) / 10;
+            roundTo(Math.max(-140, 10 * Math.log10(Math.max(power, 1e-20)) + offset), 1);
         // Filled in place rather than spread together: this runs on the audio thread.
         const bins = this.displayBins;
-        const readings: number[] = [Math.round(reduction * 10) / 10];
+        const readings: number[] = [roundTo(reduction, 1)];
         for (let i = 0; i < bins.length; i++) {
             readings.push(toDb(this.power[bins[i]]));
         }
@@ -372,9 +372,9 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
         }
         for (let i = 0; i < bins.length; i++) {
             const gain = this.gains[bins[i]];
-            readings.push(Math.round(20 * Math.log10(Math.max(gain, 1e-4)) * 10) / 10);
+            readings.push(roundTo(20 * Math.log10(Math.max(gain, 1e-4)), 1));
         }
-        readings.push(Math.round(this.learnFrames * this.frameSeconds * 10) / 10);
+        readings.push(roundTo(this.learnFrames * this.frameSeconds, 1));
         if (this.learning && this.learnFrames > 0) {
             this.pushLearnedProfile(readings);
         }

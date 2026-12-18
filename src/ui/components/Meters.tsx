@@ -2,20 +2,20 @@ import { useRef, useState } from 'react';
 import type { NumberSpec } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
 import { drawHandleLine } from '../display/draw';
-import { skipHistory, useMissedFrames } from '../display/history';
+import { useHistory } from '../display/history';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
 import { css, uiFont } from '../graph';
 import { gainToDbValue } from '../format';
-import { useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
+import { clamp } from '../../dsp/util';
 
 const METER_MIN = -60;
 const METER_MAX = 6;
 const HOLD_FRAMES = 45;
 
 function meterY(db: number, height: number) {
-    const clamped = Math.min(METER_MAX, Math.max(METER_MIN, db));
+    const clamped = clamp(db, METER_MIN, METER_MAX);
     return height - ((clamped - METER_MIN) / (METER_MAX - METER_MIN)) * height;
 }
 
@@ -179,24 +179,11 @@ export function DynamicsHistory({
     /** Makes the threshold line draggable. */
     threshold?: { spec: NumberSpec; onChange: (value: number) => void; label?: string };
 }) {
-    const history = useRef({
-        levels: new Float32Array(HISTORY_LENGTH).fill(-120),
-        reductions: new Float32Array(HISTORY_LENGTH),
-        position: 0,
-    });
-    // Record every reading, even when several arrive between animation frames, and leave a gap
-    // for the frames missed meanwhile unless the effect runs on continuously.
-    const missedFrames = useMissedFrames();
-    useTelemetry(
-        (telemetry, frames) => {
-            const h = history.current;
-            h.position = skipHistory([h.levels, h.reductions], h.position, missedFrames(frames));
-            h.levels[h.position] = gainToDbValue(level(telemetry));
-            h.reductions[h.position] = reduction(telemetry);
-            h.position = (h.position + 1) % HISTORY_LENGTH;
-        },
-        { history: true },
-    );
+    // Record every reading, even when several arrive between animation frames.
+    const history = useHistory(HISTORY_LENGTH, { levels: -120, reductions: 0 }, (telemetry) => ({
+        levels: gainToDbValue(level(telemetry)),
+        reductions: reduction(telemetry),
+    }));
     // The scale may follow the threshold; it holds still while the line is dragged.
     const [heldRange, setHeldRange] = useState<number>();
     const scale = heldRange ?? range;
@@ -204,7 +191,7 @@ export function DynamicsHistory({
         if (!threshold || thresholdDb === undefined) {
             return undefined;
         }
-        const lineY = (-Math.max(-scale, Math.min(0, thresholdDb)) / scale) * point.height;
+        const lineY = (-clamp(thresholdDb, -scale, 0) / scale) * point.height;
         if (Math.abs(point.y - lineY) > LINE_GRAB) {
             return undefined;
         }
@@ -222,9 +209,10 @@ export function DynamicsHistory({
 
     const ref = useCanvas(
         ({ ctx, width, height }) => {
-            const h = history.current;
+            const { levels, reductions } = history.rings;
+            const at = (index: number) => history.at(index);
             const range = scale;
-            const toY = (db: number) => (-Math.max(-range, Math.min(0, db)) / range) * height;
+            const toY = (db: number) => (-clamp(db, -range, 0) / range) * height;
             ctx.strokeStyle = css('--grid');
             ctx.fillStyle = css('--grid-label');
             ctx.font = uiFont(10);
@@ -237,14 +225,13 @@ export function DynamicsHistory({
                 ctx.fillText(`${db}`, 4, y - 2);
             }
             const step = width / (HISTORY_LENGTH - 1);
-            const at = (index: number) => (h.position + index) % HISTORY_LENGTH;
             // A missed frame draws as no level and no reduction, and breaks the reduction line.
             const level = (index: number) => {
-                const value = h.levels[at(index)];
+                const value = levels[at(index)];
                 return Number.isNaN(value) ? -range : value;
             };
             const reduction = (index: number) => {
-                const value = h.reductions[at(index)];
+                const value = reductions[at(index)];
                 return Number.isNaN(value) ? 0 : value;
             };
             ctx.beginPath();
@@ -271,7 +258,7 @@ export function DynamicsHistory({
             ctx.beginPath();
             let drawing = false;
             for (let index = 0; index < HISTORY_LENGTH; index++) {
-                const value = h.reductions[at(index)];
+                const value = reductions[at(index)];
                 if (Number.isNaN(value)) {
                     drawing = false;
                     continue;
@@ -362,7 +349,7 @@ export function LoudnessBar({
                 shown.current = Math.max(momentary, shown.current - 0.6 * ticks);
             }
             const toX = (lufs: number) =>
-                ((Math.max(LOUDNESS_MIN, Math.min(LOUDNESS_MAX, lufs)) - LOUDNESS_MIN) /
+                ((clamp(lufs, LOUDNESS_MIN, LOUDNESS_MAX) - LOUDNESS_MIN) /
                     (LOUDNESS_MAX - LOUDNESS_MIN)) *
                 width;
             ctx.fillStyle = css('--meter-bg');

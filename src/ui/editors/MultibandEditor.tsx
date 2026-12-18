@@ -26,8 +26,8 @@ import {
     type BandNode,
 } from './bandDisplay';
 import { BandColor } from './BandColor';
-import { placeColor, placeTint, type EditorProps } from './types';
-import { signalOf } from '../telemetry';
+import { bindParams, placeColor, placeTint, type EditorProps } from './types';
+import { readingsOf, signalOf } from '../telemetry';
 
 const GR_RANGE = 18;
 
@@ -48,6 +48,7 @@ export function withBandCount(params: MultibandParams, count: number): Multiband
 
 export function MultibandEditor({ effect, setParams, color }: EditorProps<'multiband'>) {
     const p = effect.params;
+    const { bind } = bindParams(p, setParams);
     const [selected, setSelected] = useState(1);
     const shown = useRef<number[]>([]);
     const count = p.crossovers.length + 1;
@@ -98,7 +99,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
             const edges = bandEdges(p.crossovers, w);
             const soloed = p.bands.some((item) => item.solo);
             // The reduction of each band, then its output level in dB.
-            const meters = telemetry?.meters.effects[effect.id] ?? [];
+            const meters = readingsOf(telemetry, effect.id) ?? [];
             const readings = meters.slice(0, count);
             drawBandGlow(
                 ctx,
@@ -265,18 +266,8 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                     </div>
                 </ControlGroup>
                 <ControlGroup title="Global">
-                    <Knob
-                        spec={SPECS.kneeDb}
-                        value={p.kneeDb}
-                        onChange={(kneeDb) => setParams({ kneeDb })}
-                        color={color}
-                    />
-                    <Knob
-                        spec={SPECS.outputDb}
-                        value={p.outputDb}
-                        onChange={(outputDb) => setParams({ outputDb })}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                 </ControlGroup>
             </div>
         </div>

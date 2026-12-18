@@ -1,6 +1,7 @@
 import type { NumberSpec } from '../../shared/effects';
 import { toNormalized } from '../format';
 import { withAlpha } from '../graph';
+import { clamp } from '../../dsp/util';
 
 /**
  * Drawing of the controls on the displays: nodes with their rings, the dotted guides that run
@@ -20,7 +21,7 @@ type Point = [number, number];
  */
 export function ringTurn(spec: NumberSpec, value: number): number {
     if (spec.min >= 0) {
-        return Math.min(1, Math.max(0, toNormalized(spec, value)));
+        return clamp(toNormalized(spec, value), 0, 1);
     }
     if (value >= 0) {
         return spec.max > 0 ? Math.min(0.5, (value / spec.max) * 0.5) : 0;
@@ -75,7 +76,7 @@ export function drawRing(
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.stroke();
     if (Math.abs(turn) > 0.003) {
-        const sweep = Math.max(-1, Math.min(1, turn)) * Math.PI * 2;
+        const sweep = clamp(turn, -1, 1) * Math.PI * 2;
         ctx.strokeStyle = color;
         ctx.beginPath();
         ctx.arc(x, y, radius, -Math.PI / 2, -Math.PI / 2 + sweep, turn < 0);

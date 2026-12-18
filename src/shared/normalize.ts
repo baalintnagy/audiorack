@@ -73,17 +73,52 @@ function id(value: unknown): string {
     return typeof value === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(value) ? value : createId();
 }
 
+/** Reads one stored field, whatever it holds, as a valid value. */
+type Reader<V> = (value: unknown) => V;
+
+/** A number within `spec`'s range; `fallback`, or the spec's default, when it is not one. */
+function number(spec: SpecKey, fallback?: number): Reader<number> {
+    return (value) => num(value, spec, fallback);
+}
+
+/** A whole number within `spec`'s range. */
+function whole(spec: SpecKey): Reader<number> {
+    return (value) => Math.round(num(value, spec));
+}
+
+function flag(fallback: boolean): Reader<boolean> {
+    return (value) => bool(value, fallback);
+}
+
+function choice<T extends string | number>(options: readonly T[], fallback: T): Reader<T> {
+    return (value) => oneOf(value, options, fallback);
+}
+
+/** How each field of `P` is read: every field, in the order the result lists them. */
+type Schema<P> = { [K in keyof P]-?: Reader<P[K]> };
+
+/** Reads the fields of `schema` from a stored object, each with its own reader. */
+function readFields<P>(schema: Schema<P>): (raw: Loose) => P {
+    const readers = Object.entries(schema) as [string, Reader<unknown>][];
+    return (raw) => Object.fromEntries(readers.map(([key, read]) => [key, read(raw[key])])) as P;
+}
+
+/** The fields of an object with an optional accent color, apart from the color. */
+type Colorless<T> = Omit<T, 'color'>;
+
 function normalizeBand(raw: unknown): EqBand {
     const band = isObject(raw) ? raw : {};
     const base = defaultEqBand();
     return {
-        id: id(band.id),
-        enabled: bool(band.enabled, true),
-        type: oneOf(band.type, EQ_BAND_TYPES, base.type),
-        frequency: num(band.frequency, 'frequency'),
-        gainDb: num(band.gainDb, 'gainDb'),
-        q: num(band.q, 'q'),
-        slope: oneOf(band.slope, SLOPES, 24),
+        ...readFields<Colorless<EqBand>>({
+            id,
+            enabled: flag(true),
+            type: choice(EQ_BAND_TYPES, base.type),
+            frequency: number('frequency'),
+            gainDb: number('gainDb'),
+            q: number('q'),
+            slope: choice(SLOPES, 24),
+        })(band),
         ...accentColor(band.color),
     };
 }
@@ -92,14 +127,16 @@ function normalizeMultibandBand(raw: unknown): MultibandBand {
     const band = isObject(raw) ? raw : {};
     const base = defaultMultibandBand();
     return {
-        thresholdDb: num(band.thresholdDb, 'thresholdDb', base.thresholdDb),
-        ratio: num(band.ratio, 'ratio', base.ratio),
-        attackMs: num(band.attackMs, 'attackMs', base.attackMs),
-        releaseMs: num(band.releaseMs, 'releaseMs', base.releaseMs),
-        makeupDb: num(band.makeupDb, 'makeupDb', base.makeupDb),
-        solo: bool(band.solo, false),
-        bypass: bool(band.bypass, false),
-        mute: bool(band.mute, false),
+        ...readFields<Colorless<MultibandBand>>({
+            thresholdDb: number('thresholdDb', base.thresholdDb),
+            ratio: number('ratio', base.ratio),
+            attackMs: number('attackMs', base.attackMs),
+            releaseMs: number('releaseMs', base.releaseMs),
+            makeupDb: number('makeupDb', base.makeupDb),
+            solo: flag(false),
+            bypass: flag(false),
+            mute: flag(false),
+        })(band),
         ...accentColor(band.color),
     };
 }
@@ -108,15 +145,17 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
     const band = isObject(raw) ? raw : {};
     const base = defaultSaturatorBand();
     return {
-        style: oneOf(band.style, SATURATION_STYLES, base.style),
-        driveDb: num(band.driveDb, 'satDriveDb'),
-        dynamics: num(band.dynamics, 'satDynamics'),
-        tone: num(band.tone, 'satTone'),
-        mix: num(band.mix, 'mix'),
-        levelDb: num(band.levelDb, 'outputDb'),
-        solo: bool(band.solo, false),
-        mute: bool(band.mute, false),
-        bypass: bool(band.bypass, false),
+        ...readFields<Colorless<SaturatorBand>>({
+            style: choice(SATURATION_STYLES, base.style),
+            driveDb: number('satDriveDb'),
+            dynamics: number('satDynamics'),
+            tone: number('satTone'),
+            mix: number('mix'),
+            levelDb: number('outputDb'),
+            solo: flag(false),
+            mute: flag(false),
+            bypass: flag(false),
+        })(band),
         ...accentColor(band.color),
     };
 }
@@ -128,15 +167,17 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
 function normalizeDelayTap(raw: unknown, fallback: DelayTap, pingPong: boolean): DelayTap {
     const tap = isObject(raw) ? raw : {};
     return {
-        enabled: bool(tap.enabled, fallback.enabled),
-        timeMs: num(tap.timeMs, 'delayTimeMs', fallback.timeMs),
-        feedback: num(tap.feedback, 'feedback', fallback.feedback),
-        frequency: num(tap.frequency, 'frequency', fallback.frequency),
-        bandwidth: num(tap.bandwidth, 'bandwidth', fallback.bandwidth),
-        pan: num(tap.pan, 'pan', fallback.pan),
-        levelDb: num(tap.levelDb, 'branchGainDb', fallback.levelDb),
-        drift: num(tap.drift, 'tapDrift', fallback.drift),
-        pingPong: bool(tap.pingPong, pingPong),
+        ...readFields<Colorless<DelayTap>>({
+            enabled: flag(fallback.enabled),
+            timeMs: number('delayTimeMs', fallback.timeMs),
+            feedback: number('feedback', fallback.feedback),
+            frequency: number('frequency', fallback.frequency),
+            bandwidth: number('bandwidth', fallback.bandwidth),
+            pan: number('pan', fallback.pan),
+            levelDb: number('branchGainDb', fallback.levelDb),
+            drift: number('tapDrift', fallback.drift),
+            pingPong: flag(pingPong),
+        })(tap),
         ...accentColor(tap.color),
     };
 }
@@ -153,6 +194,22 @@ function noiseProfile(raw: unknown): number[] {
     return raw.map((value: number) => Math.round(Math.min(40, Math.max(-200, value)) * 10) / 10);
 }
 
+/** Sorted crossover frequencies, each within the crossover range. */
+function crossoverList(raw: unknown[]): number[] {
+    return raw.map((value) => num(value, 'crossover')).sort((a, b) => a - b);
+}
+
+const COMPRESSOR = defaultParams('compressor');
+
+const readSpectrogram = readFields<EffectParamsMap['spectrogram']>({
+    channel: choice(ANALYZER_CHANNELS, 'mono'),
+    fftSize: choice(FFT_SIZES, 4096),
+    tilt: number('tilt', 3),
+    floorDb: number('floorDb'),
+    ceilingDb: number('spectrogramCeilingDb'),
+    palette: choice(SPECTROGRAM_PALETTES, 'magma'),
+});
+
 const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
     eq: (raw) => {
         const bands = Array.isArray(raw.bands)
@@ -165,36 +222,31 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
             listen: bands.find((band) => band.id === raw.listen)?.id ?? '',
         };
     },
-    compressor: (raw) => {
-        const base = defaultParams('compressor');
-        return {
-            thresholdDb: num(raw.thresholdDb, 'thresholdDb', base.thresholdDb),
-            ratio: num(raw.ratio, 'ratio', base.ratio),
-            kneeDb: num(raw.kneeDb, 'kneeDb', base.kneeDb),
-            attackMs: num(raw.attackMs, 'attackMs', base.attackMs),
-            releaseMs: num(raw.releaseMs, 'releaseMs', base.releaseMs),
-            makeupDb: num(raw.makeupDb, 'makeupDb', base.makeupDb),
-            autoMakeup: bool(raw.autoMakeup, base.autoMakeup),
-            mix: num(raw.mix, 'mix'),
-            detection: oneOf(raw.detection, ['peak', 'rms'] as const, base.detection),
-            sidechainHpHz: num(raw.sidechainHpHz, 'sidechainHpHz'),
-        };
-    },
-    limiter: (raw) => ({
-        inputDb: num(raw.inputDb, 'inputDb'),
-        ceilingDb: num(raw.ceilingDb, 'ceilingDb'),
-        releaseMs: num(raw.releaseMs, 'limiterReleaseMs'),
-        lookaheadMs: num(raw.lookaheadMs, 'lookaheadMs'),
+    compressor: readFields({
+        thresholdDb: number('thresholdDb', COMPRESSOR.thresholdDb),
+        ratio: number('ratio', COMPRESSOR.ratio),
+        kneeDb: number('kneeDb', COMPRESSOR.kneeDb),
+        attackMs: number('attackMs', COMPRESSOR.attackMs),
+        releaseMs: number('releaseMs', COMPRESSOR.releaseMs),
+        makeupDb: number('makeupDb', COMPRESSOR.makeupDb),
+        autoMakeup: flag(COMPRESSOR.autoMakeup),
+        mix: number('mix'),
+        detection: choice(['peak', 'rms'] as const, COMPRESSOR.detection),
+        sidechainHpHz: number('sidechainHpHz'),
+    }),
+    limiter: readFields({
+        inputDb: number('inputDb'),
+        ceilingDb: number('ceilingDb'),
+        releaseMs: number('limiterReleaseMs'),
+        lookaheadMs: number('lookaheadMs'),
     }),
     multiband: (raw) => {
         const base = defaultParams('multiband');
-        const crossovers = (
+        const crossovers = crossoverList(
             Array.isArray(raw.crossovers) && raw.crossovers.length >= 1
                 ? raw.crossovers.slice(0, 3)
-                : base.crossovers
-        )
-            .map((value) => num(value, 'crossover'))
-            .sort((a, b) => a - b);
+                : base.crossovers,
+        );
         const rawBands = Array.isArray(raw.bands) ? raw.bands : [];
         return {
             crossovers,
@@ -206,10 +258,9 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         };
     },
     saturator: (raw) => {
-        const crossovers = (Array.isArray(raw.crossovers) ? raw.crossovers : [])
-            .slice(0, MAX_SATURATOR_BANDS - 1)
-            .map((value) => num(value, 'crossover'))
-            .sort((a, b) => a - b);
+        const crossovers = crossoverList(
+            (Array.isArray(raw.crossovers) ? raw.crossovers : []).slice(0, MAX_SATURATOR_BANDS - 1),
+        );
         const rawBands = Array.isArray(raw.bands) ? raw.bands : [];
         return {
             crossovers,
@@ -221,122 +272,116 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
             outputDb: num(raw.outputDb, 'outputDb'),
         };
     },
-    gate: (raw) => ({
-        thresholdDb: num(raw.thresholdDb, 'gateThresholdDb'),
-        rangeDb: num(raw.rangeDb, 'gateRangeDb'),
-        attackMs: num(raw.attackMs, 'gateAttackMs'),
-        holdMs: num(raw.holdMs, 'holdMs'),
-        releaseMs: num(raw.releaseMs, 'gateReleaseMs'),
-        hysteresisDb: num(raw.hysteresisDb, 'hysteresisDb'),
-        sidechainHpHz: num(raw.sidechainHpHz, 'sidechainHpHz'),
+    gate: readFields({
+        thresholdDb: number('gateThresholdDb'),
+        rangeDb: number('gateRangeDb'),
+        attackMs: number('gateAttackMs'),
+        holdMs: number('holdMs'),
+        releaseMs: number('gateReleaseMs'),
+        hysteresisDb: number('hysteresisDb'),
+        sidechainHpHz: number('sidechainHpHz'),
     }),
-    filter: (raw) => ({
-        mode: oneOf(raw.mode, FILTER_MODES, 'lowpass'),
-        cutoff: num(raw.cutoff, 'cutoff'),
-        q: num(raw.q, 'filterQ'),
-        slope: oneOf(raw.slope, SLOPES, 24),
-        driveDb: num(raw.driveDb, 'driveDb'),
-        lfoRate: num(raw.lfoRate, 'lfoRate'),
-        lfoDepth: num(raw.lfoDepth, 'lfoDepth'),
-        lfoShape: oneOf(raw.lfoShape, ['sine', 'triangle'] as const, 'sine'),
-        mix: num(raw.mix, 'mix'),
+    filter: readFields({
+        mode: choice(FILTER_MODES, 'lowpass'),
+        cutoff: number('cutoff'),
+        q: number('filterQ'),
+        slope: choice(SLOPES, 24),
+        driveDb: number('driveDb'),
+        lfoRate: number('lfoRate'),
+        lfoDepth: number('lfoDepth'),
+        lfoShape: choice(['sine', 'triangle'] as const, 'sine'),
+        mix: number('mix'),
     }),
-    deesser: (raw) => ({
-        frequency: num(raw.frequency, 'deessFrequency'),
-        thresholdDb: num(raw.thresholdDb, 'deessThresholdDb'),
-        rangeDb: num(raw.rangeDb, 'rangeDb'),
-        releaseMs: num(raw.releaseMs, 'deessReleaseMs'),
-        mode: oneOf(raw.mode, ['split', 'wide'] as const, 'split'),
-        listen: bool(raw.listen, false),
+    deesser: readFields({
+        frequency: number('deessFrequency'),
+        thresholdDb: number('deessThresholdDb'),
+        rangeDb: number('rangeDb'),
+        releaseMs: number('deessReleaseMs'),
+        mode: choice(['split', 'wide'] as const, 'split'),
+        listen: flag(false),
     }),
-    denoiser: (raw) => ({
-        reductionDb: num(raw.reductionDb, 'denoiseReductionDb'),
-        thresholdDb: num(raw.thresholdDb, 'denoiseThresholdDb'),
-        smoothing: num(raw.smoothing, 'denoiseSmoothing'),
-        mode: oneOf(raw.mode, ['adaptive', 'profile'] as const, 'adaptive'),
-        freeze: bool(raw.freeze, false),
-        listen: bool(raw.listen, false),
-        learning: bool(raw.learning, false),
-        profile: noiseProfile(raw.profile),
+    denoiser: readFields({
+        reductionDb: number('denoiseReductionDb'),
+        thresholdDb: number('denoiseThresholdDb'),
+        smoothing: number('denoiseSmoothing'),
+        mode: choice(['adaptive', 'profile'] as const, 'adaptive'),
+        freeze: flag(false),
+        listen: flag(false),
+        learning: flag(false),
+        profile: noiseProfile,
     }),
-    transient: (raw) => ({
-        attack: num(raw.attack, 'transientAttack'),
-        sustain: num(raw.sustain, 'transientSustain'),
-        speedMs: num(raw.speedMs, 'transientSpeedMs'),
-        releaseMs: num(raw.releaseMs, 'transientReleaseMs'),
-        focusHz: num(raw.focusHz, 'transientFocusHz'),
-        outputDb: num(raw.outputDb, 'outputDb'),
-        mix: num(raw.mix, 'mix'),
-        clip: bool(raw.clip, false),
+    transient: readFields({
+        attack: number('transientAttack'),
+        sustain: number('transientSustain'),
+        speedMs: number('transientSpeedMs'),
+        releaseMs: number('transientReleaseMs'),
+        focusHz: number('transientFocusHz'),
+        outputDb: number('outputDb'),
+        mix: number('mix'),
+        clip: flag(false),
     }),
-    leveler: (raw) => ({
-        targetLufs: num(raw.targetLufs, 'levelerTargetLufs'),
-        fast: bool(raw.fast, false),
-        responseS: num(raw.responseS, 'levelerResponse'),
-        fastResponseMs: num(raw.fastResponseMs, 'levelerFastResponse'),
-        maxBoostDb: num(raw.maxBoostDb, 'maxBoostDb'),
-        maxCutDb: num(raw.maxCutDb, 'maxCutDb'),
-        gateLufs: num(raw.gateLufs, 'levelerGateLufs'),
+    leveler: readFields({
+        targetLufs: number('levelerTargetLufs'),
+        fast: flag(false),
+        responseS: number('levelerResponse'),
+        fastResponseMs: number('levelerFastResponse'),
+        maxBoostDb: number('maxBoostDb'),
+        maxCutDb: number('maxCutDb'),
+        gateLufs: number('levelerGateLufs'),
     }),
-    utility: (raw) => ({
-        gainDb: num(raw.gainDb, 'utilityGainDb'),
-        pan: num(raw.pan, 'pan'),
-        width: num(raw.width, 'width'),
-        invertLeft: bool(raw.invertLeft, false),
-        invertRight: bool(raw.invertRight, false),
-        mute: bool(raw.mute, false),
+    utility: readFields({
+        gainDb: number('utilityGainDb'),
+        pan: number('pan'),
+        width: number('width'),
+        invertLeft: flag(false),
+        invertRight: flag(false),
+        mute: flag(false),
     }),
-    bassboost: (raw) => ({
-        boostDb: num(raw.boostDb, 'boostDb'),
-        frequency: num(raw.frequency, 'bassFrequency'),
-        harmonics: num(raw.harmonics, 'harmonics'),
-        tighten: bool(raw.tighten, true),
-        monoBass: bool(raw.monoBass, false),
-        outputDb: num(raw.outputDb, 'outputDb'),
+    bassboost: readFields({
+        boostDb: number('boostDb'),
+        frequency: number('bassFrequency'),
+        harmonics: number('harmonics'),
+        tighten: flag(true),
+        monoBass: flag(false),
+        outputDb: number('outputDb'),
     }),
-    spectrum: (raw) => ({
-        channel: oneOf(raw.channel, ANALYZER_CHANNELS, 'mono'),
-        fftSize: oneOf(raw.fftSize, FFT_SIZES, 4096),
-        tilt: num(raw.tilt, 'tilt'),
-        rangeDb: num(raw.rangeDb, 'analyzerRange'),
-        smoothing: num(raw.smoothing, 'smoothing'),
-        peakHold: bool(raw.peakHold, true),
-        scale: oneOf(raw.scale, SPECTRUM_SCALES, 'log'),
+    spectrum: readFields({
+        channel: choice(ANALYZER_CHANNELS, 'mono'),
+        fftSize: choice(FFT_SIZES, 4096),
+        tilt: number('tilt'),
+        rangeDb: number('analyzerRange'),
+        smoothing: number('smoothing'),
+        peakHold: flag(true),
+        scale: choice(SPECTRUM_SCALES, 'log'),
     }),
+    // The ceiling stays at least 12 dB above the floor.
     spectrogram: (raw) => {
-        const floorDb = num(raw.floorDb, 'floorDb');
-        return {
-            channel: oneOf(raw.channel, ANALYZER_CHANNELS, 'mono'),
-            fftSize: oneOf(raw.fftSize, FFT_SIZES, 4096),
-            tilt: num(raw.tilt, 'tilt', 3),
-            floorDb,
-            ceilingDb: Math.max(num(raw.ceilingDb, 'spectrogramCeilingDb'), floorDb + 12),
-            palette: oneOf(raw.palette, SPECTROGRAM_PALETTES, 'magma'),
-        };
+        const params = readSpectrogram(raw);
+        return { ...params, ceilingDb: Math.max(params.ceilingDb, params.floorDb + 12) };
     },
-    stereo: (raw) => ({
-        display: oneOf(raw.display, ['lines', 'dots'] as const, 'dots'),
-        persistence: num(raw.persistence, 'persistence'),
-        autoGain: bool(raw.autoGain, true),
+    stereo: readFields({
+        display: choice(['lines', 'dots'] as const, 'dots'),
+        persistence: number('persistence'),
+        autoGain: flag(true),
     }),
-    loudness: (raw) => ({
-        targetLufs: num(raw.targetLufs, 'targetLufs'),
-        resets: Math.round(num(raw.resets, 'resets')),
+    loudness: readFields({
+        targetLufs: number('targetLufs'),
+        resets: whole('resets'),
     }),
-    reverb: (raw) => ({
-        predelayMs: num(raw.predelayMs, 'reverbPredelayMs'),
-        size: num(raw.size, 'reverbSize'),
-        decayS: num(raw.decayS, 'reverbDecayS'),
-        dampingHz: num(raw.dampingHz, 'reverbDampingHz'),
-        bassRatio: num(raw.bassRatio, 'reverbBass'),
-        diffusion: num(raw.diffusion, 'diffusion'),
-        modulation: num(raw.modulation, 'modulation'),
-        early: num(raw.early, 'early'),
-        width: num(raw.width, 'width'),
-        lowCutHz: num(raw.lowCutHz, 'wetLowCut'),
-        highCutHz: num(raw.highCutHz, 'wetHighCut'),
-        freeze: bool(raw.freeze, false),
-        mix: num(raw.mix, 'wetMix'),
+    reverb: readFields({
+        predelayMs: number('reverbPredelayMs'),
+        size: number('reverbSize'),
+        decayS: number('reverbDecayS'),
+        dampingHz: number('reverbDampingHz'),
+        bassRatio: number('reverbBass'),
+        diffusion: number('diffusion'),
+        modulation: number('modulation'),
+        early: number('early'),
+        width: number('width'),
+        lowCutHz: number('wetLowCut'),
+        highCutHz: number('wetHighCut'),
+        freeze: flag(false),
+        mix: number('wetMix'),
     }),
     delay: (raw) => {
         const base = defaultParams('delay');
@@ -353,65 +398,65 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
             mix: num(raw.mix, 'wetMix'),
         };
     },
-    chorus: (raw) => ({
-        voices: oneOf(raw.voices, CHORUS_VOICES, 2),
-        rate: num(raw.rate, 'chorusRate'),
-        depth: num(raw.depth, 'chorusDepth'),
-        delayMs: num(raw.delayMs, 'chorusDelayMs'),
-        feedback: num(raw.feedback, 'signedFeedback'),
-        spread: num(raw.spread, 'spread'),
-        highCutHz: num(raw.highCutHz, 'wetHighCut'),
-        mix: num(raw.mix, 'blendMix'),
+    chorus: readFields({
+        voices: choice(CHORUS_VOICES, 2),
+        rate: number('chorusRate'),
+        depth: number('chorusDepth'),
+        delayMs: number('chorusDelayMs'),
+        feedback: number('signedFeedback'),
+        spread: number('spread'),
+        highCutHz: number('wetHighCut'),
+        mix: number('blendMix'),
     }),
-    phaser: (raw) => ({
-        mode: oneOf(raw.mode, ['phaser', 'flanger'] as const, 'phaser'),
-        rate: num(raw.rate, 'phaserRate'),
-        depth: num(raw.depth, 'sweepDepth'),
-        feedback: num(raw.feedback, 'phaserFeedback'),
-        stereo: num(raw.stereo, 'stereoPhase'),
-        stages: oneOf(raw.stages, PHASER_STAGES, 6),
-        frequency: num(raw.frequency, 'phaserFrequency'),
-        delayMs: num(raw.delayMs, 'flangerDelayMs'),
-        lfoShape: oneOf(raw.lfoShape, ['sine', 'triangle'] as const, 'sine'),
-        mix: num(raw.mix, 'blendMix'),
+    phaser: readFields({
+        mode: choice(['phaser', 'flanger'] as const, 'phaser'),
+        rate: number('phaserRate'),
+        depth: number('sweepDepth'),
+        feedback: number('phaserFeedback'),
+        stereo: number('stereoPhase'),
+        stages: choice(PHASER_STAGES, 6),
+        frequency: number('phaserFrequency'),
+        delayMs: number('flangerDelayMs'),
+        lfoShape: choice(['sine', 'triangle'] as const, 'sine'),
+        mix: number('blendMix'),
     }),
-    pitch: (raw) => ({
-        mode: oneOf(raw.mode, ['pitch', 'frequency'] as const, 'pitch'),
-        semitones: Math.round(num(raw.semitones, 'semitones')),
-        cents: Math.round(num(raw.cents, 'cents')),
-        shiftHz: num(raw.shiftHz, 'shiftHz'),
-        windowMs: num(raw.windowMs, 'windowMs'),
-        feedback: num(raw.feedback, 'pitchFeedback'),
-        spread: num(raw.spread, 'pitchSpread'),
-        mix: num(raw.mix, 'blendMix'),
+    pitch: readFields({
+        mode: choice(['pitch', 'frequency'] as const, 'pitch'),
+        semitones: whole('semitones'),
+        cents: whole('cents'),
+        shiftHz: number('shiftHz'),
+        windowMs: number('windowMs'),
+        feedback: number('pitchFeedback'),
+        spread: number('pitchSpread'),
+        mix: number('blendMix'),
     }),
-    distortion: (raw) => ({
-        style: oneOf(raw.style, DISTORTION_STYLES, 'overdrive'),
-        driveDb: num(raw.driveDb, 'distDriveDb'),
-        bias: num(raw.bias, 'bias'),
-        toneHz: num(raw.toneHz, 'distToneHz'),
-        lowCutHz: num(raw.lowCutHz, 'distLowCutHz'),
-        bits: num(raw.bits, 'bits'),
-        downsample: num(raw.downsample, 'downsample'),
-        oversampling: oneOf(raw.oversampling, OVERSAMPLING_FACTORS, 2),
-        mix: num(raw.mix, 'mix'),
-        outputDb: num(raw.outputDb, 'outputDb'),
+    distortion: readFields({
+        style: choice(DISTORTION_STYLES, 'overdrive'),
+        driveDb: number('distDriveDb'),
+        bias: number('bias'),
+        toneHz: number('distToneHz'),
+        lowCutHz: number('distLowCutHz'),
+        bits: number('bits'),
+        downsample: number('downsample'),
+        oversampling: choice(OVERSAMPLING_FACTORS, 2),
+        mix: number('mix'),
+        outputDb: number('outputDb'),
     }),
-    vinyl: (raw) => ({
-        mode: oneOf(raw.mode, ['vinyl', 'tape'] as const, 'vinyl'),
-        wow: num(raw.wow, 'wow'),
-        wowRate: num(raw.wowRate, 'wowRate'),
-        flutter: num(raw.flutter, 'flutter'),
-        flutterRate: num(raw.flutterRate, 'flutterRate'),
-        warp: num(raw.warp, 'warp'),
-        warpRate: num(raw.warpRate, 'warpRate'),
-        saturation: num(raw.saturation, 'saturation'),
-        noise: num(raw.noise, 'noise'),
-        crackle: num(raw.crackle, 'crackle'),
-        dropoutRate: num(raw.dropoutRate, 'dropoutRate'),
-        age: num(raw.age, 'age'),
-        width: num(raw.width, 'width'),
-        mix: num(raw.mix, 'mix'),
+    vinyl: readFields({
+        mode: choice(['vinyl', 'tape'] as const, 'vinyl'),
+        wow: number('wow'),
+        wowRate: number('wowRate'),
+        flutter: number('flutter'),
+        flutterRate: number('flutterRate'),
+        warp: number('warp'),
+        warpRate: number('warpRate'),
+        saturation: number('saturation'),
+        noise: number('noise'),
+        crackle: number('crackle'),
+        dropoutRate: number('dropoutRate'),
+        age: number('age'),
+        width: number('width'),
+        mix: number('mix'),
     }),
 };
 

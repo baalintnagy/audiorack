@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { countEffects } from '../../shared/chain';
 import type { RackState } from '../../shared/effects';
 import { MAX_CHAIN_LENGTH } from '../../shared/normalize';
-import type { RackScope } from '../../shared/storage';
+import type { RackScope, WindowLayout } from '../../shared/storage';
 import type { Backend, BackendStatus } from '../backend';
 import { shortTabTitle, turnOnOff } from '../format';
 import type { RackActions } from '../useRack';
@@ -18,6 +18,8 @@ import {
     ResetOrderIcon,
     Segmented,
     SidePanelIcon,
+    SideBySideIcon,
+    StackedPanelsIcon,
     Toggle,
 } from './Controls';
 import { PresetMenu } from './PresetMenu';
@@ -120,6 +122,7 @@ function CaptureButton({
                 void run(() => (status.active ? backend.stop() : backend.start()));
             }}
             title={`${status.active ? 'Stop processing' : 'Process the audio of this tab'}${status.label ? `: ${status.label}` : ''}`}
+            data-info={backend.kind === 'local' ? 'captureDemo' : 'capture'}
         >
             <PowerIcon />
             <span className="capture-text">
@@ -148,6 +151,7 @@ function ScopeSwitch({
         <div className="scope-switch">
             <Segmented
                 value={scope}
+                info="scope"
                 options={[
                     {
                         value: 'tab',
@@ -176,6 +180,7 @@ function AudioFileButton({ backend, run }: { backend: Backend; run: RunAction })
             <IconButton
                 className="header-load"
                 label="Play an audio file"
+                info="audioFile"
                 onClick={() => fileInput.current?.click()}
             >
                 <AudioFileIcon />
@@ -211,10 +216,11 @@ function StackButtons({ stack, busy }: { stack: StackTransfer; busy: boolean }) 
             <IconButton
                 className="header-window"
                 label="Copy the stack"
+                info="copyStack"
                 hint={
                     stack.done === 'copy'
                         ? 'Copied'
-                        : 'Copy the stack\nThe effects with their settings and on/off, the side panel pins and whether this tab is processing'
+                        : 'Copy the stack\nThe effects with their settings and on/off, the panel pins and whether this tab is processing'
                 }
                 onClick={stack.copy}
             >
@@ -223,11 +229,12 @@ function StackButtons({ stack, busy }: { stack: StackTransfer; busy: boolean }) 
             <IconButton
                 className="header-window"
                 label="Paste the copied stack"
+                info="pasteStack"
                 hint={
                     stack.done === 'paste'
                         ? 'Pasted'
                         : stack.available
-                          ? 'Paste the copied stack\nReplaces this rack, its side panel pins and whether this tab is processing'
+                          ? 'Paste the copied stack\nReplaces this rack, its panel pins and whether this tab is processing'
                           : 'Nothing copied yet: copy a stack here or in another tab first'
                 }
                 disabled={!stack.available || busy}
@@ -239,16 +246,42 @@ function StackButtons({ stack, busy }: { stack: StackTransfer; busy: boolean }) 
     );
 }
 
-/** Where a rack window is shown. */
+/** Where a rack window is shown, and how it lays out its panels. */
 interface WindowKind {
     isPopup: boolean;
     isSidePanel: boolean;
+    /** How the panels are laid out; always stacked in the side panel. */
+    layout: WindowLayout;
+    /** The layouts besides one panel at a time that this window can switch to. */
+    layouts: readonly Exclude<WindowLayout, 'single'>[];
+    /** Switches to a layout, or back to one panel at a time for the one already shown. */
+    onLayout: (layout: WindowLayout) => void;
 }
 
-/** Moving the rack between the side panel and a window, and resetting the panel order. */
+/** The button of each layout a window can switch to, as `layouts` lists them. */
+const LAYOUT_BUTTONS = {
+    stacked: {
+        icon: <StackedPanelsIcon />,
+        label: 'Stack the pinned panels',
+        hint: 'Stack the pinned panels\nAll pinned panels one below another, as in the side panel',
+    },
+    row: {
+        icon: <SideBySideIcon />,
+        label: 'Set the pinned panels side by side',
+        hint: 'Set the pinned panels side by side\nAll pinned panels in a row that scrolls sideways',
+    },
+};
+
+/** The hint of a layout button while its layout is shown. */
+const BACK_TO_SINGLE = 'Show one panel at a time\nThe panel of the item picked in the chain';
+
+/**
+ * Moving the rack between the side panel and a window, laying out its panels outside the side
+ * panel, and resetting the panel order.
+ */
 function WindowButtons({
     backend,
-    window: { isPopup, isSidePanel },
+    window: { isPopup, isSidePanel, layout, layouts, onLayout },
     customOrder,
     onResetOrder,
 }: {
@@ -258,6 +291,7 @@ function WindowButtons({
     onResetOrder: () => void;
 }) {
     const shown =
+        layouts.length > 0 ||
         (!isSidePanel && backend.dockToSidePanel !== undefined) ||
         customOrder ||
         ((isPopup || isSidePanel) && backend.popOut !== undefined);
@@ -268,10 +302,24 @@ function WindowButtons({
         <>
             <div className="header-separator" aria-hidden="true" />
             <div className="header-actions">
+                {layouts.map((option) => (
+                    <IconButton
+                        key={option}
+                        className="header-window"
+                        label={LAYOUT_BUTTONS[option].label}
+                        hint={layout === option ? BACK_TO_SINGLE : LAYOUT_BUTTONS[option].hint}
+                        info={option === 'row' ? 'layoutRow' : 'layoutStacked'}
+                        pressed={layout === option}
+                        onClick={() => onLayout(option)}
+                    >
+                        {LAYOUT_BUTTONS[option].icon}
+                    </IconButton>
+                ))}
                 {!isSidePanel && backend.dockToSidePanel && (
                     <IconButton
                         className="header-window"
                         label="Dock in the side panel"
+                        info="dock"
                         onClick={() => backend.dockToSidePanel?.()}
                     >
                         <SidePanelIcon />
@@ -281,6 +329,7 @@ function WindowButtons({
                     <IconButton
                         className="header-window"
                         label="Reset the panel order to the chain order"
+                        info="resetOrder"
                         onClick={onResetOrder}
                     >
                         <ResetOrderIcon />
@@ -290,6 +339,7 @@ function WindowButtons({
                     <IconButton
                         className="header-window"
                         label="Open in a larger window"
+                        info="popOutWindow"
                         onClick={() => void backend.popOut?.()}
                     >
                         <PopOutIcon />
@@ -300,7 +350,7 @@ function WindowButtons({
     );
 }
 
-/** The side panel pins and panel order of the tab, which presets save and restore. */
+/** The panel pins and panel order of the tab, which presets save and restore. */
 export interface PanelLayout {
     pins: string[];
     order: string[];
@@ -386,6 +436,7 @@ export function RackHeader({
                     active={rack.bypass}
                     onChange={(bypass) => actions.update((previous) => ({ ...previous, bypass }))}
                     color="#ff5e7a"
+                    info="bypassAll"
                     title={`${turnOnOff('Bypass', rack.bypass)}\nBypass the whole rack to compare with the unprocessed signal`}
                 >
                     <PowerIcon />

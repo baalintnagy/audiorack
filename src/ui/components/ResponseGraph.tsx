@@ -8,6 +8,7 @@ import {
     type NodeLayout,
 } from '../display/node';
 import { useCanvasDrag } from '../display/pointer';
+import { EFFECT_DISPLAY } from '../hints/info';
 import {
     dbToY,
     drawGrid,
@@ -75,9 +76,11 @@ export function ResponseGraph({
     color,
     range = 24,
     node,
+    underlay,
     overlay,
     deps,
     title,
+    info = EFFECT_DISPLAY,
 }: {
     /** The effect whose own spectra are drawn behind the curve. */
     effectId: string;
@@ -85,9 +88,14 @@ export function ResponseGraph({
     color: string;
     range?: number;
     node?: GraphNode;
+    /** Draws over the spectra, under the response curve. */
+    underlay?: (frame: CanvasFrame) => void;
+    /** Draws over the response curve, under the handle. */
     overlay?: (frame: CanvasFrame) => void;
     deps: unknown[];
     title?: string;
+    /** The story its hint tells: the effect's display, unless it is a side graph. */
+    info?: string;
 }) {
     const store = useTelemetryStore();
     const frequenciesFor = useMemo(() => {
@@ -123,6 +131,7 @@ export function ResponseGraph({
             const toY = (db: number) => dbToY(db, height, range);
             drawGrid(ctx, width, height, { dbRange: range, dbStep: range / 4 });
             drawSignalSpectra(ctx, signalOf(telemetry, effectId), width, height);
+            underlay?.(frame);
             const frequencies = frequenciesFor(width);
             const coefficients = sections(sampleRate);
             const response = Float32Array.from(frequencies, (frequency) =>
@@ -154,6 +163,7 @@ export function ResponseGraph({
             ref={ref}
             className={`display-canvas ${node ? 'interactive' : ''}`}
             title={title}
+            data-info={info}
             {...pointer}
         />
     );

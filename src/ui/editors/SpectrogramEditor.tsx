@@ -251,6 +251,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
         <div className="editor analyzer-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas spectrogram-canvas"
                     onPointerMove={(event: PointerEvent<HTMLCanvasElement>) =>
@@ -263,6 +264,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                 <ControlGroup title="Source">
                     <div className="stack">
                         <Segmented
+                            info="channel"
                             label="Channel"
                             {...bind('channel')}
                             options={ANALYZER_CHANNELS.map((value) => ({
@@ -272,6 +274,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                             color={color}
                         />
                         <Segmented
+                            info="resolution"
                             label="Resolution"
                             {...bind('fftSize')}
                             options={FFT_SIZES.map((value) => ({
@@ -304,6 +307,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                 <ControlGroup title="Colors">
                     <div className="stack">
                         <Segmented
+                            info="palette"
                             {...bind('palette')}
                             options={SPECTROGRAM_PALETTES.map((value) => ({
                                 value,

@@ -131,7 +131,8 @@ html.side-panel .header-row {
     }
 }
 
-html.side-panel .main {
+html.side-panel .main,
+.main.stacked {
     overflow-y: auto;
     scrollbar-width: thin;
 }
@@ -151,10 +152,11 @@ html.side-panel .control-group-body {
 }
 
 /*
- * Pinned items stack below the selected one and the rack scrolls under the chain strip. Panels
- * take their natural height, so displays get a fixed one.
+ * Pinned items stack below the selected one and the rack scrolls under the chain strip, in the
+ * side panel and in windows switched to it. Panels take their natural height, so displays get a
+ * fixed one.
  */
-html.side-panel .main.stacked .chain-frame {
+.main.stacked .chain-frame {
     position: sticky;
     top: -10px;
     z-index: 4;
@@ -163,33 +165,73 @@ html.side-panel .main.stacked .chain-frame {
     background: var(--bg);
 }
 
-html.side-panel .main.stacked .panel {
+.main.stacked .panel {
     flex: none;
     scroll-margin-top: calc(var(--chain-height, 0px) + 10px);
 }
 
-html.side-panel .main.stacked .display {
+.main.stacked .display {
     flex: none;
     height: 200px;
 }
 
 /* Room for all of the loudness readings. */
-html.side-panel .main.stacked .loudness-editor .display {
+.main.stacked .loudness-editor .display {
     height: 250px;
 }
 
 /* Room for the stereo views above their meters. */
-html.side-panel .main.stacked .stereo-editor .display {
+.main.stacked .stereo-editor .display {
     height: 300px;
 }
 
-html.side-panel .main.stacked .mixer {
+.main.stacked .mixer {
     flex: none;
     height: 360px;
 }
 
-html.side-panel .main.stacked .panel.selected {
+.main.stacked .panel.selected {
     border-color: color-mix(in srgb, var(--effect-color) 60%, var(--border));
+}
+
+/*
+ * A window of its own can set the pinned panels side by side instead: each as tall as the
+ * window, as when one panel is shown, in a row that scrolls sideways under the chain strip.
+ */
+.panel-row {
+    display: flex;
+    flex: 1;
+    gap: 10px;
+    min-height: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.panel-row .panel {
+    flex: 0 0 620px;
+}
+
+/* Controls wrap within a panel's width, and a panel taller than the window scrolls. */
+.panel-row .control-row,
+.panel-row .control-group-body {
+    flex-wrap: wrap;
+}
+
+.panel-row .editor {
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.panel-row .panel.drop-before {
+    box-shadow:
+        -5px 0 0 -2px var(--accent),
+        var(--shadow);
+}
+
+.panel-row .panel.drop-after {
+    box-shadow:
+        5px 0 0 -2px var(--accent),
+        var(--shadow);
 }
 
 /* The buttons at the end of a panel header, spaced like the preset buttons. */
@@ -217,24 +259,24 @@ html.side-panel .main.stacked .panel.selected {
     color: var(--text-dim);
 }
 
-html.side-panel .main.stacked .panel.drop-before {
+.main.stacked .panel.drop-before {
     box-shadow:
         0 -5px 0 -2px var(--accent),
         var(--shadow);
 }
 
-html.side-panel .main.stacked .panel.drop-after {
+.main.stacked .panel.drop-after {
     box-shadow:
         0 5px 0 -2px var(--accent),
         var(--shadow);
 }
 
 /* While a panel is dragged, every panel shrinks to its header, so all of them fit in view. */
-html.side-panel .main.reordering .panel > :not(.panel-header) {
+.main.reordering .panel > :not(.panel-header) {
     display: none;
 }
 
-html.side-panel .main.reordering .panel-header {
+.main.reordering .panel-header {
     border-bottom: none;
 }
 
@@ -2957,4 +2999,137 @@ button:disabled {
     .transient-editor .control-note {
         display: none;
     }
+}
+
+/* The styled hint that replaces the browser's tooltips, with its story opening below. */
+.hint {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    max-width: min(340px, calc(100vw - 12px));
+    padding: 7px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: #1a1e26;
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.45;
+    animation: hint-in 120ms ease-out;
+}
+
+.hint.expanded {
+    max-width: min(390px, calc(100vw - 12px));
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+}
+
+@keyframes hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+}
+
+.hint-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.hint-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 0;
+    white-space: pre-line;
+}
+
+.hint-body {
+    color: var(--text-dim);
+}
+
+.hint-button,
+.hint-demo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+}
+
+/*
+ * Styled like the add-effect button: blue while the story is closed, the accent color once it is
+ * open.
+ */
+.hint-button {
+    --hint-button-color: #4fb3ff;
+    width: 28px;
+    height: 28px;
+    margin-left: -5px;
+    padding: 0;
+    border-color: color-mix(in srgb, var(--hint-button-color) 45%, var(--border));
+    background: color-mix(in srgb, var(--hint-button-color) 12%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--hint-button-color) 22%, transparent);
+    color: var(--hint-button-color);
+    transition:
+        color 0.12s ease,
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.hint-button.on {
+    --hint-button-color: var(--accent);
+}
+
+.hint-button:hover {
+    border-color: var(--hint-button-color);
+    background: color-mix(in srgb, var(--hint-button-color) 20%, transparent);
+    box-shadow: 0 0 25px color-mix(in srgb, var(--hint-button-color) 94%, transparent);
+}
+
+.hint-more {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 8px 4px 2px 0;
+    border-top: 1px solid var(--border);
+    animation: hint-in 140ms ease-out;
+}
+
+.hint-more p {
+    flex: 1;
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.hint-demo {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 54px;
+    padding: 7px 5px;
+    border-color: var(--border-strong);
+    font-size: 11px;
+}
+
+.hint-demo:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.hint-soon {
+    color: var(--text-faint);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
 }

@@ -145,6 +145,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
         <div className="editor phaser-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
                     title="The response where the LFO is now, the right channel thin · drag the node sideways for the sweep's center, up for feedback · its ring or the wheel for depth"
@@ -155,6 +156,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                 <ControlGroup title="Mode">
                     <div className="stack">
                         <Segmented
+                            info="mode"
                             {...bind('mode')}
                             label="Mode"
                             options={[
@@ -169,6 +171,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                         />
                         {flanger ? (
                             <Segmented
+                                info="lfoShape"
                                 {...bind('lfoShape')}
                                 label="LFO"
                                 options={[
@@ -179,6 +182,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                             />
                         ) : (
                             <Segmented
+                                info="stages"
                                 {...bind('stages')}
                                 label="Stages"
                                 options={PHASER_STAGES.map((value) => ({
@@ -204,6 +208,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                     {!flanger && (
                         <div className="stack">
                             <Segmented
+                                info="lfoShape"
                                 {...bind('lfoShape')}
                                 options={[
                                     { value: 'sine', label: 'Sine' },

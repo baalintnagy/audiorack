@@ -237,6 +237,7 @@ function TransferCurve({
     );
     return (
         <canvas
+            data-info="transfer"
             ref={ref}
             className="transfer-canvas"
             title={
@@ -285,6 +286,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                     <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />
                     <div className="stack">
                         <Segmented
+                            info="detection"
                             {...bind('detection')}
                             options={[
                                 { value: 'peak', label: 'Peak' },
@@ -305,6 +307,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                     <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                     <div className="stack">
                         <Toggle
+                            info="autoMakeup"
                             {...bindToggle('autoMakeup')}
                             color={color}
                             title="Automatically compensate part of the gain reduction"

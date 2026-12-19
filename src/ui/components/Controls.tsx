@@ -3,11 +3,12 @@ import type { ButtonHTMLAttributes, ReactNode } from 'react';
 /**
  * A button that shows only an icon. Its `label` names it for screen readers and is also its
  * tooltip, unless a longer `hint` is given. With `pressed` it is an on/off button: the `on` class
- * shows the state and `aria-pressed` tells it.
+ * shows the state and `aria-pressed` tells it. `info` names the longer story its hint can tell.
  */
 export function IconButton({
     label,
     hint,
+    info,
     small = false,
     pressed,
     className = '',
@@ -17,6 +18,7 @@ export function IconButton({
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'title' | 'aria-label' | 'aria-pressed'> & {
     label: string;
     hint?: string;
+    info?: string;
     small?: boolean;
     pressed?: boolean;
     children: ReactNode;
@@ -31,6 +33,7 @@ export function IconButton({
             title={hint ?? label}
             aria-label={label}
             aria-pressed={pressed}
+            data-info={info}
             {...rest}
         >
             {children}
@@ -40,15 +43,17 @@ export function IconButton({
 
 /**
  * The small red cross that removes something it sits on, such as a chain slot or a mixer branch.
- * `label` names it; `hint`, if given, is its tooltip instead.
+ * `label` names it; `hint`, if given, is its tooltip instead, and `info` the story it tells.
  */
 export function RemoveButton({
     label,
     hint,
+    info = 'remove',
     onClick,
 }: {
     label: string;
     hint?: string;
+    info?: string;
     onClick: ButtonHTMLAttributes<HTMLButtonElement>['onClick'];
 }) {
     return (
@@ -57,6 +62,7 @@ export function RemoveButton({
             className="slot-remove"
             aria-label={label}
             title={hint ?? label}
+            data-info={info}
             onClick={onClick}
         >
             <CloseIcon box={18} />
@@ -158,13 +164,17 @@ export function HeadphonesIcon() {
     );
 }
 
-/** With a `label`, the toggle shows an icon as its children and the label is its accessible name. */
+/**
+ * With a `label`, the toggle shows an icon as its children and the label is its accessible name.
+ * `info` names the longer story its hint can tell.
+ */
 export function Toggle({
     active,
     onChange,
     children,
     title,
     label,
+    info,
     color,
     className = '',
 }: {
@@ -173,6 +183,7 @@ export function Toggle({
     children: ReactNode;
     title?: string;
     label?: string;
+    info?: string;
     color?: string;
     className?: string;
 }) {
@@ -183,6 +194,7 @@ export function Toggle({
             aria-pressed={active}
             aria-label={label}
             title={title ?? label}
+            data-info={info}
             style={color ? { '--toggle-color': color } : undefined}
             onClick={() => onChange(!active)}
         >
@@ -191,11 +203,13 @@ export function Toggle({
     );
 }
 
+/** A row of options, one of them chosen. `info` names the longer story its hints can tell. */
 export function Segmented<T extends string | number>({
     value,
     options,
     onChange,
     label,
+    info,
     color,
     vertical = false,
 }: {
@@ -204,6 +218,7 @@ export function Segmented<T extends string | number>({
     options: { value: T; label: string; icon?: ReactNode; title?: string }[];
     onChange: (value: T) => void;
     label?: string;
+    info?: string;
     color?: string;
     vertical?: boolean;
 }) {
@@ -212,6 +227,7 @@ export function Segmented<T extends string | number>({
             className={`segmented ${vertical ? 'vertical' : ''}`}
             role="radiogroup"
             aria-label={label}
+            data-info={info}
             style={color ? { '--toggle-color': color } : undefined}
         >
             {label && <span className="segmented-label">{label}</span>}
@@ -511,6 +527,62 @@ export function SidePanelIcon() {
             />
             <path d="M10 3v10" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10.5 3.5h3v9h-3z" fill="currentColor" opacity="0.45" />
+        </svg>
+    );
+}
+
+/** Panels stacked one above another, as in the side panel. */
+export function StackedPanelsIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <rect
+                x="2.2"
+                y="2"
+                width="11.6"
+                height="5"
+                rx="1.1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+            <rect
+                x="2.2"
+                y="9"
+                width="11.6"
+                height="5"
+                rx="1.1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+        </svg>
+    );
+}
+
+/** Panels standing side by side in a row. */
+export function SideBySideIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <rect
+                x="2"
+                y="2.2"
+                width="5"
+                height="11.6"
+                rx="1.1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
+            <rect
+                x="9"
+                y="2.2"
+                width="5"
+                height="11.6"
+                rx="1.1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
         </svg>
     );
 }

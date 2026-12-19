@@ -210,6 +210,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                 <ControlGroup title="Filter">
                     <div className="stack">
                         <Segmented
+                            info="mode"
                             {...bind('mode')}
                             label="Mode"
                             options={FILTER_MODES.map((value) => ({
@@ -219,6 +220,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                             color={color}
                         />
                         <Segmented
+                            info="slope"
                             label="Slope"
                             {...bind('slope')}
                             options={SLOPES.map((value) => ({ value, label: `${value}` }))}
@@ -234,6 +236,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                     <Knob spec={SPECS.lfoDepth} {...bind('lfoDepth')} color={color} />
                     <div className="stack">
                         <Segmented
+                            info="lfoShape"
                             {...bind('lfoShape')}
                             options={[
                                 { value: 'sine', label: 'Sine' },

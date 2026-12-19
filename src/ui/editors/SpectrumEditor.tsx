@@ -178,6 +178,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
         <div className="editor analyzer-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas"
                     onPointerMove={onPointerMove}
@@ -188,6 +189,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                 <ControlGroup title="Source">
                     <div className="stack">
                         <Segmented
+                            info="channel"
                             label="Channel"
                             {...bind('channel')}
                             options={ANALYZER_CHANNELS.map((value) => ({
@@ -197,6 +199,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                             color={color}
                         />
                         <Segmented
+                            info="resolution"
                             label="Resolution"
                             {...bind('fftSize')}
                             options={FFT_SIZES.map((value) => ({
@@ -213,6 +216,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                     <Knob spec={SPECS.smoothing} {...bind('smoothing')} color={color} />
                     <div className="stack">
                         <Segmented
+                            info="scale"
                             label="Scale"
                             {...bind('scale')}
                             options={SPECTRUM_SCALES.map((value) => ({
@@ -221,7 +225,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                             }))}
                             color={color}
                         />
-                        <Toggle {...bindToggle('peakHold')} color={color}>
+                        <Toggle info="peakHold" {...bindToggle('peakHold')} color={color}>
                             Peaks
                         </Toggle>
                     </div>

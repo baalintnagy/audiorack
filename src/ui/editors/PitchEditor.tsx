@@ -137,6 +137,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
         <div className="editor pitch-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
                     title="Where each harmonic lands · drag the node sideways for the interval, up for the mix · its ring or the wheel for feedback"
@@ -147,6 +148,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                 <ControlGroup title="Shift">
                     <div className="stack">
                         <Segmented
+                            info="mode"
                             {...bind('mode')}
                             label="Mode"
                             options={[

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { countEffects, insertionPoint, type ChainPosition } from '../shared/chain';
 import {
     createEffect,
@@ -10,7 +10,7 @@ import {
     type EffectType,
 } from '../shared/effects';
 import { MAX_CHAIN_LENGTH } from '../shared/normalize';
-import { presetPanelOrder, presetPins, type RackView } from '../shared/storage';
+import { presetPanelOrder, presetPins, type RackView, type WindowLayout } from '../shared/storage';
 import { createBackend, type Backend, type BackendStatus } from './backend';
 import { type AddKind } from './components/AddMenu';
 import { ChainStrip } from './components/ChainStrip';
@@ -24,6 +24,7 @@ import { useCopiedStack } from './useCopiedStack';
 import { useEngine } from './useEngine';
 import { useRack } from './useRack';
 import { useRackPanels } from './useRackPanels';
+import { useWindowLayout } from './useWindowLayout';
 
 export function App() {
     const [backend, setBackend] = useState<Backend>();
@@ -49,7 +50,16 @@ function RackWindow({ backend }: { backend: Backend }) {
     const [busy, setBusy] = useState(false);
     const isPopup = backend.kind === 'extension' && pageParams().tabId === undefined;
     const isSidePanel = pageParams().sidePanel === true;
-    const layout = useRackPanels(backend.tabId ?? -1, rack, isSidePanel);
+    // The side panel always stacks the pinned panels; other rack windows can switch to it, and
+    // windows of their own, wide enough for it, to the same panels side by side.
+    const windowLayout = useWindowLayout();
+    const canRow = !isPopup && !isSidePanel;
+    const shownLayout: WindowLayout = isSidePanel
+        ? 'stacked'
+        : windowLayout.layout === 'row' && !canRow
+          ? 'stacked'
+          : windowLayout.layout;
+    const layout = useRackPanels(backend.tabId ?? -1, rack, shownLayout);
     const { selected, pinnedIds, shownIds, reorder, pins, order } = layout;
     // A stack copied here or in any other rack window, to paste.
     const stack = useCopiedStack();
@@ -154,12 +164,18 @@ function RackWindow({ backend }: { backend: Backend }) {
                         paste: pasteStack,
                     }}
                     layout={layout}
-                    window={{ isPopup, isSidePanel }}
+                    window={{
+                        isPopup,
+                        isSidePanel,
+                        layout: shownLayout,
+                        layouts: isSidePanel ? [] : canRow ? ['stacked', 'row'] : ['stacked'],
+                        onLayout: windowLayout.choose,
+                    }}
                     onAdd={(kind) => add(kind)}
                 />
                 <div className="body">
                     <main
-                        className={`main ${layout.stacked ? 'stacked' : ''} ${reorder.dragging ? 'reordering' : ''}`}
+                        className={`main ${layout.layout === 'single' ? '' : layout.layout} ${reorder.dragging ? 'reordering' : ''}`}
                     >
                         <ChainStrip
                             chain={rack.chain}
@@ -174,65 +190,75 @@ function RackWindow({ backend }: { backend: Backend }) {
                                 onAdd: add,
                             }}
                         />
-                        {layout.panels.map((item, index) => (
-                            <ItemPanel
-                                key={item?.id ?? 'empty'}
-                                item={item}
-                                selected={
-                                    pinnedIds.size > 0 && item !== undefined && item === selected
-                                }
-                                placement={{
-                                    kind: 'rack',
-                                    onSelect:
-                                        pinnedIds.size > 0 && item
-                                            ? () => layout.selectInPlace(item.id)
-                                            : undefined,
-                                    onPopOut:
-                                        backend.popOutItem && item
-                                            ? () => void backend.popOutItem?.(item.id)
-                                            : undefined,
-                                    pin:
-                                        isSidePanel && item
-                                            ? {
-                                                  pinned: pins.includes(item.id),
-                                                  onToggle: () =>
-                                                      layout.togglePin(item.id, layout.known),
-                                              }
-                                            : undefined,
-                                    reorder:
-                                        isSidePanel && item && shownIds.length > 1
-                                            ? {
-                                                  grip: {
-                                                      ...reorder.sourceProps(
-                                                          index,
-                                                          item.id,
-                                                          (grip) => grip.closest('.panel-header'),
-                                                      ),
-                                                      onKeyDown: (event) => {
-                                                          if (reorder.keyMove(event, index)) {
-                                                              layout.refocusAfterMove(item.id);
-                                                          }
+                        <PanelRow row={layout.layout === 'row'}>
+                            {layout.panels.map((item, index) => (
+                                <ItemPanel
+                                    key={item?.id ?? 'empty'}
+                                    item={item}
+                                    selected={
+                                        pinnedIds.size > 0 &&
+                                        item !== undefined &&
+                                        item === selected
+                                    }
+                                    placement={{
+                                        kind: 'rack',
+                                        onSelect:
+                                            pinnedIds.size > 0 && item
+                                                ? () => layout.selectInPlace(item.id)
+                                                : undefined,
+                                        onPopOut:
+                                            backend.popOutItem && item
+                                                ? () => void backend.popOutItem?.(item.id)
+                                                : undefined,
+                                        pin:
+                                            layout.pinning && item
+                                                ? {
+                                                      pinned: pins.includes(item.id),
+                                                      onToggle: () =>
+                                                          layout.togglePin(item.id, layout.known),
+                                                  }
+                                                : undefined,
+                                        reorder:
+                                            layout.pinning && item && shownIds.length > 1
+                                                ? {
+                                                      grip: {
+                                                          ...reorder.sourceProps(
+                                                              index,
+                                                              item.id,
+                                                              (grip) =>
+                                                                  grip.closest('.panel-header'),
+                                                          ),
+                                                          onKeyDown: (event) => {
+                                                              if (reorder.keyMove(event, index)) {
+                                                                  layout.refocusAfterMove(item.id);
+                                                              }
+                                                          },
                                                       },
-                                                  },
-                                                  target: reorder.targetProps(index),
-                                                  marker: reorder.marker(index),
-                                              }
-                                            : undefined,
-                                }}
-                                actions={actions}
-                                hint={
-                                    index > 0 || status.active
-                                        ? undefined
-                                        : backend.kind === 'local'
-                                          ? 'Press “Play demo” to hear the rack'
-                                          : 'Press “Process tab” to route this tab through the rack'
-                                }
-                            />
-                        ))}
+                                                      target: reorder.targetProps(index),
+                                                      marker: reorder.marker(index),
+                                                  }
+                                                : undefined,
+                                    }}
+                                    actions={actions}
+                                    hint={
+                                        index > 0 || status.active
+                                            ? undefined
+                                            : backend.kind === 'local'
+                                              ? 'Press “Play demo” to hear the rack'
+                                              : 'Press “Process tab” to route this tab through the rack'
+                                    }
+                                />
+                            ))}
+                        </PanelRow>
                     </main>
                     <MasterStrip rack={rack} actions={actions} />
                 </div>
             </div>
         </TelemetryContext.Provider>
     );
+}
+
+/** Holds the panels side by side in a row that scrolls sideways; elsewhere they stand alone. */
+function PanelRow({ row, children }: { row: boolean; children: ReactNode }) {
+    return row ? <div className="panel-row">{children}</div> : <>{children}</>;
 }

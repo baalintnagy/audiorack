@@ -221,6 +221,7 @@ function GateCurve({
     );
     return (
         <canvas
+            data-info="display"
             ref={ref}
             className="transfer-canvas"
             title="Drag the node sideways for the threshold, down for more range, its ring for the hysteresis"

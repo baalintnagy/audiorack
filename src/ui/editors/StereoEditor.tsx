@@ -143,7 +143,7 @@ function FrequencyImage({ id }: { id: string }) {
         });
         ctx.globalAlpha = 1;
     }, []);
-    return <canvas ref={ref} className="stereo-bands" />;
+    return <canvas data-info="bandsDisplay" ref={ref} className="stereo-bands" />;
 }
 
 /** Horizontal bipolar meter used for correlation and balance. */
@@ -353,15 +353,16 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
         <div className="editor analyzer-editor stereo-editor">
             <div className="display stereo-display">
                 <div className="stereo-views">
-                    <canvas ref={scope} className="stereo-scope" />
+                    <canvas data-info="display" ref={scope} className="stereo-scope" />
                     <FrequencyImage id={effect.id} />
                 </div>
-                <canvas ref={meters} className="stereo-meters" />
+                <canvas data-info="meters" ref={meters} className="stereo-meters" />
             </div>
             <div className="control-row">
                 <ControlGroup title="Scope">
                     <div className="stack">
                         <Segmented
+                            info="scopeMode"
                             {...bind('display')}
                             options={[
                                 { value: 'dots', label: 'Dots' },
@@ -370,6 +371,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                             color={color}
                         />
                         <Toggle
+                            info="autoGain"
                             {...bindToggle('autoGain')}
                             color={color}
                             title="Scale quiet signals up to fill the scope"

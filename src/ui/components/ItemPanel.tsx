@@ -12,6 +12,7 @@ import {
     type Effect,
 } from '../../shared/effects';
 import { HistoryGapsContext } from '../display/history';
+import { EFFECT_OVERVIEW, infoSubject } from '../hints/info';
 import { EffectEditor } from '../editors';
 import { ParallelEditor } from '../editors/ParallelEditor';
 import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../telemetry';
@@ -32,7 +33,7 @@ import {
 } from './Controls';
 
 /**
- * Moving a panel among those stacked in the side panel: `grip` goes on the handle in its header,
+ * Moving a panel among the stacked ones: `grip` goes on the handle in its header,
  * `target` on the panel it can be dropped on, and `marker` is the panel's drop marker class.
  */
 interface PanelReorder {
@@ -42,8 +43,8 @@ interface PanelReorder {
 }
 
 /**
- * Where the panel is shown: the rack window can pop the item out, a rack in the side panel can
- * also pin it open and move it among the others, and a window of the item's own has no chain
+ * Where the panel is shown: the rack window can pop the item out, a rack that stacks its panels
+ * can also pin it open and move it among the others, and a window of the item's own has no chain
  * strip. Every panel can bypass its item from its header.
  */
 type PanelPlacement =
@@ -67,6 +68,7 @@ function PanelToggle({
     onChange,
     label,
     hint,
+    info,
     tint,
     className,
     children,
@@ -75,6 +77,7 @@ function PanelToggle({
     onChange: (pressed: boolean) => void;
     label: string;
     hint?: string;
+    info: string;
     tint?: string;
     className?: string;
     children: ReactNode;
@@ -87,6 +90,7 @@ function PanelToggle({
                 color={tint}
                 label={label}
                 title={hint}
+                info={info}
                 className={className ? `small ${className}` : 'small'}
             >
                 {children}
@@ -100,6 +104,7 @@ function PanelToggle({
             className="pin-button"
             label={label}
             hint={hint}
+            info={info}
             onClick={() => onChange(!pressed)}
         >
             {children}
@@ -124,6 +129,7 @@ function WindowControls({
             className="danger-toggle"
             label="Bypass"
             hint={`${turnOnOff('Bypass', item.bypass)}\nCompare with the signal skipping this item`}
+            info="bypass"
         >
             <PowerIcon />
         </PanelToggle>
@@ -132,17 +138,27 @@ function WindowControls({
         return bypass;
     }
     const { pin, onPopOut } = placement;
-    const pinLabel = pin?.pinned ? 'Unpin from the side panel' : 'Pin to the side panel';
+    const pinLabel = pin?.pinned ? 'Unpin from the stacked panels' : 'Pin to the stacked panels';
     return (
         <>
             {bypass}
             {onPopOut && (
-                <IconButton small label="Open in a window of its own" onClick={onPopOut}>
+                <IconButton
+                    small
+                    label="Open in a window of its own"
+                    info="popOut"
+                    onClick={onPopOut}
+                >
                     <PopOutIcon />
                 </IconButton>
             )}
             {pin && (
-                <PanelToggle pressed={pin.pinned} onChange={pin.onToggle} label={pinLabel}>
+                <PanelToggle
+                    pressed={pin.pinned}
+                    onChange={pin.onToggle}
+                    label={pinLabel}
+                    info="pin"
+                >
                     <PinIcon pinned={pin.pinned} />
                 </PanelToggle>
             )}
@@ -151,6 +167,7 @@ function WindowControls({
                 className="panel-remove"
                 label={`Remove ${itemInfo(item).label}`}
                 hint={`Remove ${itemInfo(item).label} from the rack`}
+                info="remove"
                 onClick={() => actions.removeItem(item.id)}
             >
                 <CloseIcon size={12} box={20} />
@@ -180,6 +197,7 @@ function PanelHeader({
                     className="panel-grip"
                     label={`Move the ${info.label} panel`}
                     hint="Drag to reorder the panels · Alt+↑/↓ to move"
+                    info="grip"
                     {...reorder.grip}
                 >
                     <GripIcon />
@@ -190,7 +208,9 @@ function PanelHeader({
                 fallback={info.color}
                 onChange={(color) => actions.setColor(item.id, color)}
             />
-            <span className="panel-title">{info.label}</span>
+            <span className="panel-title" title={info.description} data-info={EFFECT_OVERVIEW}>
+                {info.label}
+            </span>
             <span className="panel-description">{info.description}</span>
             {item.bypass && <span className="badge">Bypassed</span>}
             <div className="header-spacer" />
@@ -213,6 +233,7 @@ function ContinuousButton({ effect, actions }: { effect: Effect; actions: RackAc
             pressed={continuous}
             onChange={(next) => actions.setContinuous(effect.id, next)}
             label="Run the history on without gaps"
+            info="continuous"
             hint={`${turnOnOff('Measurement history', continuous)}\n${
                 continuous
                     ? 'History runs on without gaps; click to leave a gap for time not shown'
@@ -259,6 +280,7 @@ function EffectPanel({
                         onChange={onFreeze}
                         tint={itemColor(effect)}
                         label="Freeze"
+                        info="freeze"
                         hint={`${turnOnOff('Freeze', frozen)}\nHold what the analyzer shows; it keeps measuring`}
                     >
                         <FreezeIcon />
@@ -267,6 +289,7 @@ function EffectPanel({
                 <IconButton
                     small
                     label="Reset the settings to their defaults"
+                    info="resetSettings"
                     onClick={() =>
                         actions.updateEffect(effect.id, (previous) =>
                             withParams(previous, defaultParams(previous.type)),
@@ -316,6 +339,7 @@ export function ItemPanel({
             onFocusCapture={onSelect}
             className={`panel ${item?.bypass ? 'effect-bypassed' : ''} ${selected ? 'selected' : ''} ${frozen ? 'frozen' : ''} ${reorder?.marker ?? ''}`}
             data-item-id={item?.id}
+            data-effect={item && infoSubject(item)}
             {...reorder?.target}
             style={item ? { '--effect-color': itemColor(item) } : undefined}
         >
@@ -332,6 +356,7 @@ export function ItemPanel({
                             small
                             label="Flatten the group into a series chain"
                             hint="Flatten: replace the group with its effects in series"
+                            info="flatten"
                             onClick={() => actions.ungroup(item.id)}
                         >
                             <FlattenIcon />

@@ -2,6 +2,7 @@ import { useState, type KeyboardEvent, type WheelEvent } from 'react';
 import type { NumberSpec } from '../../shared/effects';
 import { formatValue, fromNormalized, parseValue, roundForSpec, toNormalized } from '../format';
 import { clamp } from '../../dsp/util';
+import { specInfoKey } from '../hints/info';
 
 const KEY_STEPS: Record<string, number> = {
     ArrowUp: 1,
@@ -73,6 +74,22 @@ export function useValueControl({
             'aria-valuenow': value,
             'aria-valuetext': formatValue(spec, value),
         },
+    };
+}
+
+/**
+ * The hint attributes of a continuous control named `name`: how to use it, after `gesture`, and
+ * the story of `info`, else of the parameter its `spec` sets.
+ */
+export function valueControlHint(
+    name: string,
+    gesture: string,
+    spec: NumberSpec,
+    info = specInfoKey(spec),
+) {
+    return {
+        title: `${name}\n${gesture} · Shift for fine steps · double-click to reset`,
+        'data-info': info,
     };
 }
 

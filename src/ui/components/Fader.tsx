@@ -1,7 +1,7 @@
 import { useRef, type PointerEvent } from 'react';
 import type { NumberSpec } from '../../shared/effects';
 import { toNormalized } from '../format';
-import { ValueReadout, useValueControl } from './valueControl';
+import { ValueReadout, useValueControl, valueControlHint } from './valueControl';
 
 const FINE_FACTOR = 5;
 
@@ -70,7 +70,11 @@ export function Fader({
     const percent = (normalized: number) => `${normalized * 100}%`;
 
     return (
-        <div className="fader" style={{ '--fader-color': color }}>
+        <div
+            className="fader"
+            style={{ '--fader-color': color }}
+            {...valueControlHint(name, 'Drag the cap, click the track or scroll', spec)}
+        >
             <div className="fader-body">
                 <div className="fader-scale" aria-hidden="true">
                     {marks.map((mark) => (

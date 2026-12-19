@@ -10,6 +10,7 @@ export function MasterStrip({ rack, actions }: { rack: RackState; actions: RackA
             <div className="master-meters">
                 <LevelMeter
                     label="IN"
+                    info="inputMeter"
                     source={(telemetry) => ({
                         peak: telemetry.meters.inputPeak,
                         rms: telemetry.meters.inputRms,
@@ -17,6 +18,7 @@ export function MasterStrip({ rack, actions }: { rack: RackState; actions: RackA
                 />
                 <LevelMeter
                     label="OUT"
+                    info="outputMeter"
                     source={(telemetry) => ({
                         peak: telemetry.meters.outputPeak,
                         rms: telemetry.meters.outputRms,
@@ -26,6 +28,7 @@ export function MasterStrip({ rack, actions }: { rack: RackState; actions: RackA
             <Knob
                 spec={SPECS.masterDb}
                 label="Input"
+                info="masterInput"
                 value={rack.inputDb}
                 size={60}
                 onChange={(inputDb) => actions.update((previous) => ({ ...previous, inputDb }))}
@@ -34,6 +37,7 @@ export function MasterStrip({ rack, actions }: { rack: RackState; actions: RackA
             <Knob
                 spec={SPECS.masterDb}
                 label="Output"
+                info="masterOutput"
                 value={rack.outputDb}
                 size={60}
                 onChange={(outputDb) => actions.update((previous) => ({ ...previous, outputDb }))}

@@ -1,7 +1,7 @@
 import { useRef, type PointerEvent } from 'react';
 import type { NumberSpec } from '../../shared/effects';
 import { toNormalized } from '../format';
-import { ValueReadout, useValueControl } from './valueControl';
+import { ValueReadout, useValueControl, valueControlHint } from './valueControl';
 
 const START_ANGLE = -135;
 const SWEEP = 270;
@@ -28,6 +28,7 @@ export function Knob({
     color = 'var(--accent)',
     size = 46,
     label,
+    info,
     defaultValue,
     disabled = false,
 }: {
@@ -37,6 +38,8 @@ export function Knob({
     color?: string;
     size?: number;
     label?: string;
+    /** The story its hint tells, if not the one of the parameter `spec` sets. */
+    info?: string;
     defaultValue?: number;
     disabled?: boolean;
 }) {
@@ -82,7 +85,11 @@ export function Knob({
     };
 
     return (
-        <div className={`knob ${disabled ? 'disabled' : ''}`} style={{ width: size + 16 }}>
+        <div
+            className={`knob ${disabled ? 'disabled' : ''}`}
+            style={{ width: size + 16 }}
+            {...valueControlHint(name, 'Drag up or down, or scroll', spec, info)}
+        >
             <span className="knob-label">{name}</span>
             <svg
                 width={size}

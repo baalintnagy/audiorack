@@ -6,13 +6,14 @@ import { nodePart, ringHandle, specValue, wheelStep } from '../src/ui/display/ha
 import { midiNote, plotHeight, scaleToFrequency, scaleToX } from '../src/ui/display/frequencyScale';
 import { nodeHandle, type ControlNode } from '../src/ui/display/node';
 import { type CanvasPoint } from '../src/ui/display/pointer';
-import { frequencyToX } from '../src/ui/graph';
+import { frequencyToX, raisedRuns } from '../src/ui/graph';
 import {
     bandHandle,
     toggleSoloOnly,
     type BandNode,
     type NodeValue,
 } from '../src/ui/editors/bandDisplay';
+import { harmonicShare } from '../src/ui/editors/BassBoostEditor';
 import { gateCurveMin } from '../src/ui/editors/GateEditor';
 import { traceSpan } from '../src/ui/editors/vinylTrace';
 import { toNormalized } from '../src/ui/format';
@@ -426,5 +427,32 @@ describe('listening to one band', () => {
     it('keeps every other setting of a band', () => {
         const [first] = toggleSoloOnly([{ solo: false, mute: true }], 0);
         expect(first).toEqual({ solo: true, mute: true });
+    });
+});
+
+describe('raised spectrum', () => {
+    it('finds the runs of bins where the output rises above the input', () => {
+        const pre = [-40, -40, -40, -40, -40, -40];
+        const post = [-30, -32, -40, -39.8, -35, -36];
+        expect(raisedRuns(pre, post, { threshold: 0.5 })).toEqual([
+            [0, 1],
+            [4, 5],
+        ]);
+    });
+
+    it("leaves out what the effect's own gain raises everywhere", () => {
+        const pre = [-40, -40, -40];
+        const post = [-34, -28, -34];
+        expect(raisedRuns(pre, post, { offset: 6 })).toEqual([[1, 1]]);
+        expect(raisedRuns(pre, [], { offset: 6 })).toEqual([]);
+    });
+});
+
+describe('bass booster harmonic bars', () => {
+    it('stand empty for silence and full for loud harmonics', () => {
+        expect(harmonicShare(0)).toBe(0);
+        expect(harmonicShare(10 ** (-42 / 20))).toBeCloseTo(0, 6);
+        expect(harmonicShare(10 ** (-27 / 20))).toBeCloseTo(0.5, 6);
+        expect(harmonicShare(1)).toBe(1);
     });
 });

@@ -179,6 +179,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
             <div className="display split">
                 <div className="delay-timeline">
                     <canvas
+                        data-info="display"
                         ref={ref}
                         className="display-canvas interactive"
                         title="Echoes over time · drag a tap sideways for its time, up or down for its position · its ring or the wheel for feedback · click a tap to edit it"
@@ -186,6 +187,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                     />
                     <div className="display-overlay top-right">
                         <Toggle
+                            info="pingPong"
                             active={tap.pingPong}
                             onChange={(pingPong) => updateTap(tapIndex, { pingPong })}
                             color={tint}
@@ -201,6 +203,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                         color={tint}
                         range={24}
                         deps={[tap, tint]}
+                        info="tapFilter"
                         title="The selected tap's band-pass · drag sideways for frequency, up to narrow it · wheel for its level"
                         sections={(sampleRate) => tapFilterCoefficients(tap, sampleRate)}
                         node={{
@@ -270,6 +273,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                 >
                     <div className="stack">
                         <Toggle
+                            info="tapOn"
                             active={tap.enabled}
                             onChange={(enabled) => updateTap(tapIndex, { enabled })}
                             color={tint}

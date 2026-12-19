@@ -5,10 +5,18 @@ import {
     type OffscreenMessage,
 } from '../shared/messages';
 import { SESSIONS_KEY, forgetTab, resolveTabRack } from '../shared/storage';
+import { serially } from './serial';
 
 const OFFSCREEN_URL = 'offscreen.html';
 
 let creatingOffscreen: Promise<void> | undefined;
+
+/**
+ * Runs the steps that start and stop sessions one at a time. Each reads the list of sessions,
+ * waits for the offscreen document and writes the list back; run side by side, two of them
+ * would each write a list without the other's tab, which then plays on untracked.
+ */
+const capture = serially();
 
 async function hasOffscreenDocument(): Promise<boolean> {
     const contexts = await chrome.runtime.getContexts({
@@ -151,13 +159,13 @@ async function openWindow(url: string, width: number, height: number) {
 async function handle(message: BackgroundMessage): Promise<CaptureStatus> {
     switch (message.type) {
         case 'start-capture':
-            return startCapture(message.tabId);
+            return capture(() => startCapture(message.tabId));
         case 'stop-capture':
-            return stopCapture(message.tabId);
+            return capture(() => stopCapture(message.tabId));
         case 'get-status':
             return status();
         case 'session-ended':
-            await removeSession(message.tabId);
+            await capture(() => removeSession(message.tabId));
             return status();
         case 'open-window':
             await openWindow(message.url, message.width, message.height);
@@ -181,7 +189,9 @@ chrome.runtime.onMessage.addListener((message: unknown, _sender, sendResponse) =
 
 chrome.tabs.onRemoved.addListener((tabId) => {
     void forgetTab(tabId);
-    void getSessions().then((sessions) =>
-        sessions.includes(tabId) ? stopCapture(tabId) : undefined,
-    );
+    void capture(async () => {
+        if ((await getSessions()).includes(tabId)) {
+            await stopCapture(tabId);
+        }
+    });
 });

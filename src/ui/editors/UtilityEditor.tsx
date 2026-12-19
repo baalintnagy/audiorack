@@ -169,6 +169,7 @@ function StereoField({
     );
     return (
         <canvas
+            data-info="display"
             ref={ref}
             className="stereo-canvas"
             title="Drag the node sideways to pan, up or down for the width, its ring for the gain"
@@ -203,7 +204,10 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                         <span className="readout-label">Right</span>
                         <span className="readout-value">{balance(gains.right)} dB</span>
                     </div>
-                    <div title="Momentary (bar) and short-term (marker) loudness of the output">
+                    <div
+                        title="Momentary (bar) and short-term (marker) loudness of the output"
+                        data-info="loudnessMeter"
+                    >
                         <span className="readout-label">Loudness, LUFS</span>
                         <LoudnessBar
                             color={color}
@@ -232,10 +236,16 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                 </ControlGroup>
                 <ControlGroup title="Mute & polarity">
                     <div className="stack">
-                        <Toggle {...bindToggle('mute')} color="#ff5e7a" className="danger-toggle">
+                        <Toggle
+                            info="mute"
+                            {...bindToggle('mute')}
+                            color="#ff5e7a"
+                            className="danger-toggle"
+                        >
                             Mute
                         </Toggle>
                         <Toggle
+                            info="invertLeft"
                             {...bindToggle('invertLeft')}
                             color={color}
                             title="Invert left channel polarity"
@@ -243,6 +253,7 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                             Ø L
                         </Toggle>
                         <Toggle
+                            info="invertRight"
                             {...bindToggle('invertRight')}
                             color={color}
                             title="Invert right channel polarity"

@@ -6,10 +6,13 @@ import {
     type BiquadCoefficients,
 } from '../biquad';
 import { LinkwitzRiley } from '../crossover';
-import { Smoother, dbToGain, ensureCapacity } from '../util';
+import { Smoother, dbToGain, ensureCapacity, roundTo } from '../util';
 import type { Kernel } from './kernel';
 
 const HARMONIC_DRIVE = 5;
+
+/** Layout of the readings produced by {@link BassBoostKernel}. */
+export const BASS_BOOST_FIELDS = { harmonics: 0 };
 
 export function bassShelfCoefficients(
     p: BassBoostParams,
@@ -36,6 +39,8 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
     private readonly output: Smoother;
     private lowLeft = new Float32Array(128);
     private lowRight = new Float32Array(128);
+    /** The loudest harmonic sample mixed in since the meters were last taken. */
+    private peakHarmonics = 0;
 
     constructor(private readonly sampleRate: number) {
         this.harmonics = new Smoother(0, 20, sampleRate);
@@ -77,10 +82,14 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
             // Asymmetric saturation adds both odd and even harmonics.
             const shaped = Math.tanh(HARMONIC_DRIVE * (low + 0.3 * low * Math.abs(low)));
             const harmonic = this.harmonicOutput.tick(shaped / HARMONIC_DRIVE, 0) * 3;
-            const amount = this.harmonics.next();
+            const added = harmonic * this.harmonics.next();
             const output = this.output.next();
-            left[i] = (this.shelf.tick(l, 0) + harmonic * amount) * output;
-            right[i] = (this.shelf.tick(r, 1) + harmonic * amount) * output;
+            const level = Math.abs(added);
+            if (level > this.peakHarmonics) {
+                this.peakHarmonics = level;
+            }
+            left[i] = (this.shelf.tick(l, 0) + added) * output;
+            right[i] = (this.shelf.tick(r, 1) + added) * output;
         }
     }
 
@@ -89,5 +98,15 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
         this.harmonicInput.reset();
         this.harmonicOutput.reset();
         this.crossover.reset();
+    }
+
+    /**
+     * The peak level (linear) of the harmonics mixed in since the previous call, before the
+     * output gain; see {@link BASS_BOOST_FIELDS}.
+     */
+    takeMeters() {
+        const readings = [roundTo(this.peakHarmonics, 4)];
+        this.peakHarmonics = 0;
+        return readings;
     }
 }

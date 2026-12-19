@@ -329,6 +329,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                 />
                 <div className="display-overlay top-left">
                     <Segmented
+                        info="mode"
                         {...bind('mode')}
                         options={[
                             {
@@ -346,6 +347,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                     />
                 </div>
                 <canvas
+                    data-info="machine"
                     ref={sideRef}
                     className="effect-side-canvas"
                     title="The medium turning, with its warps, and the pitch bends of wow, flutter and warp"

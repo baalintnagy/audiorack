@@ -32,20 +32,20 @@ The add menu groups them in studio terms: processors, effects and analyzers.
 
 Shape the tone, level and dynamics of the sound, or clean it up.
 
-| Processor    | What it does                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Equalizer    | Up to 12 bands (bell, shelves, 12–48 dB/oct cuts, notch, band pass) edited directly on the live pre/post spectrum; listen to any band alone.                 |
-| Compressor   | Feed-forward soft-knee compressor with peak/RMS detection, sidechain high-pass, auto makeup and parallel mix.                                                |
-| Limiter      | Lookahead brickwall limiter; the output never exceeds the ceiling.                                                                                           |
-| Leveler      | Rides the gain to a BS.1770 loudness target, slowly or fast like an AGC, within boost and cut limits; holds below a gate.                                    |
-| Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                                          |
-| Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling.                       |
-| Gate         | Noise gate with range, attack, hold, release, hysteresis and a sidechain high-pass; a transfer curve, zoomed to fit the settings, shows the hysteresis loop. |
-| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.                        |
-| De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                                           |
-| Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                                          |
-| Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                                                  |
-| Bass Booster | Low shelf boost plus a harmonic enhancer that suggests bass on small speakers, optional rumble filter and mono bass.                                         |
+| Processor    | What it does                                                                                                                                                                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Equalizer    | Up to 12 bands (bell, shelves, 12–48 dB/oct cuts, notch, band pass) edited directly on the live pre/post spectrum; listen to any band alone.                                                                         |
+| Compressor   | Feed-forward soft-knee compressor with peak/RMS detection, sidechain high-pass, auto makeup and parallel mix.                                                                                                        |
+| Limiter      | Lookahead brickwall limiter; the output never exceeds the ceiling.                                                                                                                                                   |
+| Leveler      | Rides the gain to a BS.1770 loudness target, slowly or fast like an AGC, within boost and cut limits; holds below a gate.                                                                                            |
+| Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                                                                                                  |
+| Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling.                                                                               |
+| Gate         | Noise gate with range, attack, hold, release, hysteresis and a sidechain high-pass; a transfer curve, zoomed to fit the settings, shows the hysteresis loop.                                                         |
+| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.                                                                                |
+| De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                                                                                                   |
+| Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                                                                                                  |
+| Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                                                                                                          |
+| Bass Booster | Low shelf boost plus a harmonic enhancer that suggests bass on small speakers, optional rumble filter and mono bass. What it adds lights up on the spectrum, and the harmonic bars follow the harmonics it mixes in. |
 
 <table>
     <tr>
@@ -186,23 +186,27 @@ an effect, and the bypass button for the whole rack at the end.
 
 ### Buttons
 
-Buttons show an icon only; hover one for its name and what it does.
+Buttons show an icon only; hover one for its name and what it does. Every control, display and
+button explains itself in a hint, and its info button opens a few sentences on what it does and
+what it is good for. An opened hint stays until you press elsewhere or press Escape.
 
-| Button        | Where                     | What it does                                                            |
-| ------------- | ------------------------- | ----------------------------------------------------------------------- |
-| **+**         | Header, EQ bands, mixer   | Adds an effect, an EQ band or a parallel branch.                        |
-| Snowflake     | Analyzer header, Denoiser | Freezes what an analyzer shows (it keeps measuring) or the noise floor. |
-| Reset knob    | Effect header, Loudness   | Resets the effect's settings, or starts the loudness readings over.     |
-| Merging lanes | Parallel group header     | Flattens the group into its effects in series.                          |
-| Bin           | Denoiser                  | Forgets the learned noise profile.                                      |
-| ● / ■         | Denoiser                  | Starts and stops learning the noise profile.                            |
-| Pop-out, pin  | Effect and group header   | Opens a panel in its own window, or pins it to the side panel.          |
-| Red ×         | Chain slots, panel header | Removes the effect or group (a group with its effects).                 |
-| Small red ×   | EQ band chips             | Removes the band.                                                       |
-| Headphones    | EQ display, band chip     | Shows the band heard alone; click it to hear the whole EQ again.        |
-| Bypass        | Header, panel header      | Bypasses the whole rack, or the effect or group the panel shows.        |
-| Copy, paste   | Header                    | Copies the whole stack, and pastes it here or in another tab.           |
-| Note          | Header (demo only)        | Plays a local audio file instead of the demo track.                     |
+| Button         | Where                           | What it does                                                                                                             |
+| -------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **+**          | Header, EQ bands, mixer         | Adds an effect, an EQ band or a parallel branch.                                                                         |
+| Snowflake      | Analyzer header, Denoiser       | Freezes what an analyzer shows (it keeps measuring) or the noise floor. Histories fill in the frozen stretch on thawing. |
+| Reset knob     | Effect header, Loudness         | Resets the effect's settings, or starts the loudness readings over.                                                      |
+| Merging lanes  | Parallel group header           | Flattens the group into its effects in series.                                                                           |
+| Bin            | Denoiser                        | Forgets the learned noise profile.                                                                                       |
+| ● / ■          | Denoiser                        | Starts and stops learning the noise profile.                                                                             |
+| Pop-out, pin   | Effect and group header         | Opens a panel in its own window, or pins it open among the stacked panels.                                               |
+| Red ×          | Chain slots, panel header       | Removes the effect or group (a group with its effects).                                                                  |
+| Small red ×    | EQ band chips                   | Removes the band.                                                                                                        |
+| Headphones     | EQ display, band chip           | Shows the band heard alone; click it to hear the whole EQ again.                                                         |
+| Bypass         | Header, panel header            | Bypasses the whole rack, or the effect or group the panel shows.                                                         |
+| Copy, paste    | Header                          | Copies the whole stack, and pastes it here or in another tab.                                                            |
+| Stacked panels | Header (outside the side panel) | Stacks the pinned panels as in the side panel, or shows one panel at a time again.                                       |
+| Side by side   | Header (rack windows)           | Sets the pinned panels side by side in a row that scrolls sideways, or shows one panel at a time again.                  |
+| Note           | Header (demo only)              | Plays a local audio file instead of the demo track.                                                                      |
 
 Toggles that set a parameter, such as Solo, Mute, Listen or Auto, keep their names.
 
@@ -290,6 +294,15 @@ among the pinned ones and closes again when another item is picked. Working in a
 clicking, dragging or tabbing into it, selects its item in the strip without moving the panel.
 The chain strip stays at the top while the panel scrolls. Pins belong to the tab and are
 forgotten when it closes.
+
+The stacked panels button in the header of the popup or a rack window lays it out the same way:
+the pinned items stacked in panel order, with pins, panel grips and the same pins and order as
+the tab's side panel. In a rack window of its own, the side by side button sets the same panels
+next to each other instead, each as tall as the window, in a row that scrolls sideways under the
+chain strip; picking an item scrolls the row to its panel, and Alt+←/→ on a panel's grip moves
+it. Pressing the button of the layout shown goes back to one panel at a time, the item picked in
+the chain strip. The choice is remembered for every rack window outside the side panel; the
+popup, too narrow for a row, stacks the panels instead.
 
 Presets you save and racks you export keep the tab's pins (exported files have an optional `pins`
 list of item ids). Loading one restores them, also in an open side panel when the preset is

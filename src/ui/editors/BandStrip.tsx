@@ -62,6 +62,7 @@ export function BandStrip({
             ))}
             <div className="band-strip-end">
                 <Segmented
+                    info="bands"
                     label="Bands"
                     value={bands.length}
                     options={counts.map((value) => ({ value, label: `${value}` }))}

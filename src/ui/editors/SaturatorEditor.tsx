@@ -222,6 +222,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
         <div className="editor saturator-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
                     {...pointer}
@@ -264,6 +265,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                 >
                     <div className="stack saturator-styles">
                         <Segmented
+                            info="style"
                             label="Curve"
                             value={band.style}
                             options={SATURATION_STYLES.map((value) => ({
@@ -294,6 +296,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                         color={tint}
                     />
                     <canvas
+                        data-info="curve"
                         ref={curveRef}
                         className="saturator-curve"
                         title="Curve of the selected band at its drive · drag up or down to change the drive"
@@ -317,6 +320,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                         </div>
                         <div className="saturator-toggles">
                             <Toggle
+                                info="bandSolo"
                                 active={band.solo}
                                 onChange={(solo) => updateBand(bandIndex, { solo })}
                                 color="#ffd84f"
@@ -324,6 +328,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                                 Solo
                             </Toggle>
                             <Toggle
+                                info="bandMute"
                                 active={band.mute}
                                 onChange={(mute) => updateBand(bandIndex, { mute })}
                                 color="#ff5e7a"
@@ -331,6 +336,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                                 Mute
                             </Toggle>
                             <Toggle
+                                info="bandBypass"
                                 active={band.bypass}
                                 onChange={(bypass) => updateBand(bandIndex, { bypass })}
                                 color="#8a94a6"
@@ -343,6 +349,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                 <ControlGroup title="Global" className="saturator-global">
                     <div className="stack">
                         <Segmented
+                            info="oversampling"
                             label="Oversampling"
                             {...bind('oversampling')}
                             options={OVERSAMPLING_FACTORS.map((value) => ({

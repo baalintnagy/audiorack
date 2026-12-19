@@ -8,6 +8,7 @@ import { useCanvasDrag } from '../display/pointer';
 import { css, uiFont } from '../graph';
 import { gainToDbValue } from '../format';
 import { useCanvas } from '../useCanvas';
+import { EFFECT_DISPLAY } from '../hints/info';
 import { clamp } from '../../dsp/util';
 
 const METER_MIN = -60;
@@ -27,9 +28,12 @@ interface Hold {
 /** Stereo peak/RMS meter with peak hold. */
 export function LevelMeter({
     label,
+    info = 'levelMeter',
     source,
 }: {
     label: string;
+    /** The story its hint tells. */
+    info?: string;
     source: (telemetry: Telemetry) => { peak: [number, number]; rms: [number, number] };
 }) {
     const holds = useRef<Hold[]>([
@@ -96,7 +100,7 @@ export function LevelMeter({
         }
     }, []);
     return (
-        <div className="level-meter">
+        <div className="level-meter" title="Peak and RMS level, left and right" data-info={info}>
             <span className="meter-label">{label}</span>
             <canvas ref={ref} className="meter-canvas" />
             <span className="meter-readout" ref={readout}>
@@ -146,7 +150,7 @@ export function ReductionMeter({
         [range, color],
     );
     return (
-        <div className="reduction-meter">
+        <div className="reduction-meter" title="Gain reduction" data-info="reductionMeter">
             <span className="meter-label">{label}</span>
             <canvas ref={ref} className="meter-canvas" />
             <span className="meter-readout" ref={readout}>
@@ -305,6 +309,7 @@ export function DynamicsHistory({
         <canvas
             ref={ref}
             className="history-canvas"
+            data-info={EFFECT_DISPLAY}
             title={
                 threshold
                     ? `Drag the dashed line to set the ${threshold.spec.label.toLowerCase()}`

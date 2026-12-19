@@ -399,6 +399,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
         <div className="editor eq-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
                     onPointerDown={onPointerDown}
@@ -427,6 +428,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                 {listened && (
                     <div className="display-overlay top-left">
                         <Toggle
+                            info="listening"
                             active
                             onChange={() => setParams({ listen: '' })}
                             color={bandColor(bands, listened)}
@@ -438,12 +440,18 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                 )}
                 <div className="display-overlay top-right">
                     <Segmented
+                        info="range"
                         value={range}
                         options={RANGES.map((value) => ({ value, label: `±${value}` }))}
                         onChange={setRange}
                         color={color}
                     />
-                    <Toggle active={showPre} onChange={setShowPre} title="Show input spectrum">
+                    <Toggle
+                        active={showPre}
+                        onChange={setShowPre}
+                        title="Show input spectrum"
+                        info="pre"
+                    >
                         Pre
                     </Toggle>
                 </div>
@@ -487,6 +495,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                 <button
                     type="button"
                     className="band-chip add"
+                    data-info="addBand"
                     disabled={bands.length >= MAX_EQ_BANDS}
                     title="Add a band\nNear the frequency last worked on, clear of the other bands"
                     aria-label="Add a band"
@@ -561,6 +570,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                         />
                         {(selected.type === 'lowcut' || selected.type === 'highcut') && (
                             <Segmented
+                                info="slope"
                                 label="Slope"
                                 value={selected.slope}
                                 options={SLOPES.map((value) => ({ value, label: `${value}` }))}
@@ -570,6 +580,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                         )}
                         <div className="stack">
                             <Toggle
+                                info="bandOn"
                                 active={selected.enabled}
                                 onChange={(enabled) => updateBand(selected.id, { enabled })}
                                 color={bandColor(bands, selected)}
@@ -577,6 +588,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                                 On
                             </Toggle>
                             <Toggle
+                                info="bandListen"
                                 active={selected.id === listen}
                                 onChange={() => toggleListen(selected)}
                                 color={bandColor(bands, selected)}

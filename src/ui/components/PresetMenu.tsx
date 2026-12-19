@@ -253,6 +253,8 @@ export function PresetMenu({
                 className="preset-button"
                 aria-haspopup="menu"
                 aria-expanded={open}
+                title="Presets"
+                data-info="presets"
                 onClick={() => (open ? close() : setOpen(true))}
             >
                 <span className="preset-caption">Preset</span>
@@ -260,14 +262,19 @@ export function PresetMenu({
                 <span className="caret">▾</span>
             </button>
             <div className="preset-actions">
-                <IconButton label="Save as a preset" onClick={startSaving}>
+                <IconButton label="Save as a preset" info="savePreset" onClick={startSaving}>
                     <SaveIcon />
                 </IconButton>
-                <IconButton label="Export the rack to a file" onClick={exportRack}>
+                <IconButton
+                    label="Export the rack to a file"
+                    info="exportRack"
+                    onClick={exportRack}
+                >
                     <FileArrowIcon />
                 </IconButton>
                 <IconButton
                     label="Import a rack from a file"
+                    info="importRack"
                     onClick={() => fileInput.current?.click()}
                 >
                     <FileArrowIcon up />

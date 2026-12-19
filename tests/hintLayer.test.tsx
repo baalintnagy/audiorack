@@ -1,0 +1,148 @@
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { HintLayer } from '../src/ui/hints/HintLayer';
+
+// React's act() wants to know it runs in a test environment.
+Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+let container: HTMLDivElement;
+let root: Root;
+
+function render(markup: string) {
+    container.innerHTML = markup;
+    const layer = document.createElement('div');
+    document.body.append(layer);
+    root = createRoot(layer);
+    act(() => root.render(<HintLayer />));
+}
+
+function hover(element: Element) {
+    act(() => {
+        element.dispatchEvent(new PointerEvent('pointerover', { bubbles: true }));
+    });
+}
+
+function wait(ms: number) {
+    act(() => {
+        vi.advanceTimersByTime(ms);
+    });
+}
+
+function hint() {
+    return document.querySelector('.hint');
+}
+
+beforeEach(() => {
+    vi.useFakeTimers();
+    container = document.createElement('div');
+    document.body.append(container);
+});
+
+afterEach(() => {
+    act(() => root.unmount());
+    document.body.innerHTML = '';
+    vi.useRealTimers();
+});
+
+describe('HintLayer', () => {
+    it('shows a title as a styled hint after a pause, without the browser tooltip', () => {
+        render('<button id="b" title="Bypass\nCompare with the dry signal">x</button>');
+        const button = document.getElementById('b')!;
+        hover(button);
+        expect(button.hasAttribute('title')).toBe(false);
+        expect(hint()).toBeNull();
+        wait(500);
+        expect(hint()?.textContent).toContain('Bypass');
+        expect(hint()?.querySelector('.hint-body')?.textContent).toBe(
+            'Compare with the dry signal',
+        );
+        expect(hint()?.querySelector('.hint-button')).toBeNull();
+    });
+
+    it('hides on a press, keeps the browser tooltip away, and comes back after it', async () => {
+        render('<button id="b" title="Turn Pin On">x</button>');
+        const button = document.getElementById('b')!;
+        hover(button);
+        wait(500);
+        act(() => {
+            button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+        });
+        expect(hint()).toBeNull();
+        expect(button.hasAttribute('title')).toBe(false);
+        button.setAttribute('title', 'Turn Pin Off');
+        await act(async () => {
+            await Promise.resolve();
+        });
+        act(() => {
+            button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+        });
+        wait(500);
+        expect(hint()?.textContent).toContain('Turn Pin Off');
+        expect(button.hasAttribute('title')).toBe(false);
+    });
+
+    it('puts the title back once the pointer leaves the window', () => {
+        render('<button id="b" title="Bypass">x</button>');
+        const button = document.getElementById('b')!;
+        hover(button);
+        wait(500);
+        act(() => {
+            button.dispatchEvent(
+                new PointerEvent('pointerout', { bubbles: true, relatedTarget: null }),
+            );
+        });
+        expect(hint()).toBeNull();
+        expect(button.getAttribute('title')).toBe('Bypass');
+    });
+
+    it('opens the story of an effect control, with no demo button yet, and keeps it open', () => {
+        render(
+            '<section data-effect="saturator"><div id="k" title="Drive" data-info="satDriveDb">knob</div></section><p id="away">away</p>',
+        );
+        hover(document.getElementById('k')!);
+        wait(500);
+        const more = hint()?.querySelector<HTMLButtonElement>('.hint-button');
+        expect(more).toBeTruthy();
+        act(() => more!.click());
+        expect(hint()?.querySelector('.hint-more p')?.textContent).toMatch(/drive/i);
+        expect(hint()?.querySelector('.hint-more button')).toBeNull();
+        hover(document.getElementById('away')!);
+        wait(1000);
+        expect(hint()?.querySelector('.hint-more')).toBeTruthy();
+    });
+
+    it('keeps the browser tooltip off other controls while an opened hint stays', () => {
+        render(
+            '<button id="a" title="Bypass" data-info="bypassAll">a</button><button id="b" title="Pin">b</button>',
+        );
+        const first = document.getElementById('a')!;
+        const second = document.getElementById('b')!;
+        hover(first);
+        wait(500);
+        act(() => hint()!.querySelector<HTMLButtonElement>('.hint-button')!.click());
+        hover(second);
+        wait(1000);
+        expect(second.hasAttribute('title')).toBe(false);
+        expect(hint()?.textContent).toContain('Bypass');
+        act(() => {
+            document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        });
+        expect(hint()).toBeNull();
+        expect(second.hasAttribute('title')).toBe(false);
+    });
+
+    it('keeps the browser tooltip away when the title changes while shown', async () => {
+        render('<button id="b" title="Turn Bypass On">x</button>');
+        const button = document.getElementById('b')!;
+        hover(button);
+        wait(500);
+        button.setAttribute('title', 'Turn Bypass Off');
+        await act(async () => {
+            await Promise.resolve();
+        });
+        expect(button.hasAttribute('title')).toBe(false);
+        expect(hint()?.textContent).toContain('Turn Bypass Off');
+    });
+});

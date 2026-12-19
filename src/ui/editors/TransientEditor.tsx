@@ -345,6 +345,7 @@ function ShapeDisplay({
     );
     return (
         <canvas
+            data-info="display"
             ref={ref}
             className="display-canvas interactive"
             {...pointer}
@@ -458,6 +459,7 @@ function TransientHistory({ effectId, color }: { effectId: string; color: string
     );
     return (
         <canvas
+            data-info="history"
             ref={ref}
             className="history-canvas"
             title="Input level filled, output traced; below, the gain of the attack and the sustain"
@@ -502,6 +504,7 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                     <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                     <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                     <Toggle
+                        info="clip"
                         {...bindToggle('clip')}
                         color={color}
                         title="Soft-clip the output, so boosted attacks stay below full scale"

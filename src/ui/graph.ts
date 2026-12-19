@@ -82,6 +82,14 @@ const SPECTRUM_FLOOR = -82;
 const SPECTRUM_CEILING = 8;
 
 /** Draws a log-spaced spectrum (from telemetry) as a filled area. */
+/** Where a spectrum's level `value` in bin `index` is drawn on a display `height` high. */
+function spectrumY(value: number, index: number, height: number): number {
+    // Tilt by +4.5 dB/octave so music reads roughly flat, as analyzers commonly do.
+    const tilted = value + 4.5 * Math.log2(SPECTRUM_FREQUENCIES[index] / 1000);
+    const level = (tilted - SPECTRUM_FLOOR) / (SPECTRUM_CEILING - SPECTRUM_FLOOR);
+    return height - clamp(level, 0, 1) * height;
+}
+
 function drawSpectrum(
     ctx: CanvasRenderingContext2D,
     spectrum: number[] | undefined,
@@ -97,12 +105,10 @@ function drawSpectrum(
     ctx.beginPath();
     ctx.moveTo(0, height);
     spectrum.forEach((value, index) => {
-        const x = frequencyToX(SPECTRUM_FREQUENCIES[index], width);
-        // Tilt by +4.5 dB/octave so music reads roughly flat, as analyzers commonly do.
-        const tilted = value + 4.5 * Math.log2(SPECTRUM_FREQUENCIES[index] / 1000);
-        const level = (tilted - SPECTRUM_FLOOR) / (SPECTRUM_CEILING - SPECTRUM_FLOOR);
-        const y = height - clamp(level, 0, 1) * height;
-        ctx.lineTo(x, y);
+        ctx.lineTo(
+            frequencyToX(SPECTRUM_FREQUENCIES[index], width),
+            spectrumY(value, index, height),
+        );
     });
     ctx.lineTo(width, height);
     ctx.closePath();
@@ -146,6 +152,75 @@ export function drawSignalSpectra(
         css('--spectrum-post-line'),
     );
 }
+
+/**
+ * The runs of spectrum bins where `post` lies more than `threshold` dB above `pre` raised by
+ * `offset` dB, each as its first and last bin.
+ */
+export function raisedRuns(
+    pre: readonly number[],
+    post: readonly number[],
+    { offset = 0, threshold = 0 }: { offset?: number; threshold?: number } = {},
+): [number, number][] {
+    const count = Math.min(pre.length, post.length);
+    const runs: [number, number][] = [];
+    let start = -1;
+    for (let index = 0; index <= count; index++) {
+        const raised = index < count && post[index] - offset - pre[index] > threshold;
+        if (raised && start < 0) {
+            start = index;
+        } else if (!raised && start >= 0) {
+            runs.push([start, index - 1]);
+            start = -1;
+        }
+    }
+    return runs;
+}
+
+/**
+ * Fills the gap where an effect's output spectrum rises above its input, as drawn by
+ * {@link drawSignalSpectra}: what the effect adds. `offset` is a gain in dB the effect applies
+ * to everything, such as its output gain: the gap then starts from the input raised by it, so
+ * only what the effect adds beyond it shows.
+ */
+export function fillRaisedSpectrum(
+    ctx: CanvasRenderingContext2D,
+    signal: { pre?: number[]; post?: number[] } | undefined,
+    width: number,
+    height: number,
+    fill: string,
+    offset = 0,
+) {
+    const { pre, post } = signal ?? {};
+    if (!pre || !post) {
+        return;
+    }
+    const x = (index: number) => frequencyToX(SPECTRUM_FREQUENCIES[index], width);
+    ctx.save();
+    ctx.beginPath();
+    raisedRuns(pre, post, { offset, threshold: RAISED_THRESHOLD_DB }).forEach(([first, last]) => {
+        const count = last - first + 1;
+        tracePath(
+            ctx,
+            count,
+            (step) => x(first + step),
+            (step) => spectrumY(post[first + step], first + step, height),
+        );
+        for (let step = count - 1; step >= 0; step--) {
+            ctx.lineTo(
+                x(first + step),
+                spectrumY(pre[first + step] + offset, first + step, height),
+            );
+        }
+        ctx.closePath();
+    });
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.restore();
+}
+
+/** How far above the input an output must rise to count as raised, past analyzer jitter. */
+const RAISED_THRESHOLD_DB = 0.5;
 
 /** The interface font at `size` pixels, for text drawn on a canvas. */
 export function uiFont(size: number, weight?: number | 'bold'): string {

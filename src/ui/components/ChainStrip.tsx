@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import { EFFECT_OVERVIEW, infoSubject } from '../hints/info';
 import {
     displayOrder,
     stepSelection,
@@ -36,10 +37,10 @@ interface ChainHandlers {
     onAdd: (kind: AddKind, position?: ChainPosition) => void;
 }
 
-/** Marks an item pinned open in the side panel. */
+/** Marks an item pinned open among the stacked panels. */
 function PinBadge() {
     return (
-        <span className="slot-pin" title="Pinned in the side panel">
+        <span className="slot-pin" title="Pinned open among the stacked panels" data-info="pin">
             <PinIcon pinned />
         </span>
     );
@@ -81,7 +82,7 @@ function SlotMeter({
         },
         [item.id, item.color],
     );
-    return <canvas ref={ref} className={className} title="Output level" />;
+    return <canvas ref={ref} className={className} title="Output level" data-info="slotMeter" />;
 }
 
 function PowerButton({
@@ -99,6 +100,7 @@ function PowerButton({
             className={`slot-power ${item.bypass ? '' : 'on'}`}
             aria-label={item.bypass ? `Enable ${label}` : `Bypass ${label}`}
             aria-pressed={!item.bypass}
+            data-info="slotPower"
             onClick={(event) => {
                 event.stopPropagation();
                 onToggle(item.id);
@@ -170,6 +172,8 @@ function EffectSlot({
                 handlers.onSelect(effect.id);
             }}
             title={`${info.label} — drag to reorder or into a parallel branch`}
+            data-effect={effect.type}
+            data-info={EFFECT_OVERVIEW}
         >
             {compact ? (
                 <>
@@ -304,6 +308,8 @@ function GroupBlock({
                     ? 'Band split — each branch gets one frequency band; drag effects into them'
                     : 'Parallel group — drag effects into its branches'
             }
+            data-effect={infoSubject(group)}
+            data-info={EFFECT_OVERVIEW}
         >
             <div className="group-head">
                 <PowerButton item={group} label={info.label} onToggle={handlers.onToggle} />
@@ -426,7 +432,7 @@ export function ChainStrip({
 }: {
     chain: ChainItem[];
     selectedId: string | undefined;
-    /** Items pinned open in the side panel, marked with a pin. */
+    /** Items pinned open among the stacked panels, marked with a pin. */
     pinnedIds?: ReadonlySet<string>;
     /** Whether the rack already holds the maximum number of effects. */
     full: boolean;

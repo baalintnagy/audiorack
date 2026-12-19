@@ -227,12 +227,14 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
         <div className="editor distortion-editor">
             <div className="display split">
                 <canvas
+                    data-info="display"
                     ref={filterRef}
                     className="display-canvas interactive"
                     title="Tone shaping over the input and output spectra · drag the Low Cut and Tone lines"
                     {...filterPointer}
                 />
                 <canvas
+                    data-info="transfer"
                     ref={curveRef}
                     className="transfer-canvas"
                     title="Transfer curve at the drive, dots where the signal reaches · drag up or down for drive · wheel for bias"
@@ -243,6 +245,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                 <ControlGroup title="Drive">
                     <div className="stack distortion-styles">
                         <Segmented
+                            info="style"
                             label="Style"
                             {...bind('style')}
                             options={DISTORTION_STYLES.map((value) => ({
@@ -272,6 +275,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                 <ControlGroup title="Output">
                     <div className="stack">
                         <Segmented
+                            info="oversampling"
                             label="Oversampling"
                             {...bind('oversampling')}
                             options={OVERSAMPLING_FACTORS.map((value) => ({

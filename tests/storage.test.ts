@@ -15,6 +15,7 @@ import {
     setTabScope,
     sharedRackStore,
     tabRackStore,
+    windowLayoutStore,
 } from '../src/shared/storage';
 
 describe('rack storage', () => {
@@ -63,6 +64,16 @@ describe('rack storage', () => {
         expect(await panelPinsStore(5).load()).toBeUndefined();
         await forgetTab(4);
         expect(await panelPinsStore(4).load()).toBeUndefined();
+    });
+
+    it('remembers how rack windows lay out their panels, one at a time by default', async () => {
+        expect(await windowLayoutStore.load()).toBe('single');
+        await windowLayoutStore.save('stacked');
+        expect(await windowLayoutStore.load()).toBe('stacked');
+        await windowLayoutStore.save('row');
+        expect(await windowLayoutStore.load()).toBe('row');
+        localStorage.setItem('audiorack:windowLayout', JSON.stringify('sideways'));
+        expect(await windowLayoutStore.load()).toBe('single');
     });
 
     it('keeps a tab without pins apart from one that never pinned', async () => {

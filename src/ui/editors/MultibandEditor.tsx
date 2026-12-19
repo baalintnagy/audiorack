@@ -162,6 +162,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
         <div className="editor multiband-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
                     {...pointer}
@@ -240,6 +241,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                     />
                     <div className="stack">
                         <Toggle
+                            info="bandSolo"
                             active={band.solo}
                             onChange={(solo) => updateBand(bandIndex, { solo })}
                             color="#ffd84f"
@@ -250,6 +252,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                             Solo
                         </Toggle>
                         <Toggle
+                            info="bandMute"
                             active={band.mute}
                             onChange={(mute) => updateBand(bandIndex, { mute })}
                             color="#ff5e7a"
@@ -257,6 +260,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                             Mute
                         </Toggle>
                         <Toggle
+                            info="bandBypass"
                             active={band.bypass}
                             onChange={(bypass) => updateBand(bandIndex, { bypass })}
                             color="#8a94a6"

@@ -170,6 +170,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
         <div className="editor chorus-editor">
             <div className="display">
                 <canvas
+                    data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
                     title="Each voice's delay over two LFO cycles, left solid, right dashed · drag the node up for depth, sideways for rate · its ring or the wheel for the delay"
@@ -180,6 +181,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                 <ControlGroup title="Voices">
                     <div className="stack">
                         <Segmented
+                            info="voices"
                             label="Voices"
                             {...bind('voices')}
                             options={CHORUS_VOICES.map((value) => ({ value, label: `${value}` }))}

@@ -121,6 +121,7 @@ function ChannelStrip({
                 </div>
                 <div className="strip-buttons">
                     <Toggle
+                        info="branchInvert"
                         className="strip-invert"
                         active={branch.invert}
                         onChange={(invert) => onChange({ invert })}
@@ -130,6 +131,7 @@ function ChannelStrip({
                         Ø
                     </Toggle>
                     <Toggle
+                        info="branchMute"
                         className="danger-toggle"
                         active={branch.mute}
                         onChange={(mute) => onChange({ mute })}
@@ -139,6 +141,7 @@ function ChannelStrip({
                         M
                     </Toggle>
                     <Toggle
+                        info="branchSolo"
                         active={branch.solo}
                         onChange={(solo) => onChange({ solo })}
                         color={SOLO_COLOR}
@@ -248,6 +251,7 @@ function BandSplitDisplay({
     return (
         <div className="display band-split-display">
             <canvas
+                data-info="display"
                 ref={ref}
                 className="display-canvas interactive"
                 {...pointer}
@@ -318,6 +322,7 @@ export function ParallelEditor({
                         className="strip-add"
                         onClick={() => update(addBranch)}
                         title={split ? 'Add a band, splitting the widest one' : 'Add a branch'}
+                        data-info={split ? 'addBand' : 'addBranch'}
                         aria-label={split ? 'Add a band' : 'Add a branch'}
                     >
                         <PlusIcon />
@@ -337,6 +342,7 @@ export function ParallelEditor({
                 <div className="parallel-side">
                     <div>
                         <Segmented
+                            info="branchInput"
                             label="Branch input"
                             value={split ? 'bands' : 'same'}
                             options={[

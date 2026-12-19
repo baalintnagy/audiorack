@@ -296,12 +296,14 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
         <div className="editor reverb-editor">
             <div className="display split">
                 <canvas
+                    data-info="display"
                     ref={decayRef}
                     className="display-canvas interactive"
                     title="Decay by frequency · drag the node up for decay, sideways for damping · its ring or the wheel for the bass"
                     {...decayPointer}
                 />
                 <canvas
+                    data-info="firstReflections"
                     ref={envelopeRef}
                     className="effect-side-canvas"
                     title="The first 400 ms · drag the line for predelay · drag the node sideways for size, up for early reflections · its ring for diffusion"
@@ -316,6 +318,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                     <Knob spec={SPECS.modulation} {...bind('modulation')} color={color} />
                     <div className="stack">
                         <Toggle
+                            info="freeze"
                             {...bindToggle('freeze')}
                             color={color}
                             title="Hold the tail forever and let no new sound in"

@@ -129,6 +129,7 @@ function LoudnessHistory({
     );
     return (
         <canvas
+            data-info="display"
             ref={ref}
             className="history-canvas"
             title="Drag the target line to change the target"
@@ -219,7 +220,7 @@ function LoudnessReadouts({
         },
         [color, target],
     );
-    return <canvas ref={ref} className="loudness-readouts" />;
+    return <canvas data-info="readouts" ref={ref} className="loudness-readouts" />;
 }
 
 export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudness'>) {
@@ -264,6 +265,7 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
                 <ControlGroup title="Target">
                     <div className="stack">
                         <Segmented
+                            info="targetPreset"
                             value={TARGETS.find((item) => item.value === p.targetLufs)?.value ?? 0}
                             options={TARGETS}
                             onChange={(targetLufs) => setParams({ targetLufs })}
@@ -275,6 +277,7 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
                 <ControlGroup title="Measurement">
                     <IconButton
                         label="Reset the measurement"
+                        info="resetMeasurement"
                         hint="Start the integrated loudness, range and maximum readings over"
                         onClick={() => setParams({ resets: p.resets + 1 })}
                     >

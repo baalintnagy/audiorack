@@ -134,6 +134,7 @@ function HistoryView({
     );
     return (
         <canvas
+            data-info="display"
             ref={ref}
             className="history-canvas"
             title="Drag the target or the gate line"
@@ -193,7 +194,9 @@ function GainMeter({
         },
         [color, maxBoostDb, maxCutDb],
     );
-    return <canvas ref={ref} className="leveler-gain" title="The gain applied now" />;
+    return (
+        <canvas data-info="gain" ref={ref} className="leveler-gain" title="The gain applied now" />
+    );
 }
 
 export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler'>) {
@@ -233,6 +236,7 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                 <ControlGroup title="Target">
                     <div className="stack">
                         <Segmented
+                            info="targetPreset"
                             value={TARGETS.find((item) => item.value === p.targetLufs)?.value ?? 0}
                             options={TARGETS}
                             onChange={(targetLufs) => setParams({ targetLufs })}
@@ -244,6 +248,7 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                 <ControlGroup title="Speed">
                     <div className="stack">
                         <Segmented
+                            info="speed"
                             value={p.fast ? 'fast' : 'slow'}
                             options={[
                                 {

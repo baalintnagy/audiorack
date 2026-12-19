@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { EFFECT_OVERVIEW } from '../hints/info';
 import {
     EFFECT_INFO,
     EFFECT_TYPES,
@@ -26,15 +27,26 @@ function MenuItem({
     label,
     description,
     color,
+    subject,
     onClick,
 }: {
     label: string;
     description: string;
     color: string;
+    /** The effect type or kind of group it adds, whose story its hint tells. */
+    subject: string;
     onClick: () => void;
 }) {
     return (
-        <button type="button" role="menuitem" className="menu-item" onClick={onClick}>
+        <button
+            type="button"
+            role="menuitem"
+            className="menu-item"
+            title={label}
+            data-effect={subject}
+            data-info={EFFECT_OVERVIEW}
+            onClick={onClick}
+        >
             <span className="menu-swatch" style={{ background: color }} />
             <span className="menu-item-text">
                 <strong>{label}</strong>
@@ -95,6 +107,7 @@ export function AddMenu({
                     setOpen(!open);
                 }}
                 title={title}
+                data-info={variant === 'lane' ? 'addToBranch' : 'addEffect'}
             >
                 <PlusIcon />
             </button>
@@ -116,6 +129,7 @@ export function AddMenu({
                                     label={EFFECT_INFO[type].label}
                                     description={EFFECT_INFO[type].description}
                                     color={EFFECT_INFO[type].color}
+                                    subject={type}
                                     onClick={() => choose(type)}
                                 />
                             ))}
@@ -128,12 +142,14 @@ export function AddMenu({
                                 label={PARALLEL_INFO.label}
                                 description={PARALLEL_INFO.description}
                                 color={PARALLEL_INFO.color}
+                                subject="parallel"
                                 onClick={() => choose('parallel')}
                             />
                             <MenuItem
                                 label={BAND_SPLIT_INFO.label}
                                 description={BAND_SPLIT_INFO.description}
                                 color={BAND_SPLIT_INFO.color}
+                                subject="bandsplit"
                                 onClick={() => choose('bandsplit')}
                             />
                         </div>

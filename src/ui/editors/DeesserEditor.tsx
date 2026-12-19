@@ -77,6 +77,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                 <ControlGroup title="Mode">
                     <div className="stack">
                         <Segmented
+                            info="mode"
                             {...bind('mode')}
                             options={[
                                 { value: 'split', label: 'Split' },
@@ -85,6 +86,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                             color={color}
                         />
                         <Toggle
+                            info="listen"
                             {...bindToggle('listen')}
                             color={color}
                             title="Hear only the detected sibilance"

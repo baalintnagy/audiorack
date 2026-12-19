@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { gainComputerDb, gainReductionDb } from '../src/dsp/dynamics';
 import { createKernel } from '../src/dsp/kernels';
+import { BASS_BOOST_FIELDS } from '../src/dsp/kernels/bassboost';
 import { utilityGains } from '../src/dsp/kernels/utility';
 import { RackProcessor } from '../src/dsp/rack';
 import {
@@ -120,6 +121,26 @@ describe('effect kernels', () => {
         const signal = sine(50, 0.6, 0.1);
         const { output } = run('bassboost', { boostDb: 9, frequency: 100, harmonics: 0 }, signal);
         expect(db(rms(output[0], 14400) / rms(signal, 14400))).toBeGreaterThan(6);
+    });
+
+    it('reports the harmonics the bass booster adds, and none without bass to work on', () => {
+        const harmonicsOf = (frequency: number, harmonics: number) => {
+            const { kernel } = run(
+                'bassboost',
+                { frequency: 100, harmonics },
+                sine(frequency, 0.5, 0.2),
+            );
+            const first = kernel.takeMeters?.() ?? [];
+            const second = kernel.takeMeters?.() ?? [];
+            return { first: first[BASS_BOOST_FIELDS.harmonics], second };
+        };
+        const bass = harmonicsOf(60, 100);
+        expect(bass.first).toBeGreaterThan(0.01);
+        // Taking the meters starts the next peak over.
+        expect(bass.second).toEqual([0]);
+        expect(harmonicsOf(60, 0).first).toBe(0);
+        // Only the onset of a treble tone reaches the enhancer's band.
+        expect(harmonicsOf(4000, 100).first).toBeLessThan(bass.first / 10);
     });
 
     it('uses a constant-power pan law that is transparent at the center', () => {

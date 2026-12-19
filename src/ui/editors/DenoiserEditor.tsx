@@ -225,6 +225,7 @@ function NoiseDisplay({
     );
     return (
         <canvas
+            data-info="display"
             ref={ref}
             className="display-canvas"
             title="Drag the dashed line for the largest reduction, the pass curve above the noise for the threshold"
@@ -294,6 +295,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                 <ControlGroup title="Noise floor">
                     <div className="stack">
                         <Segmented
+                            info="mode"
                             {...bind('mode')}
                             options={[
                                 {
@@ -311,6 +313,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                         />
                         <div className="denoiser-learn">
                             <Toggle
+                                info="learn"
                                 active={p.learning}
                                 onChange={learn}
                                 color={color}
@@ -333,6 +336,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                 <IconButton
                                     small
                                     label="Forget the learned noise profile"
+                                    info="forget"
                                     onClick={() => setParams({ profile: [], mode: 'adaptive' })}
                                 >
                                     <TrashIcon />
@@ -345,6 +349,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                     <div className="stack">
                         {!usesProfile && (
                             <Toggle
+                                info="freeze"
                                 {...bindToggle('freeze')}
                                 color={color}
                                 label="Freeze"
@@ -354,6 +359,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                             </Toggle>
                         )}
                         <Toggle
+                            info="listen"
                             {...bindToggle('listen')}
                             color={color}
                             title="Hear only what is removed"

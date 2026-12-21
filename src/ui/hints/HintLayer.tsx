@@ -59,14 +59,19 @@ function fallbackText(target: Element): string {
     return target instanceof HTMLButtonElement ? (target.textContent?.trim() ?? '') : '';
 }
 
-/** Places the hint below its target, or above it when there is no room below, inside the window. */
+/**
+ * Places the hint below its target, or above it when there is no room below, inside the window.
+ * An option of a switch keeps the hint clear of the whole switch, so the hint never covers the
+ * options next to it, such as those of a switch laid out in rows.
+ */
 function place(hint: HTMLElement, target: Element) {
     const anchor = target.getBoundingClientRect();
+    const span = (target.closest('[role="radiogroup"]') ?? target).getBoundingClientRect();
     const { width, height } = hint.getBoundingClientRect();
     const view = document.documentElement;
-    const below = anchor.bottom + GAP;
+    const below = span.bottom + GAP;
     const fitsBelow = below + height <= view.clientHeight - GAP;
-    const top = fitsBelow ? below : Math.max(GAP, anchor.top - GAP - height);
+    const top = fitsBelow ? below : Math.max(GAP, span.top - GAP - height);
     const centered = anchor.left + anchor.width / 2 - width / 2;
     const left = Math.min(Math.max(GAP, centered), view.clientWidth - width - GAP);
     hint.style.top = `${Math.round(top)}px`;

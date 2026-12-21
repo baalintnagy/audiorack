@@ -22,7 +22,7 @@ import { specValue, wheelStep } from '../display/handles';
 import { nodeHandle, type ControlNode } from '../display/node';
 import { wheelEditsDisplays, type DragHandle } from '../display/pointer';
 import { dbToY, frequencyToX, pixelFrequencies, xToFrequency, yToDb } from '../graph';
-import { formatFrequency, fromNormalized, toNormalized } from '../format';
+import { formatFrequency, formatValue, fromNormalized, toNormalized } from '../format';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { SLOPE_OPTIONS } from './options';
@@ -369,6 +369,18 @@ export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
                         number={index + 1}
                         detail={formatFrequency(band.frequency)}
                         listening={band.id === listen}
+                        title={[
+                            `Band ${index + 1}: ${TYPE_LABELS[band.type]} at ${formatFrequency(band.frequency)}`,
+                            [
+                                hasGain(band.type) && formatValue(SPECS.gainDb, band.gainDb),
+                                `Q ${formatValue(SPECS.q, band.q)}`,
+                                !band.enabled && 'switched off',
+                                band.id === listen && 'heard alone',
+                            ]
+                                .filter(Boolean)
+                                .join(', '),
+                            'Click to edit it, right-click to hear it alone',
+                        ].join('\n')}
                         onClick={() => selectBand(band)}
                         onContextMenu={(event) => {
                             event.preventDefault();

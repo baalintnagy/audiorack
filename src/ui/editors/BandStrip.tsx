@@ -44,6 +44,19 @@ export function BandStrip({
                     key={index}
                     color={tint(index)}
                     selected={index === selected}
+                    title={[
+                        bands.length === 1
+                            ? 'The whole signal, as one band'
+                            : `${bandLabel(index, bands.length)} band`,
+                        [band.solo && 'soloed', band.mute && 'muted', band.bypass && 'bypassed']
+                            .filter(Boolean)
+                            .join(', '),
+                        onListen
+                            ? 'Click to edit it, right-click to hear it alone'
+                            : 'Click to edit its settings',
+                    ]
+                        .filter(Boolean)
+                        .join('\n')}
                     onClick={() => onSelect(index)}
                     picker={picker?.(index)}
                     onContextMenu={

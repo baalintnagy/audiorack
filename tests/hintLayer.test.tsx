@@ -232,4 +232,42 @@ describe('HintLayer', () => {
         expect(noTooltip(button)).toBe(true);
         expect(hint()?.textContent).toContain('Turn Bypass Off');
     });
+    it('keeps the hint of a switch option clear of the whole switch', () => {
+        render(
+            '<div role="radiogroup" id="group">' +
+                '<button id="a" title="Tube">Tube</button><button id="b" title="Hard">Hard</button>' +
+                '</div>',
+        );
+        // A switch in two rows: Tube on top, Hard below it.
+        const boxes: Record<string, DOMRect> = {
+            group: new DOMRect(0, 100, 80, 40),
+            a: new DOMRect(0, 100, 40, 20),
+            b: new DOMRect(0, 120, 40, 20),
+        };
+        const original = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function (this: Element) {
+            return boxes[this.id] ?? new DOMRect(0, 0, 100, 30);
+        };
+        const view = document.documentElement;
+        const topOfHint = (windowHeight: number) => {
+            Object.defineProperty(view, 'clientHeight', {
+                value: windowHeight,
+                configurable: true,
+            });
+            hover(document.getElementById('a')!);
+            wait(SHOW_DELAY_MS);
+            const top = Number.parseFloat((hint() as HTMLElement).style.top);
+            hover(container);
+            wait(SHOW_DELAY_MS);
+            return top;
+        };
+        try {
+            // Below the whole switch where there is room, else above it: never over Hard.
+            expect(topOfHint(600)).toBeGreaterThanOrEqual(140);
+            expect(topOfHint(160) + 30).toBeLessThanOrEqual(100);
+        } finally {
+            Element.prototype.getBoundingClientRect = original;
+            Reflect.deleteProperty(view, 'clientHeight');
+        }
+    });
 });

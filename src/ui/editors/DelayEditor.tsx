@@ -252,6 +252,17 @@ export function DelayEditor({ effect, setParams }: EditorProps<'delay'>) {
                         off={!item.enabled}
                         number={index + 1}
                         detail={`${formatValue(SPECS.pan, item.pan)}${item.pingPong ? ' ⇄' : ''}`}
+                        title={[
+                            `${tapName(index)}: an echo after ${Math.round(item.timeMs)} ms`,
+                            [
+                                `Pan ${formatValue(SPECS.pan, item.pan)}`,
+                                item.pingPong && 'Ping-Pong',
+                                !item.enabled && 'switched off',
+                            ]
+                                .filter(Boolean)
+                                .join(', '),
+                            'Click to edit this echo',
+                        ].join('\n')}
                         onClick={() => setSelected(index)}
                     >
                         <span>{Math.round(item.timeMs)} ms</span>

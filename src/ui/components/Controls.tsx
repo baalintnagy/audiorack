@@ -88,6 +88,7 @@ export function BandChip({
     onContextMenu,
     remove,
     picker,
+    title,
     children,
 }: {
     color: string;
@@ -103,6 +104,8 @@ export function BandChip({
     remove?: { label: string; onClick: () => void };
     /** A color picker at the chip's start, for the band's color; it shows `number` itself. */
     picker?: ReactNode;
+    /** The chip's hint: what it stands for, then how to use it. */
+    title: string;
     children: ReactNode;
 }) {
     const chip = (
@@ -112,6 +115,7 @@ export function BandChip({
             style={{ '--chip-color': color }}
             onClick={onClick}
             onContextMenu={onContextMenu}
+            title={title}
         >
             {number !== undefined && !picker && <span className="band-chip-index">{number}</span>}
             {children}

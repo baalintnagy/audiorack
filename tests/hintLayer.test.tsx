@@ -2,7 +2,7 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HintLayer, SHOW_DELAY_MS } from '../src/ui/hints/HintLayer';
+import { HintLayer, SHOW_DELAY_MS, SWITCH_GRACE_MS } from '../src/ui/hints/HintLayer';
 import { UI_INFO } from '../src/ui/hints/uiInfo';
 
 // React's act() wants to know it runs in a test environment.
@@ -123,6 +123,40 @@ describe('HintLayer', () => {
         outer.append(added);
         await settle();
         expect(noTooltip(added.firstElementChild!)).toBe(true);
+    });
+
+    it('waits the whole delay again for each control the pointer moves on to', () => {
+        render('<button id="a" title="Bypass">a</button><button id="b" title="Solo">b</button>');
+        hover(document.getElementById('a')!);
+        wait(SHOW_DELAY_MS);
+        expect(hint()?.textContent).toContain('Bypass');
+        hover(document.getElementById('b')!);
+        wait(SWITCH_GRACE_MS);
+        expect(hint()).toBeNull();
+        wait(SHOW_DELAY_MS - SWITCH_GRACE_MS - 1);
+        expect(hint()).toBeNull();
+        wait(1);
+        expect(hint()?.textContent).toContain('Solo');
+    });
+
+    it('shows no hints while the pointer sweeps over controls', () => {
+        render('<button id="a" title="Bypass">a</button><button id="b" title="Solo">b</button>');
+        for (let pass = 0; pass < 4; pass++) {
+            hover(document.getElementById(pass % 2 === 0 ? 'a' : 'b')!);
+            wait(SHOW_DELAY_MS - 100);
+        }
+        expect(hint()).toBeNull();
+    });
+
+    it('keeps the hint when the pointer crosses a control on its way to it', () => {
+        render('<button id="a" title="Bypass">a</button><button id="b" title="Solo">b</button>');
+        hover(document.getElementById('a')!);
+        wait(SHOW_DELAY_MS);
+        hover(document.getElementById('b')!);
+        wait(SWITCH_GRACE_MS - 50);
+        hover(hint()!);
+        wait(SHOW_DELAY_MS * 2);
+        expect(hint()?.textContent).toContain('Bypass');
     });
 
     it('hides once the pointer leaves the window, still without a tooltip', () => {

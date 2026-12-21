@@ -3,13 +3,16 @@ import { InfoIcon, DemoIcon } from '../components/icons';
 import { describe, type InfoText } from './info';
 import { HINT_ATTRIBUTE, TitleMover } from './titleMover';
 
-/** How long the pointer rests on something before its hint shows. */
-export const SHOW_DELAY_MS = 1000;
 /**
- * How long the pointer rests on something else while a hint shows before the hint moves there:
- * long enough to cross what lies between a target and its hint on the way to its buttons.
+ * How long the pointer rests on something before its hint shows. Moving on to something else
+ * starts the wait again, so sweeping over neighbouring controls shows no hints.
  */
-const SWITCH_DELAY_MS = 150;
+export const SHOW_DELAY_MS = 600;
+/**
+ * How long a hint stays once the pointer moves on to something else: long enough to cross what
+ * lies between a target and its hint on the way to its buttons.
+ */
+export const SWITCH_GRACE_MS = 150;
 /**
  * Whether an effect's stories offer the audio demo button. Off until the demo popup exists; which
  * controls get a demo is still worked out (`InfoText.demo`).
@@ -106,12 +109,17 @@ export function HintLayer() {
             window.clearTimeout(hideTimer);
         };
 
-        /** Takes the hint away, still knowing the element pointed at. */
-        const hideBubble = () => {
-            clearTimers();
+        /** Takes the hint away, leaving any wait for the next one running. */
+        const dropBubble = () => {
             shown = false;
             setExpanded(false);
             setSubject(undefined);
+        };
+
+        /** Takes the hint away, still knowing the element pointed at. */
+        const hideBubble = () => {
+            clearTimers();
+            dropBubble();
         };
 
         const hide = () => {
@@ -163,7 +171,13 @@ export function HintLayer() {
                 return;
             }
             pointed = target;
-            showPointed(shown ? SWITCH_DELAY_MS : SHOW_DELAY_MS);
+            // The shown hint goes after a moment, unless the pointer reaches it, and the new
+            // target waits the whole delay of its own.
+            if (shown) {
+                window.clearTimeout(hideTimer);
+                hideTimer = window.setTimeout(dropBubble, SWITCH_GRACE_MS);
+            }
+            showPointed(SHOW_DELAY_MS);
         };
 
         const onPointerOut = (event: PointerEvent) => {

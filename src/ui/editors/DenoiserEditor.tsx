@@ -6,7 +6,7 @@ import { logFrequencies } from '../../shared/spectrum';
 import { ControlGroup, IconButton, Segmented, Stack, Toggle } from '../components/Controls';
 import { FreezeIcon, RecordIcon, TrashIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
-import { ReductionMeter } from '../components/Meters';
+import { ReductionMeter } from '../components/meters/ReductionMeter';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';

@@ -135,6 +135,9 @@ class Drift {
     }
 }
 
+/** Where each reading sits in the kernel's meters, in the order `takeMeters` returns them. */
+export const VINYL_FIELDS = { cents: 0, dropout: 1, clicks: 2, pops: 3 };
+
 /**
  * Vinyl and tape: wow, flutter and warp bend the pitch through a moving delay, the signal saturates,
  * the band narrows with age, and the medium adds its noise: hiss and rumble with clicks and pops
@@ -365,7 +368,7 @@ export class VinylKernel implements Kernel<VinylParams> {
 
     /**
      * For the display: the pitch deviation in cents, the level of the dropouts, and the clicks
-     * and pops since it last looked.
+     * and pops since it last looked; see {@link VINYL_FIELDS}.
      */
     takeMeters() {
         const readings = [

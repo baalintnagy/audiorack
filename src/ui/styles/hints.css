@@ -1,0 +1,132 @@
+/* The styled hint that replaces the browser's tooltips, with its story opening below. */
+.hint {
+    position: fixed;
+    z-index: 100;
+    top: 0;
+    left: 0;
+    max-width: min(340px, calc(100vw - 12px));
+    padding: 7px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: #1a1e26;
+    box-shadow: var(--shadow);
+    color: var(--text);
+    font-size: 12.5px;
+    line-height: 1.45;
+    animation: hint-in 120ms ease-out;
+}
+
+.hint.expanded {
+    max-width: min(390px, calc(100vw - 12px));
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border-strong));
+}
+
+@keyframes hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(-2px);
+    }
+}
+
+.hint-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.hint-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+    padding: 3px 0;
+    white-space: pre-line;
+}
+
+.hint-body {
+    color: var(--text-dim);
+}
+
+.hint-button,
+.hint-demo {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-dim);
+    cursor: pointer;
+}
+
+/*
+ * Styled like the add-effect button: blue while the story is closed, the accent color once it is
+ * open.
+ */
+.hint-button {
+    --hint-button-color: #4fb3ff;
+    width: 28px;
+    height: 28px;
+    margin-left: -5px;
+    padding: 0;
+    border-color: color-mix(in srgb, var(--hint-button-color) 45%, var(--border));
+    background: color-mix(in srgb, var(--hint-button-color) 12%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--hint-button-color) 22%, transparent);
+    color: var(--hint-button-color);
+    transition:
+        color 0.12s ease,
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.hint-button.on {
+    --hint-button-color: var(--accent);
+}
+
+.hint-button:hover {
+    border-color: var(--hint-button-color);
+    background: color-mix(in srgb, var(--hint-button-color) 20%, transparent);
+    box-shadow: 0 0 25px color-mix(in srgb, var(--hint-button-color) 94%, transparent);
+}
+
+.hint-more {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 8px 4px 2px 0;
+    border-top: 1px solid var(--border);
+    animation: hint-in 140ms ease-out;
+}
+
+.hint-more p {
+    flex: 1;
+    margin: 0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.hint-demo {
+    flex-direction: column;
+    gap: 2px;
+    min-width: 54px;
+    padding: 7px 5px;
+    border-color: var(--border-strong);
+    font-size: 11px;
+}
+
+.hint-demo:disabled {
+    cursor: default;
+    opacity: 0.55;
+}
+
+.hint-soon {
+    color: var(--text-faint);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}

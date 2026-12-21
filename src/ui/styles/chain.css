@@ -1,0 +1,397 @@
+/* Chain */
+
+.chain-frame {
+    position: relative;
+    flex: none;
+    min-width: 0;
+}
+
+.chain:focus-visible {
+    outline-offset: -1px;
+}
+
+.chain-scroll {
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    padding: 0;
+    border: 0;
+    color: var(--text-dim);
+    transition: color 0.15s;
+}
+
+.chain-scroll svg {
+    transition: filter 0.15s;
+}
+
+.chain-scroll:hover {
+    color: var(--accent);
+}
+
+.chain-scroll:hover svg {
+    filter: drop-shadow(0 0 6px var(--accent)) drop-shadow(0 0 12px var(--accent));
+}
+
+.chain-scroll.left {
+    left: 1px;
+    justify-content: start;
+    padding-left: 4px;
+    border-radius: var(--radius) 0 0 0;
+    background: linear-gradient(90deg, #12151b 85%, transparent);
+}
+
+.chain-scroll.right {
+    right: 1px;
+    justify-content: end;
+    padding-right: 4px;
+    border-radius: 0 var(--radius) 0 0;
+    background: linear-gradient(270deg, #12151b 85%, transparent);
+}
+
+/* A line between the scroll arrow, or IN and OUT, and the chain. */
+.chain-scroll::after,
+.chain-io::after {
+    content: '';
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    width: 1px;
+    background: var(--border);
+}
+
+.chain-scroll.left::after {
+    right: 6px;
+}
+
+.chain-scroll.right::after {
+    left: 6px;
+}
+
+.chain {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 84px;
+    flex: none;
+    /* Room above and below the cards for their glow under the pointer. */
+    padding: 11px 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #12151b;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: #3a4150 transparent;
+}
+
+.chain-empty {
+    flex: 1;
+    padding: 0 12px;
+    color: var(--text-faint);
+    font-size: 12px;
+    text-align: center;
+}
+
+.chain-io {
+    position: relative;
+    align-self: stretch;
+    display: grid;
+    place-items: center;
+    width: 16px;
+    flex: none;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--text-faint);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+/* IN and OUT are turned half round, so the line on the chain side of IN is on its left. */
+.chain-io.in {
+    margin-right: 6px;
+}
+
+.chain-io.out {
+    margin-left: 6px;
+}
+
+.chain-io.in::after {
+    left: -7px;
+}
+
+.chain-io.out::after {
+    right: -7px;
+}
+
+.slot {
+    --slot-color: var(--accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 84px;
+    height: 60px;
+    flex: none;
+    padding: 5px 7px 6px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: linear-gradient(180deg, #222731, #191c23);
+    cursor: grab;
+    user-select: none;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s,
+        opacity 0.15s;
+}
+
+.slot::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    border-radius: 6px 6px 0 0;
+    background: var(--slot-color);
+    opacity: 0.8;
+}
+
+.slot:hover {
+    border-color: var(--border-strong);
+}
+
+/* A card under the pointer glows in its color; a drop marker, if shown, takes precedence. */
+.slot:hover:not(.drop-before, .drop-after) {
+    box-shadow: 0 0 25px color-mix(in srgb, var(--slot-color) 57%, transparent);
+}
+
+.slot.selected {
+    border-color: var(--slot-color);
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--slot-color) 40%, transparent),
+        0 0 16px color-mix(in srgb, var(--slot-color) 22%, transparent);
+}
+
+.slot.selected:hover:not(.drop-before, .drop-after) {
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--slot-color) 70%, transparent),
+        0 0 42px color-mix(in srgb, var(--slot-color) 76%, transparent);
+}
+
+.slot.bypassed {
+    opacity: 0.5;
+}
+
+.slot.drop-before {
+    box-shadow: -4px 0 0 -1px var(--accent);
+}
+
+.slot.drop-after {
+    box-shadow: 4px 0 0 -1px var(--accent);
+}
+
+.slot-top {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.slot-power {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #2c323d;
+    color: var(--text-faint);
+}
+
+.slot-power.on {
+    color: var(--slot-color);
+    background: color-mix(in srgb, var(--slot-color) 18%, #1a1e25);
+}
+
+.slot-power {
+    transition:
+        color 0.12s ease,
+        background 0.12s ease,
+        filter 0.12s ease;
+}
+
+.slot-power:hover {
+    color: var(--text-dim);
+    background: #3a414d;
+    filter: drop-shadow(0 0 8px rgb(200 212 230 / 85%));
+}
+
+/* The glow comes only under the pointer. */
+.slot-power.on:hover {
+    color: var(--slot-color);
+    background: color-mix(in srgb, var(--slot-color) 30%, #1a1e25);
+    filter: drop-shadow(0 0 3px var(--slot-color));
+}
+
+.slot-power svg {
+    width: 11px;
+    height: 11px;
+}
+
+/* A pin on an item kept open in the side panel. */
+.slot-pin {
+    display: grid;
+    place-items: center;
+    flex: none;
+    color: var(--slot-color);
+}
+
+.slot-pin svg {
+    width: 10px;
+    height: 10px;
+}
+
+/* Beside the slot number rather than the power button. */
+.slot-top .slot-pin {
+    margin-left: auto;
+}
+
+.slot-top .slot-pin + .slot-index {
+    flex: none;
+}
+
+.slot-index {
+    flex: 1;
+    font-size: 10px;
+    color: var(--text-faint);
+    text-align: right;
+}
+
+.slot-remove {
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--danger);
+    opacity: 0.6;
+    transition:
+        opacity 0.15s,
+        color 0.15s,
+        background 0.15s,
+        box-shadow 0.15s;
+}
+
+.slot-remove svg,
+.panel-remove svg {
+    display: block;
+}
+
+/* The button is wider than tall: the icon fills it and centers its square cross across. */
+.panel-remove svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* Over its slot it stands out more; over the button itself it fills red. */
+.slot:hover .slot-remove,
+.slot:focus-within .slot-remove,
+.group:hover > .slot-remove,
+.group:focus-within > .slot-remove {
+    opacity: 1;
+    background: rgb(255 94 122 / 14%);
+}
+
+/* Named with its slot, group or strip, so it wins over the rule above. */
+:is(.slot, .group, .strip, .band-chip-item) .slot-remove:hover,
+:is(.slot, .group, .strip, .band-chip-item) .slot-remove:focus-visible,
+.panel-actions .panel-remove:hover:not(:disabled),
+.panel-actions .panel-remove:focus-visible {
+    opacity: 1;
+    color: #fff;
+    border-color: var(--danger-muted);
+    background: var(--danger-muted);
+    box-shadow: 0 0 12px rgb(255 94 122 / 50%);
+}
+
+/* The panel header's buttons glow more than others, in the effect's color, as its remove cross does in red. */
+.panel-actions .ghost:hover:not(:disabled) {
+    box-shadow: 0 0 25px color-mix(in srgb, var(--effect-color) 85%, transparent);
+}
+
+.panel-actions .toggle:not(.on):hover:not(:disabled) {
+    box-shadow: 0 0 25px color-mix(in srgb, var(--toggle-color) 94%, transparent);
+}
+
+.panel-actions .toggle.on:hover:not(:disabled) {
+    box-shadow: 0 0 50px color-mix(in srgb, var(--toggle-color) 100%, transparent);
+}
+
+.panel-actions .panel-remove:hover:not(:disabled),
+.panel-actions .panel-remove:focus-visible {
+    box-shadow: 0 0 18px rgb(255 94 122 / 55%);
+}
+
+/* At rest it looks like the bypass switch beside it; under the pointer it fills red as above. */
+.panel-remove {
+    border-radius: 5px;
+    background: linear-gradient(180deg, #232832, #191d24);
+    color: color-mix(in srgb, var(--danger) 70%, var(--text-dim));
+    border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+}
+
+.slot-name {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--slot-color);
+}
+
+.slot-activity {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+}
+
+/* A group's output meter runs along its bottom, under its lanes. */
+.group-activity {
+    position: absolute;
+    left: 32px;
+    bottom: 5px;
+    /* A canvas keeps its own width between left and right, so the width is set outright. */
+    width: calc(100% - 38px);
+}
+
+.add-button {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 30px;
+    padding: 0;
+}
+
+.ghost.add-button:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.ghost.add-button:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 94%, transparent);
+}
+
+.add-plus {
+    display: block;
+    flex: none;
+    font-size: 16px;
+    color: var(--accent);
+}

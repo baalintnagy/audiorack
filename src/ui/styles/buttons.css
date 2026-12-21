@@ -1,0 +1,321 @@
+/* Generic buttons */
+
+.ghost {
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: rgb(255 255 255 / 3%);
+    color: var(--text-dim);
+    transition:
+        color 0.12s ease,
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.ghost:hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: rgb(255 255 255 / 6%);
+    box-shadow: var(--hover-glow);
+}
+
+.ghost.small {
+    height: 22px;
+    padding: 0 8px;
+    font-size: 11px;
+}
+
+.ghost.icon {
+    width: 28px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+}
+
+.ghost.small.icon {
+    width: 24px;
+}
+
+/* A toggle that shows only an icon. */
+.toggle.icon {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    min-width: 0;
+    padding: 0;
+}
+
+.toggle.small.icon {
+    width: 24px;
+    padding: 0;
+}
+
+/* A toggle sized to sit among small buttons, as in a panel header, keeping room for its label. */
+.toggle.small {
+    flex: none;
+    height: 22px;
+    min-width: 0;
+    padding: 0 8px;
+}
+
+.ghost.danger:hover:not(:disabled) {
+    color: #ff8090;
+    border-color: #7a3440;
+}
+
+.toggle {
+    --toggle-color: var(--accent);
+    height: 24px;
+    min-width: 44px;
+    padding: 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: linear-gradient(180deg, #232832, #191d24);
+    color: var(--text-dim);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+}
+
+/* Under the pointer a toggle lights up: brighter text and edge when off, a brighter fill when on. */
+.toggle {
+    transition:
+        color 0.12s ease,
+        border-color 0.12s ease,
+        background 0.12s ease,
+        box-shadow 0.12s ease,
+        filter 0.12s ease;
+}
+
+.toggle:not(.on):hover:not(:disabled) {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: linear-gradient(180deg, #2b313c, #1f232b);
+    box-shadow: 0 0 21px color-mix(in srgb, var(--toggle-color) 66%, transparent);
+}
+
+.toggle.on:hover:not(:disabled) {
+    filter: brightness(1.12);
+    box-shadow: 0 0 42px color-mix(in srgb, var(--toggle-color) 100%, transparent);
+}
+
+.toggle.on {
+    color: #0d0f13;
+    border-color: var(--toggle-color);
+    background: var(--toggle-color);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--toggle-color) 45%, transparent);
+}
+
+.bypass-all {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    min-width: 0;
+    height: 28px;
+    padding: 0;
+}
+
+/* The bypass and mute switches read red even while off, and redder under the pointer. */
+:is(.bypass-all, .danger-toggle):not(.on) {
+    color: color-mix(in srgb, var(--danger) 70%, var(--text-dim));
+    border-color: color-mix(in srgb, var(--danger) 30%, var(--border));
+}
+
+:is(.bypass-all, .danger-toggle):not(.on):hover:not(:disabled) {
+    color: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 60%, var(--border));
+}
+
+.segmented {
+    --toggle-color: var(--accent);
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.segmented-label,
+.knob-label,
+.control-group-title,
+.select-field > span,
+.meter-label,
+.readout-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+}
+
+.segmented-options {
+    display: flex;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #11141a;
+}
+
+.segmented-options button {
+    height: 22px;
+    padding: 0 8px;
+    border: 0;
+    border-right: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 11px;
+}
+
+.segmented-options button:last-child {
+    border-right: 0;
+}
+
+.segmented-options button.icon {
+    display: grid;
+    place-items: center;
+    padding: 0 9px;
+}
+
+.scope-switch .segmented-options button {
+    height: 28px;
+    white-space: nowrap;
+}
+
+.header-row > * {
+    flex-shrink: 0;
+}
+
+.header-row > .capture,
+.header-row > .header-spacer {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+/* Sized from zero, so a narrow row shrinks it rather than wrapping. */
+.header-row > .preset-menu {
+    /* Takes most of the spare room; the spacer only pushes Bypass to the end. */
+    flex: 6 1 0;
+    min-width: 200px;
+    max-width: 340px;
+}
+
+.header-separator {
+    width: 1px;
+    height: 22px;
+    background: var(--border-strong);
+}
+
+/* Buttons that belong together sit closer than the rest of the row: copy and paste, and the
+   window buttons. */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex: none;
+}
+
+.segmented.vertical .segmented-options {
+    flex-direction: column;
+}
+
+.segmented.vertical .segmented-options button {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.segmented.vertical .segmented-options button:last-child {
+    border-bottom: 0;
+}
+
+.segmented-options button.on {
+    background: color-mix(in srgb, var(--toggle-color) 85%, black);
+    color: #0d0f13;
+    font-weight: 600;
+}
+
+.segmented-options button {
+    transition:
+        background 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.segmented-options button:not(.on):hover:not(:disabled) {
+    background: rgb(255 255 255 / 6%);
+    color: var(--text);
+}
+
+.segmented-options button.on:hover:not(:disabled) {
+    background: var(--toggle-color);
+}
+
+/* The option under the pointer glows over its neighbours. */
+.segmented-options button:hover:not(:disabled) {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 21px color-mix(in srgb, var(--toggle-color) 80%, transparent);
+}
+
+/* The frame does not clip its options, so the options at its corners round their own. */
+.segmented-options button:first-child {
+    border-radius: 4px 0 0 4px;
+}
+
+.segmented-options button:last-child {
+    border-radius: 0 4px 4px 0;
+}
+
+.segmented.vertical .segmented-options button:first-child {
+    border-radius: 4px 4px 0 0;
+}
+
+.segmented.vertical .segmented-options button:last-child {
+    border-radius: 0 0 4px 4px;
+}
+
+:is(.saturator-styles, .distortion-styles) .segmented-options button {
+    border-radius: 0;
+}
+
+:is(.saturator-styles, .distortion-styles) .segmented-options button:nth-child(1) {
+    border-radius: 4px 0 0 0;
+}
+
+:is(.saturator-styles, .distortion-styles) .segmented-options button:nth-child(2) {
+    border-radius: 0 4px 0 0;
+}
+
+:is(.saturator-styles, .distortion-styles) .segmented-options button:nth-last-child(2) {
+    border-radius: 0 0 0 4px;
+}
+
+:is(.saturator-styles, .distortion-styles) .segmented-options button:last-child {
+    border-radius: 0 0 4px 0;
+}
+
+.select-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.select-field select {
+    height: 26px;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: #11141a;
+    transition:
+        border-color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.badge {
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgb(255 94 122 / 18%);
+    color: #ff9aac;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}

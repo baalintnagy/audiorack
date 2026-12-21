@@ -1,0 +1,75 @@
+/* Fader */
+
+.fader {
+    --fader-color: var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    min-height: 0;
+}
+
+.fader-body {
+    display: flex;
+    gap: 3px;
+    flex: 1;
+    min-height: 0;
+    padding: 8px 0;
+}
+
+.fader-scale {
+    position: relative;
+    width: 18px;
+    font-size: 9px;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-faint);
+}
+
+.fader-scale span {
+    position: absolute;
+    right: 0;
+    transform: translateY(50%);
+}
+
+.fader-track {
+    position: relative;
+    width: 6px;
+    border-radius: 3px;
+    background: #0a0c10;
+    box-shadow: 0 0 0 1px #222832;
+    cursor: ns-resize;
+    touch-action: none;
+}
+
+.fader-track:focus-visible {
+    outline: 1px solid var(--fader-color);
+    outline-offset: 4px;
+}
+
+.fader-fill {
+    position: absolute;
+    inset: auto 0 0;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--fader-color) 55%, transparent);
+    pointer-events: none;
+}
+
+.fader-cap {
+    position: absolute;
+    left: 50%;
+    width: 26px;
+    height: 14px;
+    border: 1px solid #0a0c0f;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #4a5262, #262b35 48%, #1a1e25 52%, #333a46);
+    box-shadow: 0 2px 4px rgb(0 0 0 / 60%);
+    transform: translate(-50%, 50%);
+}
+
+.fader-cap::after {
+    content: '';
+    position: absolute;
+    inset: 6px 3px auto;
+    height: 1px;
+    background: var(--fader-color);
+}

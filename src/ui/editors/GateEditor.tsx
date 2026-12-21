@@ -4,7 +4,8 @@ import { SPECS } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
 import { ControlGroup } from '../components/Controls';
 import { Knob } from '../components/Knob';
-import { DynamicsHistory, ReductionMeter } from '../components/Meters';
+import { DynamicsHistory } from '../components/meters/DynamicsHistory';
+import { ReductionMeter } from '../components/meters/ReductionMeter';
 import { drawGuide, RING_RADIUS } from '../display/draw';
 import { LINE_GRAB, settingHandle, specValue } from '../display/handles';
 import {

@@ -1,0 +1,88 @@
+:root {
+    /* Removing things: the remove crosses of the chain and the panels. */
+    --danger: #ff5e7a;
+    /* The fill of a remove cross under the pointer: the red, toned down. */
+    --danger-muted: color-mix(in srgb, var(--danger) 62%, #1a1e25);
+    color-scheme: dark;
+    font-family:
+        Inter,
+        'Segoe UI',
+        system-ui,
+        -apple-system,
+        sans-serif;
+    font-size: 12px;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+
+    --bg: #0e1014;
+    --bg-raised: #161a20;
+    --panel: linear-gradient(180deg, #1c2129 0%, #14171d 100%);
+    --panel-flat: #181c23;
+    --display: radial-gradient(ellipse at 50% 0%, #1b2230 0%, #0d1016 75%);
+    --border: #2a303a;
+    --border-strong: #3a4250;
+    --text: #e8ecf2;
+    --text-dim: #8d97a8;
+    --text-faint: #5d6676;
+    --accent: #ff9d4d;
+    /* The soft glow of a neutral button under the pointer. */
+    --hover-glow: 0 0 21px rgb(200 212 230 / 49%);
+    --grid: rgb(255 255 255 / 6%);
+    --grid-strong: rgb(255 255 255 / 16%);
+    --grid-label: rgb(200 210 225 / 42%);
+    --curve: #ffe9c7;
+    --spectrum-pre: rgb(120 140 170 / 16%);
+    --spectrum-pre-line: rgb(170 185 210 / 30%);
+    --spectrum-post: rgb(110 170 255 / 22%);
+    --spectrum-post-line: rgb(150 200 255 / 35%);
+    --node-disabled: #4b5260;
+    --threshold: rgb(255 255 255 / 45%);
+    --overlay-band: rgb(255 216 79 / 7%);
+    --meter-bg: #0a0c10;
+    --meter-low: #3fd17a;
+    --meter-mid: #b7e34b;
+    --meter-high: #ffc947;
+    --meter-clip: #ff4d5e;
+    --meter-tick: rgb(0 0 0 / 55%);
+    --reduction: #ff9d4d;
+    --history-level-top: rgb(120 170 255 / 45%);
+    --history-level-bottom: rgb(120 170 255 / 6%);
+    --knob-hi: #4a5262;
+    --knob-lo: #1a1e25;
+    --shadow: 0 8px 24px rgb(0 0 0 / 45%);
+    --radius: 8px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+}
+
+body {
+    min-width: 800px;
+    height: 100vh;
+    overflow: hidden;
+}
+
+/*
+ * Chrome caps popups at 800×600. At fractional display scaling or a non-default zoom, a page of
+ * exactly that size can round past the cap, and Chrome then adds window scrollbars. Stay a few
+ * pixels under the cap and never let the popup document scroll.
+ */
+html.popup,
+html.popup body {
+    overflow: hidden;
+    scrollbar-width: none;
+}
+
+html.popup body {
+    width: 792px;
+    min-width: 0;
+    height: 592px;
+}

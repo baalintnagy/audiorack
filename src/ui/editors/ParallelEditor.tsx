@@ -16,7 +16,7 @@ import { RemoveButton, Segmented, Toggle } from '../components/Controls';
 import { PlusIcon } from '../components/icons';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
-import { LevelMeter } from '../components/Meters';
+import { LevelMeter } from '../components/meters/LevelMeter';
 import { useCanvasDrag } from '../display/pointer';
 import { branchName, formatBandRange } from '../format';
 import { drawGrid, drawSignalSpectra } from '../graph';

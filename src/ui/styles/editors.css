@@ -1,0 +1,338 @@
+/* Editors */
+
+.editor {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.display {
+    position: relative;
+    flex: 1;
+    min-height: 150px;
+    margin: 8px 8px 0;
+    border: 1px solid #222832;
+    border-radius: 6px;
+    background: var(--display);
+    box-shadow: 0 2px 10px rgb(0 0 0 / 50%) inset;
+    overflow: hidden;
+}
+
+.display.split {
+    display: flex;
+    gap: 1px;
+    background: #0b0d11;
+}
+
+.display.split > * {
+    background: var(--display);
+}
+
+.display-canvas,
+.history-canvas,
+.transfer-canvas,
+.stereo-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+}
+
+.display.split .history-canvas,
+.display.split .stereo-canvas {
+    flex: 1;
+}
+
+.display.split .display-canvas {
+    flex: 1.6;
+}
+
+.transfer-canvas {
+    flex: none;
+    width: auto;
+    aspect-ratio: 1;
+}
+
+.display-canvas.interactive {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* Displays with draggable lines and points. */
+.history-canvas,
+.transfer-canvas,
+.stereo-canvas,
+.saturator-curve {
+    touch-action: none;
+}
+
+.display-overlay {
+    position: absolute;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+.display-overlay.top-right {
+    top: 8px;
+    right: 8px;
+}
+
+.display-overlay.top-left {
+    top: 8px;
+    left: 8px;
+}
+
+.display-hint {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-dim);
+    pointer-events: none;
+}
+
+.band-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    padding: 6px 8px 0;
+    flex: none;
+}
+
+.band-strip-end {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+}
+
+.band-strip-end .segmented {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.band-chip {
+    --chip-color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 24px;
+    padding: 0 8px;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #14171d;
+    color: var(--text-dim);
+    font-size: 11px;
+}
+
+.band-chip.on {
+    border-color: var(--chip-color);
+    color: var(--text);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--chip-color) 30%, transparent);
+}
+
+.band-chip.off {
+    opacity: 0.5;
+}
+
+.band-chip {
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.band-chip:not(.on):hover:not(:disabled) {
+    border-color: color-mix(in srgb, var(--chip-color) 55%, var(--border));
+    color: var(--text);
+    box-shadow: 0 0 21px color-mix(in srgb, var(--chip-color) 76%, transparent);
+}
+
+.band-chip.on:hover {
+    box-shadow: 0 0 38px color-mix(in srgb, var(--chip-color) 100%, transparent);
+}
+
+.band-chip.add {
+    border-style: dashed;
+}
+
+/* A chip with a remove cross, the same as on the chain slots: it sits in the chip's widened
+   end, far enough in from the rounded end to stay inside it. */
+.band-chip-item {
+    position: relative;
+    display: flex;
+    flex: none;
+}
+
+.band-chip-item.with-remove .band-chip {
+    padding-right: 26px;
+}
+
+/* The band's color dot sits in the chip's widened start, over the chip like the cross. */
+.band-chip-item.with-picker .band-chip {
+    padding-left: 24px;
+}
+
+.band-chip-picker {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+}
+
+/* A numbered chip's number is its color dot. */
+.band-chip-picker:has(.labeled) {
+    top: 4.5px;
+}
+
+.band-chip-item.with-picker:has(.labeled) .band-chip {
+    padding-left: 29px;
+}
+
+/* It fades with a band that is switched off, as the number inside the chip did. */
+.band-chip-item:has(.band-chip.off) .band-chip-picker {
+    opacity: 0.5;
+}
+
+.color-dot.labeled {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border: 0;
+    color: #0b0d10;
+    font-size: 9px;
+    font-weight: 700;
+    box-shadow: none;
+}
+
+.color-dot.labeled:hover {
+    box-shadow: 0 0 10px var(--dot-color);
+}
+
+.band-chip-remove {
+    position: absolute;
+    top: 4px;
+    right: 6px;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    /* The slots' cross is the danger red at 60 % over the slot; the chip is darker, so it gets
+       that mixed red outright instead, to look the same. */
+    opacity: 1;
+    color: color-mix(in srgb, var(--danger) 60%, rgb(32 37 46));
+}
+
+.band-chip-item:hover .band-chip-remove,
+.band-chip-item:focus-within .band-chip-remove {
+    color: var(--danger);
+    background: rgb(255 94 122 / 14%);
+}
+
+/* Filled red like the slots' cross, but without the glow, which would spill over the chip. */
+.band-chip-item .slot-remove:hover,
+.band-chip-item .slot-remove:focus-visible {
+    color: #fff;
+    background: var(--danger-muted);
+    box-shadow: none;
+}
+
+/* The band listened to on its own: headphones in its color. */
+.band-chip .headphones-icon {
+    display: block;
+    color: var(--chip-color);
+}
+
+.band-chip.listening {
+    border-style: dashed;
+    border-color: var(--chip-color);
+    color: var(--text);
+}
+
+.band-chip.add .add-plus {
+    font-size: 12px;
+}
+
+.band-chip-index {
+    display: grid;
+    place-items: center;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--chip-color);
+    color: #0b0d10;
+    font-size: 9px;
+    font-weight: 700;
+}
+
+.band-chip-frequency {
+    color: var(--text-faint);
+}
+
+.control-row {
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    flex: none;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.control-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 8px 6px;
+    border: 1px solid #262c36;
+    border-radius: 6px;
+    background: rgb(0 0 0 / 18%);
+}
+
+/* A group nested inside another one, set off from the controls next to it. */
+.control-group.subpanel {
+    align-self: stretch;
+    justify-content: center;
+    padding: 6px;
+    border-color: #2c333e;
+    background: rgb(255 255 255 / 2.5%);
+}
+
+/*
+ * The title is set apart from the controls by a line and some space, so it does not read as one
+ * with the labels of the knobs under it.
+ */
+.control-group-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 1px 4px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #2a313c;
+}
+
+.control-group-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+}
+
+.control-placeholder,
+.control-note {
+    display: grid;
+    align-items: center;
+    padding: 0 12px;
+    color: var(--text-dim);
+    font-size: 11px;
+    max-width: 240px;
+}
+
+.stack {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    align-self: center;
+}

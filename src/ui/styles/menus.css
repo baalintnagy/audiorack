@@ -1,0 +1,234 @@
+/* Menus */
+
+.preset-menu,
+.add-menu {
+    position: relative;
+}
+
+/* The dropdown with its save, export and import buttons beside it. */
+.preset-menu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.preset-button {
+    flex: 1;
+    min-width: 0;
+}
+
+.preset-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.preset-actions .ghost.icon {
+    height: 30px;
+}
+
+.preset-button {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 8px;
+    height: 30px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #101318;
+    text-align: left;
+    transition:
+        border-color 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+/* Dropdowns are wide fields, so they glow more softly than the buttons. */
+.preset-button:hover,
+.select-field select:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    box-shadow: 0 0 16px rgb(200 212 230 / 36%);
+}
+
+.preset-caption {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+}
+
+.preset-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.caret {
+    color: var(--text-faint);
+}
+
+.preset-error {
+    position: absolute;
+    top: 34px;
+    left: 0;
+    color: #ff8090;
+    font-size: 11px;
+    white-space: nowrap;
+}
+
+.menu {
+    position: absolute;
+    z-index: 20;
+    min-width: 260px;
+    max-height: 430px;
+    overflow: auto;
+    padding: 6px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    background: #1a1e26;
+    box-shadow: var(--shadow);
+}
+
+.preset-list {
+    top: 36px;
+    left: 0;
+}
+
+.add-menu-list {
+    position: fixed;
+    max-height: min(600px, calc(100vh - 70px));
+}
+
+.menu-heading {
+    padding: 6px 8px 4px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-faint);
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    text-align: left;
+}
+
+.menu-item:hover {
+    background: rgb(255 255 255 / 6%);
+}
+
+.menu-item-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+/* Your presets: a grip to drag them by, and a line where a dragged one would land. */
+.menu-item-row.reorderable {
+    position: relative;
+    gap: 2px;
+}
+
+.drag-grip {
+    display: flex;
+    flex: none;
+    padding: 0 2px 0 4px;
+    color: var(--text-faint);
+    fill: currentColor;
+    cursor: grab;
+}
+
+.menu-item-row.reorderable:hover .drag-grip {
+    color: var(--text-dim);
+}
+
+.menu-item-row.drop-before::before,
+.menu-item-row.drop-after::after {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+    content: '';
+}
+
+.menu-item-row.drop-before::before {
+    top: -1px;
+}
+
+.menu-item-row.drop-after::after {
+    bottom: -1px;
+}
+
+.menu-item-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.menu-item-text small {
+    color: var(--text-dim);
+}
+
+.menu-swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    flex: none;
+    box-shadow: 0 0 8px currentColor;
+}
+
+/* Pinned to the bottom of the menu, so the name field is in view however long the list is. */
+/* The search field stays at the top of the preset menu while it scrolls. */
+.menu-search {
+    position: sticky;
+    top: -6px;
+    z-index: 1;
+    padding: 6px 4px 8px;
+    margin: -6px 0 2px;
+    border-bottom: 1px solid var(--border);
+    background: #1a1e26;
+}
+
+.menu-search input {
+    width: 100%;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: #101318;
+}
+
+.menu-empty {
+    padding: 10px 8px;
+    font-size: 12px;
+    color: var(--text-faint);
+}
+
+.menu-save {
+    position: sticky;
+    bottom: -6px;
+    display: flex;
+    gap: 6px;
+    padding: 8px 4px 6px;
+    border-top: 1px solid var(--border);
+    margin: 6px 0 -6px;
+    background: #1a1e26;
+}
+
+.menu-save input {
+    flex: 1;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: #101318;
+}

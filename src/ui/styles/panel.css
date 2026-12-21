@@ -1,0 +1,188 @@
+/* Panel */
+
+.panel {
+    --effect-color: var(--accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--panel);
+    box-shadow:
+        0 1px 0 rgb(255 255 255 / 4%) inset,
+        var(--shadow);
+    overflow: hidden;
+}
+
+.panel-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 32px;
+    flex: none;
+    padding: 0 10px 0 12px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--effect-color) 12%, transparent),
+        transparent 60%
+    );
+}
+
+.color-picker {
+    display: flex;
+    flex: none;
+}
+
+.color-dot {
+    width: 12px;
+    height: 12px;
+    padding: 0;
+    border: 1px solid rgb(255 255 255 / 25%);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--dot-color, var(--effect-color));
+    cursor: pointer;
+    transition:
+        border-color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.color-dot:hover {
+    border-color: rgb(255 255 255 / 70%);
+    box-shadow: 0 0 14px var(--dot-color, var(--effect-color));
+}
+
+.color-popover {
+    position: fixed;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px;
+}
+
+.color-swatches {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+}
+
+.color-swatch {
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid rgb(0 0 0 / 30%);
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.color-swatch.on {
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+}
+
+.color-swatch:not(.small):hover {
+    border-color: rgb(255 255 255 / 55%);
+    filter: brightness(1.15);
+    box-shadow: 0 0 17px rgb(255 255 255 / 72%);
+}
+
+.color-swatch.small {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    cursor: inherit;
+}
+
+.color-custom {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.color-custom input[type='color'] {
+    width: 30px;
+    height: 24px;
+    padding: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 5px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.color-hex {
+    flex: 1;
+    min-width: 0;
+    font-family: ui-monospace, monospace;
+}
+
+.color-default {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    justify-content: center;
+}
+
+/*
+ * The name stays on one line. The description beside it gives way first; only once it is gone
+ * does the name shorten, in a header too narrow for both the name and the buttons.
+ */
+.panel-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--effect-color);
+    letter-spacing: 0.03em;
+}
+
+/*
+ * Sized from zero, it takes only the room left over, up to its whole text, so it is gone before
+ * the name has to shorten.
+ */
+.panel-description {
+    flex: 1000 1 0;
+    min-width: 0;
+    max-width: max-content;
+    color: var(--text-dim);
+    font-size: 11px;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.effect-bypassed .editor,
+.rack-bypassed .editor {
+    filter: saturate(0.25) brightness(0.8);
+}
+
+.empty {
+    display: grid;
+    place-content: center;
+    flex: 1;
+    color: var(--text-dim);
+    text-align: center;
+}
+
+.empty p {
+    margin: 4px;
+}
+
+.idle-hint {
+    position: absolute;
+    left: 50%;
+    top: 44px;
+    transform: translateX(-50%);
+    padding: 4px 12px;
+    border-radius: 12px;
+    background: rgb(10 12 16 / 75%);
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-size: 11px;
+    pointer-events: none;
+    white-space: nowrap;
+}

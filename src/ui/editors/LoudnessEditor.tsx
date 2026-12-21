@@ -4,7 +4,7 @@ import { SPECS } from '../../shared/effects';
 import { ControlGroup, IconButton, Stack } from '../components/Controls';
 import { ResetIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
-import { formatLoudness } from '../components/Meters';
+import { formatLoudness } from '../components/meters/LoudnessBar';
 import { drawHandleLine } from '../display/draw';
 import { drawLevelGrid, strokeHistory, useHistory, type HistoryRings } from '../display/history';
 import { LINE_GRAB, settingHandle } from '../display/handles';

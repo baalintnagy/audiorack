@@ -1,0 +1,270 @@
+/* The rack docked in the browser's side panel, which the user can resize. */
+html.side-panel body {
+    min-width: 0;
+}
+
+/* The header rows wrap instead of widening the panel. */
+html.side-panel .header {
+    padding: 8px 10px;
+}
+
+html.side-panel .header-row {
+    flex-wrap: wrap;
+    row-gap: 8px;
+}
+
+/* Only the logo in the narrowest panels, so the first row still fits. */
+@media (max-width: 420px) {
+    html.side-panel .brand-name {
+        display: none;
+    }
+
+    /* A wrapping row moves items down before it shrinks them, so cap the button instead. */
+    html.side-panel .header-row > .capture {
+        max-width: calc(100vw - 198px);
+    }
+
+    /* Room for the preset buttons: no caption on the dropdown and only + on Add. */
+    html.side-panel .preset-caption,
+    html.side-panel .header-row > .preset-menu {
+        min-width: 150px;
+    }
+
+    html.side-panel .preset-button {
+        grid-template-columns: 1fr auto;
+    }
+}
+
+/* Leaves room on the first row for the logo, the tab switch and the pop-out button. */
+@media (min-width: 421px) and (max-width: 620px) {
+    html.side-panel .header-row > .capture {
+        max-width: calc(100vw - 284px);
+    }
+}
+
+html.side-panel .main,
+.main.stacked {
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+/* Below the display's own controls, which fill its top edge in a narrow panel. */
+html.side-panel .idle-hint {
+    top: 84px;
+    max-width: calc(100% - 24px);
+    white-space: normal;
+    text-align: center;
+}
+
+/* Controls wrap too: a row scrolled sideways without a scrollbar would hide them. */
+html.side-panel .control-row,
+html.side-panel .control-group-body {
+    flex-wrap: wrap;
+}
+
+/*
+ * Pinned items stack below the selected one and the rack scrolls under the chain strip, in the
+ * side panel and in windows switched to it. Panels take their natural height, so displays get a
+ * fixed one.
+ */
+.main.stacked .chain-frame {
+    position: sticky;
+    top: -10px;
+    z-index: 4;
+    margin-top: -10px;
+    padding-top: 10px;
+    background: var(--bg);
+}
+
+.main.stacked .panel {
+    flex: none;
+    scroll-margin-top: calc(var(--chain-height, 0px) + 10px);
+}
+
+.main.stacked .display {
+    flex: none;
+    height: 200px;
+}
+
+/* Room for all of the loudness readings. */
+.main.stacked .loudness-editor .display {
+    height: 250px;
+}
+
+/* Room for the stereo views above their meters. */
+.main.stacked .stereo-editor .display {
+    height: 300px;
+}
+
+.main.stacked .mixer {
+    flex: none;
+    height: 360px;
+}
+
+.main.stacked .panel.selected {
+    border-color: color-mix(in srgb, var(--effect-color) 60%, var(--border));
+}
+
+/*
+ * A window of its own can set the pinned panels side by side instead: each as tall as the
+ * window, as when one panel is shown, in a row that scrolls sideways under the chain strip.
+ */
+.panel-row {
+    display: flex;
+    flex: 1;
+    gap: 10px;
+    min-height: 0;
+    overflow-x: auto;
+    scrollbar-width: thin;
+}
+
+.panel-row .panel {
+    flex: 0 0 620px;
+}
+
+/* Controls wrap within a panel's width, and a panel taller than the window scrolls. */
+.panel-row .control-row,
+.panel-row .control-group-body {
+    flex-wrap: wrap;
+}
+
+.panel-row .editor {
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
+.panel-row .panel.drop-before {
+    box-shadow:
+        -5px 0 0 -2px var(--accent),
+        var(--shadow);
+}
+
+.panel-row .panel.drop-after {
+    box-shadow:
+        5px 0 0 -2px var(--accent),
+        var(--shadow);
+}
+
+/* The buttons at the end of a panel header, spaced like the preset buttons. */
+.panel-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pin-button.on {
+    color: var(--effect-color);
+}
+
+/* A grip to move the panel among the others, and a line where a dragged one would land. */
+.panel-grip {
+    margin-left: -6px;
+    margin-right: -4px;
+    color: var(--text-faint);
+    fill: currentColor;
+    cursor: grab;
+}
+
+.panel-grip:hover,
+.panel-grip:focus-visible {
+    color: var(--text-dim);
+}
+
+.main.stacked .panel.drop-before {
+    box-shadow:
+        0 -5px 0 -2px var(--accent),
+        var(--shadow);
+}
+
+.main.stacked .panel.drop-after {
+    box-shadow:
+        0 5px 0 -2px var(--accent),
+        var(--shadow);
+}
+
+/* While a panel is dragged, every panel shrinks to its header, so all of them fit in view. */
+.main.reordering .panel > :not(.panel-header) {
+    display: none;
+}
+
+.main.reordering .panel-header {
+    border-bottom: none;
+}
+
+/* Too narrow for a column beside the rack: the master section goes below it. */
+@media (max-width: 560px) {
+    html.side-panel .body {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+    }
+
+    html.side-panel .main {
+        padding-right: 10px;
+    }
+
+    html.side-panel .master {
+        flex-direction: row;
+        justify-content: center;
+        gap: 16px;
+        height: 116px;
+        padding: 0 10px 10px;
+    }
+
+    html.side-panel .master-meters {
+        flex: none;
+        height: 100%;
+        /* The knobs sit beside the meters here, so the line stands between them. */
+        padding: 0 16px 0 0;
+        margin: 0;
+        border-bottom: 0;
+        border-right: 1px solid var(--border);
+    }
+
+    html.side-panel .master-divider {
+        width: 1px;
+        height: auto;
+    }
+}
+
+/* A window showing a single effect or group: just its panel, at any size. */
+html.item-window body {
+    min-width: 0;
+}
+
+html.item-window .app {
+    grid-template-rows: 1fr;
+    padding: 10px;
+}
+
+#root,
+.app {
+    height: 100%;
+}
+
+button,
+select,
+input {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: default;
+    opacity: 0.45;
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.loading {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    color: var(--text-dim);
+}

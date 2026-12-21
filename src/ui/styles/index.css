@@ -1,0 +1,23 @@
+/*
+ * The app's styles, one file per area. Later files win where rules tie, so the order matters:
+ * shared parts first, then the areas built from them.
+ */
+
+@import './base.css';
+@import './windows.css';
+@import './header.css';
+@import './capture.css';
+@import './buttons.css';
+@import './menus.css';
+@import './chain.css';
+@import './chain-groups.css';
+@import './panel.css';
+@import './editors.css';
+@import './knob.css';
+@import './meters.css';
+@import './analyzers.css';
+@import './effects.css';
+@import './mixer.css';
+@import './fader.css';
+@import './effect-views.css';
+@import './hints.css';

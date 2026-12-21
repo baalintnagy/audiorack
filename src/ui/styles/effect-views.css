@@ -1,0 +1,62 @@
+/* Effects: the add menu's group for space, movement and character */
+
+/* The narrower view beside an effect's main display. */
+.effect-side-canvas {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    touch-action: none;
+}
+
+/* The delay's timeline, with the selected tap's Ping-Pong switch in its corner. */
+.display.split > .delay-timeline {
+    position: relative;
+    display: flex;
+    flex: 1.6;
+    min-width: 0;
+}
+
+.delay-timeline .display-canvas {
+    flex: 1;
+}
+
+.effect-side-graph {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+}
+
+.effect-side-graph .display-canvas {
+    flex: 1;
+}
+
+/* Distortion styles in two columns of two. */
+.distortion-styles .segmented-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.distortion-styles .segmented-options button:nth-child(2n) {
+    border-right: 0;
+}
+
+.distortion-styles .segmented-options button:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--border);
+}
+
+/* The transient shaper's controls fill a narrow editor; its note then gives way to them. */
+.transient-editor .control-row {
+    container: transient-controls / inline-size;
+}
+
+/* Where Vinyl & Tape's groups outgrow a narrow panel, they wrap instead of hiding off the edge. */
+.vinyl-editor .control-row {
+    flex-wrap: wrap;
+}
+
+@container transient-controls (max-width: 779px) {
+    .transient-editor .control-note {
+        display: none;
+    }
+}

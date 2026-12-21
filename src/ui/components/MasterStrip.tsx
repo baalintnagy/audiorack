@@ -1,7 +1,7 @@
 import { SPECS, type RackState } from '../../shared/effects';
 import type { RackActions } from '../useRack';
 import { Knob } from './Knob';
-import { LevelMeter } from './Meters';
+import { LevelMeter } from './meters/LevelMeter';
 
 /** The rack's own input and output meters and gain, beside its panels. */
 export function MasterStrip({ rack, actions }: { rack: RackState; actions: RackActions }) {

@@ -1,0 +1,223 @@
+/* Parallel groups in the chain */
+
+.group {
+    --slot-color: var(--accent);
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #171a21;
+    cursor: grab;
+    user-select: none;
+    transition:
+        border-color 0.15s,
+        box-shadow 0.15s,
+        opacity 0.15s;
+}
+
+.group:hover {
+    border-color: var(--border-strong);
+}
+
+.group:hover:not(.drop-before, .drop-after) {
+    box-shadow: 0 0 25px color-mix(in srgb, var(--slot-color) 46%, transparent);
+}
+
+.group.selected {
+    border-color: var(--slot-color);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--slot-color) 30%, transparent);
+}
+
+.group.selected:hover:not(.drop-before, .drop-after) {
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--slot-color) 56%, transparent),
+        0 0 38px color-mix(in srgb, var(--slot-color) 61%, transparent);
+}
+
+.group.bypassed > .group-lanes {
+    opacity: 0.5;
+}
+
+.group.drop-before {
+    box-shadow: -4px 0 0 -1px var(--accent);
+}
+
+.group.drop-after {
+    box-shadow: 4px 0 0 -1px var(--accent);
+}
+
+.group-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 26px;
+    padding: 5px 0;
+    border-right: 1px solid var(--border);
+    background: linear-gradient(180deg, #222731, #191c23);
+    border-radius: 6px 0 0 6px;
+}
+
+.group > .slot-remove {
+    position: absolute;
+    top: 3px;
+    right: 2px;
+}
+
+.group-name {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--slot-color);
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+}
+
+.group-lanes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    /* Room at the bottom for the group's output meter. */
+    padding: 5px 28px 14px 6px;
+}
+
+.lane {
+    --lane-color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 146px;
+    height: 36px;
+    padding: 0 4px 0 0;
+    border-radius: 4px;
+    background: rgb(0 0 0 / 22%);
+    box-shadow: inset 2px 0 0 var(--lane-color);
+}
+
+.lane.muted {
+    opacity: 0.45;
+}
+
+.lane.drop-into {
+    outline: 1px dashed var(--accent);
+}
+
+.lane-label {
+    width: 16px;
+    flex: none;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--lane-color);
+    text-align: center;
+}
+
+.lane-dry {
+    flex: 1;
+    font-size: 10px;
+    font-style: italic;
+    color: var(--text-faint);
+}
+
+/* A row of power, name and cross over a meter as wide as the card. */
+.slot.compact {
+    width: 98px;
+    height: 30px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    padding: 0 4px 6px 5px;
+    border-radius: 4px;
+}
+
+.slot.compact::before {
+    display: none;
+}
+
+.slot.compact .slot-power {
+    width: 15px;
+    height: 15px;
+    flex: none;
+}
+
+.slot.compact .slot-remove {
+    width: 16px;
+    height: 16px;
+}
+
+/* The cross scales with its smaller button and stays centered in it. */
+.slot.compact .slot-remove svg {
+    width: 100%;
+    height: 100%;
+}
+
+.slot.compact .slot-power svg {
+    width: 9px;
+    height: 9px;
+}
+
+.slot.compact .slot-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+}
+
+.slot.compact .slot-activity {
+    position: absolute;
+    left: 4px;
+    bottom: 3px;
+    /* A canvas keeps its own width between left and right, so the width is set outright. */
+    width: calc(100% - 8px);
+    height: 3px;
+}
+
+.add-menu-lane {
+    margin-left: auto;
+}
+
+/* A smaller twin of the header's add button: tinted with the accent and glowing softly. */
+.lane-add {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: rgb(255 255 255 / 3%);
+    transition:
+        border-color 0.12s ease,
+        background 0.12s ease,
+        color 0.12s ease,
+        box-shadow 0.12s ease;
+}
+
+.lane-add:not(:disabled) {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: 0 0 5px color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
+.lane-add .add-plus {
+    font-size: 12px;
+}
+
+.lane-add:disabled {
+    opacity: 0.4;
+}
+
+.strip-add:hover {
+    box-shadow: 0 0 21px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.lane-add:hover:not(:disabled) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    color: var(--text);
+    box-shadow: 0 0 21px color-mix(in srgb, var(--accent) 85%, transparent);
+}

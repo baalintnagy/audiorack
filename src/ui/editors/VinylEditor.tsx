@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { vinylBand, vinylCoefficients } from '../../dsp/kernels/vinyl';
+import { VINYL_FIELDS, vinylBand, vinylCoefficients } from '../../dsp/kernels/vinyl';
 import { SPECS } from '../../shared/effects';
 import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
@@ -20,8 +20,6 @@ const TRACE_LENGTH = 150;
 /** Meter frames a second, and how often the tape reels turn. */
 const FRAME_RATE = 30;
 const REEL_RATE = 0.9;
-/** Where the kernel's readings sit (see `VinylKernel.takeMeters`). */
-const READINGS = { cents: 0, dropout: 1, clicks: 2, pops: 3 } as const;
 /** The rate knobs are small, beside the depth they pace, so all the controls fit in one row. */
 const RATE_KNOB = 32;
 /** Share of the sparks' brightness left after each meter frame. */
@@ -197,7 +195,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
     // Record every frame as it comes, so the trace and the turning keep time even while the
     // display redraws less often.
     useTelemetry((telemetry, frames) => {
-        const cents = readingOf(telemetry, effect.id, READINGS.cents) ?? 0;
+        const cents = readingOf(telemetry, effect.id, VINYL_FIELDS.cents) ?? 0;
         const steps = Math.min(TRACE_LENGTH, frames);
         const history = trace.current;
         history.copyWithin(0, steps);
@@ -205,8 +203,8 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
         // The record turns as often as its warp passes the needle.
         const rate = (tape ? REEL_RATE : p.warpRate) / FRAME_RATE;
         turn.current = (turn.current + frames * rate * Math.pow(2, cents / 1200)) % 1;
-        const clicks = readingOf(telemetry, effect.id, READINGS.clicks) ?? 0;
-        const pops = readingOf(telemetry, effect.id, READINGS.pops) ?? 0;
+        const clicks = readingOf(telemetry, effect.id, VINYL_FIELDS.clicks) ?? 0;
+        const pops = readingOf(telemetry, effect.id, VINYL_FIELDS.pops) ?? 0;
         const fade = Math.pow(SPARK_FADE, frames);
         sparks.current = Math.max(
             sparks.current * fade,
@@ -217,7 +215,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
 
     const sideRef = useCanvas(
         ({ ctx, width, height, telemetry }) => {
-            const cents = readingOf(telemetry, effect.id, READINGS.cents) ?? 0;
+            const cents = readingOf(telemetry, effect.id, VINYL_FIELDS.cents) ?? 0;
             const span = traceSpan(p);
             const split = height * 0.58;
             const angle = turn.current * Math.PI * 2;
@@ -235,7 +233,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                 ctx.lineTo(width * 0.7, y + radius * 0.55);
                 ctx.stroke();
                 // The head lights up with the signal and goes dark through a dropout.
-                const dropout = readingOf(telemetry, effect.id, READINGS.dropout) ?? 1;
+                const dropout = readingOf(telemetry, effect.id, VINYL_FIELDS.dropout) ?? 1;
                 ctx.fillStyle = dropout < 0.95 ? withAlpha(color, 0.25) : css('--text-dim');
                 ctx.fillRect(width * 0.5 - 6, split - 6, 12, 5);
                 if (dropout < 0.95) {

@@ -1,5 +1,6 @@
+/** Reads a stored effect back: its type, each of its parameters and its color. */
+
 import {
-    ACCENT_COLOR_PATTERN,
     ANALYZER_CHANNELS,
     SPECTRUM_SCALES,
     CHORUS_VOICES,
@@ -10,98 +11,42 @@ import {
     SPECTROGRAM_PALETTES,
     EQ_BAND_TYPES,
     FILTER_MODES,
-    CROSSOVER_MIN_GAP,
-    MAX_BRANCHES,
-    MAX_SPLIT_BANDS,
     MAX_EQ_BANDS,
     MAX_SATURATOR_BANDS,
-    MIN_BRANCHES,
     NOISE_PROFILE_BANDS,
     OVERSAMPLING_FACTORS,
     PHASER_STAGES,
     SATURATION_STYLES,
     SLOPES,
-    SPECS,
-    createBranch,
-    createId,
     isEffectType,
-    defaultCrossovers,
     defaultDelayTap,
     defaultEqBand,
     defaultMultibandBand,
     defaultParams,
-    defaultRack,
     defaultSaturatorBand,
-    isParallelGroup,
-    type ChainItem,
     type DelayTap,
     type Effect,
     type EffectParamsMap,
     type EffectType,
     type EqBand,
     type MultibandBand,
-    type ParallelBranch,
-    type ParallelGroup,
-    type RackState,
     type SaturatorBand,
-    type SpecKey,
-} from './effects';
-import { isRecord } from './guards';
-
-type Loose = Record<string, unknown>;
-
-function num(value: unknown, spec: SpecKey, fallback?: number): number {
-    const { min, max, default: initial } = SPECS[spec];
-    if (typeof value !== 'number' || !Number.isFinite(value)) {
-        return fallback ?? initial;
-    }
-    return Math.min(max, Math.max(min, value));
-}
-
-function bool(value: unknown, fallback: boolean): boolean {
-    return typeof value === 'boolean' ? value : fallback;
-}
-
-function oneOf<T extends string | number>(value: unknown, options: readonly T[], fallback: T): T {
-    return options.includes(value as T) ? (value as T) : fallback;
-}
-
-function id(value: unknown): string {
-    return typeof value === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(value) ? value : createId();
-}
-
-/** Reads one stored field, whatever it holds, as a valid value. */
-type Reader<V> = (value: unknown) => V;
-
-/** A number within `spec`'s range; `fallback`, or the spec's default, when it is not one. */
-function number(spec: SpecKey, fallback?: number): Reader<number> {
-    return (value) => num(value, spec, fallback);
-}
-
-/** A whole number within `spec`'s range. */
-function whole(spec: SpecKey): Reader<number> {
-    return (value) => Math.round(num(value, spec));
-}
-
-function flag(fallback: boolean): Reader<boolean> {
-    return (value) => bool(value, fallback);
-}
-
-function choice<T extends string | number>(options: readonly T[], fallback: T): Reader<T> {
-    return (value) => oneOf(value, options, fallback);
-}
-
-/** How each field of `P` is read: every field, in the order the result lists them. */
-type Schema<P> = { [K in keyof P]-?: Reader<P[K]> };
-
-/** Reads the fields of `schema` from a stored object, each with its own reader. */
-function readFields<P>(schema: Schema<P>): (raw: Loose) => P {
-    const readers = Object.entries(schema) as [string, Reader<unknown>][];
-    return (raw) => Object.fromEntries(readers.map(([key, read]) => [key, read(raw[key])])) as P;
-}
-
-/** The fields of an object with an optional accent color, apart from the color. */
-type Colorless<T> = Omit<T, 'color'>;
+} from '../effects';
+import { isRecord } from '../guards';
+import {
+    accentColor,
+    bool,
+    choice,
+    type Colorless,
+    flag,
+    id,
+    type Loose,
+    num,
+    number,
+    oneOf,
+    readFields,
+    whole,
+} from './fields';
 
 function normalizeBand(raw: unknown): EqBand {
     const band = isRecord(raw) ? raw : {};
@@ -457,15 +402,6 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
     }),
 };
 
-/** A valid `#rrggbb` color as an optional `color` field; anything else is dropped. */
-function accentColor(raw: unknown): { color?: string } {
-    if (typeof raw !== 'string') {
-        return {};
-    }
-    const color = raw.trim().toLowerCase();
-    return ACCENT_COLOR_PATTERN.test(color) ? { color } : {};
-}
-
 /**
  * Effect types under the names earlier versions stored, and the type each is now. Racks in
  * storage, saved presets and exported files keep the old name until they are saved again, and a
@@ -500,134 +436,4 @@ export function normalizeEffect(raw: unknown): Effect | undefined {
         ...(raw.continuous === true && HISTORY_EFFECTS.has(type) ? { continuous: true } : {}),
         params,
     } as Effect;
-}
-
-/** Maximum number of effects in the rack, counting those inside parallel branches. */
-export const MAX_CHAIN_LENGTH = 16;
-export const MAX_PARALLEL_GROUPS = 4;
-
-/** Tracks how many effects and groups may still be added while normalizing a rack. */
-class Budget {
-    constructor(
-        private effects: number,
-        private groups: number,
-    ) {}
-
-    takeEffects(effects: Effect[]): Effect[] {
-        const kept = effects.slice(0, this.effects);
-        this.effects -= kept.length;
-        return kept;
-    }
-
-    takeGroup(): boolean {
-        if (this.groups === 0) {
-            return false;
-        }
-        this.groups--;
-        return true;
-    }
-}
-
-function normalizeEffects(raw: unknown): Effect[] {
-    return (Array.isArray(raw) ? raw : [])
-        .slice(0, MAX_CHAIN_LENGTH)
-        .map(normalizeEffect)
-        .filter((effect): effect is Effect => effect !== undefined);
-}
-
-function normalizeBranch(raw: unknown, budget: Budget): ParallelBranch {
-    const branch = isRecord(raw) ? raw : {};
-    return {
-        id: id(branch.id),
-        gainDb: num(branch.gainDb, 'branchGainDb'),
-        pan: num(branch.pan, 'pan'),
-        mute: bool(branch.mute, false),
-        solo: bool(branch.solo, false),
-        invert: bool(branch.invert, false),
-        width: num(branch.width, 'branchWidth'),
-        effects: budget.takeEffects(normalizeEffects(branch.effects)),
-        ...accentColor(branch.color),
-    };
-}
-
-/**
- * A band split's crossovers: one fewer than its bands, ascending and at least
- * {@link CROSSOVER_MIN_GAP} apart, or the defaults for that many bands.
- */
-function normalizeCrossovers(raw: unknown, bands: number): number[] {
-    const values = (Array.isArray(raw) ? raw : [])
-        .map((value) => num(value, 'crossover'))
-        .sort((a, b) => a - b);
-    const spaced = values.every(
-        (value, index) => index === 0 || value >= values[index - 1] * CROSSOVER_MIN_GAP,
-    );
-    return values.length === bands - 1 && spaced ? values : defaultCrossovers(bands);
-}
-
-function normalizeGroup(raw: Loose, budget: Budget): ParallelGroup | undefined {
-    if (!budget.takeGroup()) {
-        return undefined;
-    }
-    const split = Array.isArray(raw.crossovers);
-    const branches = (Array.isArray(raw.branches) ? raw.branches : [])
-        .slice(0, split ? MAX_SPLIT_BANDS : MAX_BRANCHES)
-        .map((branch) => normalizeBranch(branch, budget));
-    const padding = Array.from({ length: Math.max(0, MIN_BRANCHES - branches.length) }, () =>
-        createBranch(),
-    );
-    const all = [...branches, ...padding];
-    return {
-        id: id(raw.id),
-        type: 'parallel',
-        bypass: bool(raw.bypass, false),
-        ...accentColor(raw.color),
-        branches: all,
-        ...(split ? { crossovers: normalizeCrossovers(raw.crossovers, all.length) } : {}),
-    };
-}
-
-function normalizeItem(raw: unknown, budget: Budget): ChainItem | undefined {
-    if (isRecord(raw) && raw.type === 'parallel') {
-        return normalizeGroup(raw, budget);
-    }
-    const effect = normalizeEffect(raw);
-    return effect ? budget.takeEffects([effect])[0] : undefined;
-}
-
-/** Gives every effect, group and branch an id that is unique within the rack. */
-function withUniqueIds(chain: ChainItem[]): ChainItem[] {
-    const seen = new Set<string>();
-    const unique = <T extends { id: string }>(item: T): T => {
-        const result = seen.has(item.id) ? { ...item, id: createId() } : item;
-        seen.add(result.id);
-        return result;
-    };
-    return chain.map((item) =>
-        isParallelGroup(item)
-            ? unique({
-                  ...item,
-                  branches: item.branches.map((branch) =>
-                      unique({ ...branch, effects: branch.effects.map(unique) }),
-                  ),
-              })
-            : unique(item),
-    );
-}
-
-/** Validates untrusted rack state from storage, presets or imported files. */
-export function normalizeRack(raw: unknown): RackState {
-    if (!isRecord(raw)) {
-        return defaultRack();
-    }
-    const budget = new Budget(MAX_CHAIN_LENGTH, MAX_PARALLEL_GROUPS);
-    const chain = (Array.isArray(raw.chain) ? raw.chain : [])
-        .map((item) => normalizeItem(item, budget))
-        .filter((item): item is ChainItem => item !== undefined);
-    return {
-        version: 2,
-        bypass: bool(raw.bypass, false),
-        inputDb: num(raw.inputDb, 'masterDb'),
-        outputDb: num(raw.outputDb, 'masterDb'),
-        chain: withUniqueIds(chain),
-    };
 }

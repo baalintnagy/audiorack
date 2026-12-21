@@ -15,12 +15,10 @@ import { ScopeSwitch } from './header/ScopeSwitch';
 import { StackButtons, type StackTransfer } from './header/StackButtons';
 import { WindowButtons, type WindowKind } from './header/WindowButtons';
 import { PowerIcon } from './icons';
-import { PresetMenu } from './PresetMenu';
+import { PresetMenu, type PanelLayout } from './PresetMenu';
 
-/** The panel pins and panel order of the tab, which presets save and restore. */
-export interface PanelLayout {
-    pins: string[];
-    order: string[];
+/** The tab's panel pins and order, which presets save and restore, and how to change them. */
+interface PanelLayoutState extends PanelLayout {
     replacePins: (pins: string[]) => void;
     replaceOrder: (order: string[]) => void;
     customOrder: boolean;
@@ -48,7 +46,7 @@ export function RackHeader({
     /** The tab's rack scope, if it can have one of its own. */
     scope: RackScope | undefined;
     stack: StackTransfer;
-    layout: PanelLayout;
+    layout: PanelLayoutState;
     window: WindowKind;
     onAdd: (kind: AddKind) => void;
 }) {

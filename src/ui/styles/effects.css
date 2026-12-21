@@ -1,0 +1,108 @@
+/* Saturator */
+
+/* Curve buttons in two columns of three. */
+.saturator-styles .segmented-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.saturator-styles .segmented-options button:nth-child(2n) {
+    border-right: 0;
+}
+
+.saturator-styles .segmented-options button:nth-child(-n + 4) {
+    border-bottom: 1px solid var(--border);
+}
+
+/* Blend and Global stack their controls so the panel fits an 800 px popup. */
+.saturator-blend .control-group-body,
+.saturator-global .control-group-body {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+}
+
+.saturator-pair {
+    display: flex;
+    gap: 4px;
+}
+
+.saturator-toggles {
+    display: flex;
+    gap: 4px;
+}
+
+.saturator-toggles .toggle {
+    min-width: 0;
+    padding: 0 5px;
+}
+
+.saturator-curve {
+    display: block;
+    flex: none;
+    width: 64px;
+    height: 64px;
+    align-self: center;
+    border: 1px solid #222832;
+    border-radius: 4px;
+    background: var(--display);
+}
+
+/* Denoiser */
+
+.denoiser-learn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.denoiser-learn-toggle.on {
+    width: auto;
+    padding: 0 8px;
+    grid-auto-flow: column;
+}
+
+.denoiser-seconds {
+    margin-left: 6px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+/* Leveler */
+
+.display.split .leveler-gain {
+    display: block;
+    flex: none;
+    width: 72px;
+    height: 100%;
+}
+
+/* Loudness */
+
+.display.split .loudness-readouts {
+    display: block;
+    flex: none;
+    width: 230px;
+    height: 100%;
+}
+
+.loudness-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.loudness-bar-canvas {
+    display: block;
+    width: 100%;
+    height: 10px;
+    border-radius: 2px;
+}
+
+.loudness-bar-readout {
+    color: var(--text-dim);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}

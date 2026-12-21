@@ -12,7 +12,8 @@ import {
     type ParallelGroup,
 } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { PlusIcon, RemoveButton, Segmented, Toggle } from '../components/Controls';
+import { RemoveButton, Segmented, Toggle } from '../components/Controls';
+import { PlusIcon } from '../components/icons';
 import { Fader } from '../components/Fader';
 import { Knob } from '../components/Knob';
 import { LevelMeter } from '../components/Meters';

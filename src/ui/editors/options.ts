@@ -1,4 +1,10 @@
-import { ANALYZER_CHANNELS, FFT_SIZES, SLOPES, type AnalyzerChannel } from '../../shared/effects';
+import {
+    ANALYZER_CHANNELS,
+    FFT_SIZES,
+    OVERSAMPLING_FACTORS,
+    SLOPES,
+    type AnalyzerChannel,
+} from '../../shared/effects';
 
 /** The choices of a switch that several editors share, each with its own hint. */
 interface Option<T> {
@@ -53,3 +59,21 @@ export const LFO_SHAPE_OPTIONS: Option<'sine' | 'triangle'>[] = [
     { value: 'sine', label: 'Sine', title: 'Sine: a smooth, rounded sweep' },
     { value: 'triangle', label: 'Tri', title: 'Triangle: an even sweep that turns sharply' },
 ];
+
+/**
+ * The oversampling factors of a distorting effect. `note`, if given, is every option's hint
+ * instead, for a mode the factor does not apply to.
+ */
+export function oversamplingOptions(
+    note?: string,
+): Option<(typeof OVERSAMPLING_FACTORS)[number]>[] {
+    return OVERSAMPLING_FACTORS.map((value) => ({
+        value,
+        label: `${value}×`,
+        title:
+            note ??
+            (value === 1
+                ? 'Off: lightest on the CPU, most aliasing'
+                : `${value}× the sample rate against aliasing`),
+    }));
+}

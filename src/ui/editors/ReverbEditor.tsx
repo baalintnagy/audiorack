@@ -6,7 +6,8 @@ import {
     reverbScale,
 } from '../../dsp/kernels/reverb';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, FreezeIcon, Toggle } from '../components/Controls';
+import { ControlGroup, Stack, Toggle } from '../components/Controls';
+import { FreezeIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle, specValue } from '../display/handles';
@@ -316,7 +317,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                     <Knob spec={SPECS.reverbDampingHz} {...bind('dampingHz')} color={color} />
                     <Knob spec={SPECS.reverbBass} {...bind('bassRatio')} color={color} />
                     <Knob spec={SPECS.modulation} {...bind('modulation')} color={color} />
-                    <div className="stack">
+                    <Stack>
                         <Toggle
                             info="freeze"
                             {...bindToggle('freeze')}
@@ -325,7 +326,7 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                         >
                             <FreezeIcon /> Freeze
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Space">
                     <Knob spec={SPECS.reverbPredelayMs} {...bind('predelayMs')} color={color} />

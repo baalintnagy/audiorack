@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { autoMakeupDb, gainComputerDb, gainReductionDb } from '../../dsp/dynamics';
 import { SPECS } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import { ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { DynamicsHistory, ReductionMeter } from '../components/Meters';
 import { drawHandleLine, RING_RADIUS } from '../display/draw';
@@ -284,7 +284,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                     <Knob spec={SPECS.thresholdDb} {...bind('thresholdDb')} color={color} />
                     <Knob spec={SPECS.ratio} {...bind('ratio')} color={color} />
                     <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="detection"
                             hint="Level detection: peaks or average (RMS)"
@@ -304,7 +304,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                             color={color}
                             vertical
                         />
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Timing">
                     <Knob spec={SPECS.attackMs} {...bind('attackMs')} color={color} />
@@ -314,7 +314,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                 <ControlGroup title="Output">
                     <Knob spec={SPECS.makeupDb} {...bind('makeupDb')} color={color} />
                     <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
-                    <div className="stack">
+                    <Stack>
                         <Toggle
                             info="autoMakeup"
                             {...bindToggle('autoMakeup')}
@@ -323,7 +323,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                         >
                             Auto
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
             </div>
         </div>

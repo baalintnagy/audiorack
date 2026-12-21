@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { saturate } from '../../dsp/kernels/saturator';
 import {
-    OVERSAMPLING_FACTORS,
     SATURATION_STYLES,
     SPECS,
     defaultSaturatorBand,
@@ -9,7 +8,7 @@ import {
     type SaturatorBand,
     type SaturatorParams,
 } from '../../shared/effects';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import { ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue, wheelStep } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
@@ -29,6 +28,7 @@ import {
     type BandNode,
 } from './bandDisplay';
 import { BandColor } from './BandColor';
+import { oversamplingOptions } from './options';
 import { bindParams, placeColor, placeTint, type EditorProps } from './types';
 import { readingsOf, signalOf } from '../telemetry';
 
@@ -263,7 +263,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                         />
                     }
                 >
-                    <div className="stack saturator-styles">
+                    <Stack className="saturator-styles">
                         <Segmented
                             info="style"
                             label="Curve"
@@ -276,7 +276,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                             onChange={(style) => updateBand(bandIndex, { style })}
                             color={tint}
                         />
-                    </div>
+                    </Stack>
                     <Knob
                         spec={SPECS.satDriveDb}
                         value={band.driveDb}
@@ -348,22 +348,15 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                     </ControlGroup>
                 </ControlGroup>
                 <ControlGroup title="Global" className="saturator-global">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="oversampling"
                             label="Oversampling"
                             {...bind('oversampling')}
-                            options={OVERSAMPLING_FACTORS.map((value) => ({
-                                value,
-                                label: `${value}×`,
-                                title:
-                                    value === 1
-                                        ? 'Off: lightest on the CPU, most aliasing'
-                                        : `${value}× the sample rate against aliasing`,
-                            }))}
+                            options={oversamplingOptions()}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <div className="saturator-pair">
                         <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                         <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />

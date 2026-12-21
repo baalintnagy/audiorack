@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { tapFilterCoefficients } from '../../dsp/kernels/delay';
 import { SPECS, type DelayTap } from '../../shared/effects';
-import { BandChip, ControlGroup, Toggle } from '../components/Controls';
+import { BandChip, ControlGroup, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { specValue } from '../display/handles';
@@ -271,7 +271,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                         />
                     }
                 >
-                    <div className="stack">
+                    <Stack>
                         <Toggle
                             info="tapOn"
                             active={tap.enabled}
@@ -281,7 +281,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                         >
                             On
                         </Toggle>
-                    </div>
+                    </Stack>
                     <Knob
                         spec={SPECS.delayTimeMs}
                         value={tap.timeMs}

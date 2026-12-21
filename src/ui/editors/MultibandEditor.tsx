@@ -5,7 +5,7 @@ import {
     type MultibandBand,
     type MultibandParams,
 } from '../../shared/effects';
-import { ControlGroup, Toggle } from '../components/Controls';
+import { ControlGroup, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { useCanvasDrag } from '../display/pointer';
 import { css, drawGrid, drawSignalSpectra, uiFont, withAlpha } from '../graph';
@@ -239,7 +239,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                         onChange={(makeupDb) => updateBand(bandIndex, { makeupDb })}
                         color={bandColor}
                     />
-                    <div className="stack">
+                    <Stack>
                         <Toggle
                             info="bandSolo"
                             active={band.solo}
@@ -266,7 +266,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                         >
                             Bypass
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Global">
                     <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />

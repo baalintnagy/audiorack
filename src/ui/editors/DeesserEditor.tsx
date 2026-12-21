@@ -1,7 +1,7 @@
 import { biquadCoefficients } from '../../dsp/biquad';
 import { SPECS } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import { ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { DynamicsHistory, ReductionMeter } from '../components/Meters';
 import { ResponseGraph } from '../components/ResponseGraph';
@@ -75,7 +75,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                     <Knob spec={SPECS.deessReleaseMs} {...bind('releaseMs')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Mode">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="mode"
                             hint="Turn down only the sibilant band, or the whole signal"
@@ -102,7 +102,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                         >
                             Listen
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
             </div>
         </div>

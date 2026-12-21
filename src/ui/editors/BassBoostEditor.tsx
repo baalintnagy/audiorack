@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { BASS_BOOST_FIELDS, bassShelfCoefficients } from '../../dsp/kernels/bassboost';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, Toggle } from '../components/Controls';
+import { ControlGroup, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { dbToY, fillRaisedSpectrum, frequencyToX, withAlpha } from '../graph';
@@ -122,7 +122,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                 </ControlGroup>
                 <ControlGroup title="Enhance">
                     <Knob spec={SPECS.harmonics} {...bind('harmonics')} color={color} />
-                    <div className="stack">
+                    <Stack>
                         <Toggle
                             info="tighten"
                             {...bindToggle('tighten')}
@@ -139,7 +139,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                         >
                             Mono Bass
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Output">
                     <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />

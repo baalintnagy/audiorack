@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { ACCENT_COLOR_PATTERN, ACCENT_SWATCHES } from '../../shared/effects';
 import { useDismiss } from '../useDismiss';
-import { ResetIcon } from './Controls';
+import { ResetIcon } from './icons';
 
 const POPOVER_WIDTH = 188;
 

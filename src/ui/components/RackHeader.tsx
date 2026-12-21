@@ -8,22 +8,22 @@ import { shortTabTitle, turnOnOff } from '../format';
 import type { RackActions } from '../useRack';
 import { nextLayout } from '../useWindowLayout';
 import { AddMenu, type AddKind } from './AddMenu';
+import { IconButton, Segmented, Toggle } from './Controls';
 import {
     AudioFileIcon,
     CheckIcon,
     CopyIcon,
-    IconButton,
     PasteIcon,
     PopOutIcon,
     PowerIcon,
     ResetOrderIcon,
-    Segmented,
     SidePanelIcon,
     SideBySideIcon,
     SinglePanelIcon,
     StackedPanelsIcon,
-    Toggle,
-} from './Controls';
+    ThisTabIcon,
+    AllTabsIcon,
+} from './icons';
 import { PresetMenu } from './PresetMenu';
 
 function Logo() {
@@ -52,43 +52,6 @@ function Logo() {
                 stroke="url(#logo-gradient)"
                 strokeWidth="2.4"
                 strokeLinecap="round"
-            />
-        </svg>
-    );
-}
-
-/** A single browser tab. */
-function ThisTabIcon() {
-    return (
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-            <path
-                d="M1.5 13.5V5.5h5l1-2h3.5v2h3.5v8z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-            />
-        </svg>
-    );
-}
-
-/** A stack of browser tabs. */
-function AllTabsIcon() {
-    return (
-        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-            <path
-                d="M1.5 14.5v-6h4l.8-1.5h3v1.5h3v6z"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
-            />
-            <path
-                d="M3.5 5V3.5h3l.8-1.5h3v1.5h4.2V11H13.5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                strokeLinejoin="round"
             />
         </svg>
     );

@@ -1,6 +1,6 @@
 import { chorusAmplitude, chorusVoiceDelay } from '../../dsp/kernels/chorus';
 import { CHORUS_VOICES, SPECS } from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, type ControlNode } from '../display/node';
@@ -179,7 +179,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
             </div>
             <div className="control-row">
                 <ControlGroup title="Voices">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="voices"
                             label="Voices"
@@ -194,7 +194,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                             }))}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.chorusDelayMs} {...bind('delayMs')} color={color} />
                     <Knob spec={SPECS.spread} {...bind('spread')} color={color} />
                 </ControlGroup>

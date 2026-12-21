@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { FILTER_READINGS, filterCoefficients, lfoValue } from '../../dsp/kernels/filter';
 import { FILTER_MODES, SPECS, type FilterMode, type FilterParams } from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { css, frequencyToX, tracePath, uiFont, withAlpha } from '../graph';
@@ -203,7 +203,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
             </div>
             <div className="control-row">
                 <ControlGroup title="Filter">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="mode"
                             {...bind('mode')}
@@ -221,7 +221,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                             options={SLOPE_OPTIONS}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.cutoff} {...bind('cutoff')} color={color} />
                     <Knob spec={SPECS.filterQ} {...bind('q')} color={color} />
                     <Knob spec={SPECS.driveDb} {...bind('driveDb')} color={color} />
@@ -229,7 +229,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                 <ControlGroup title="LFO">
                     <Knob spec={SPECS.lfoRate} {...bind('lfoRate')} color={color} />
                     <Knob spec={SPECS.lfoDepth} {...bind('lfoDepth')} color={color} />
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="lfoShape"
                             hint="LFO waveform"
@@ -237,7 +237,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                             options={LFO_SHAPE_OPTIONS}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Mix">
                     <Knob spec={SPECS.mix} {...bind('mix')} color={color} />

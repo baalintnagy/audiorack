@@ -9,7 +9,7 @@ import {
     type EffectType,
 } from '../../shared/effects';
 import { useDismiss } from '../useDismiss';
-import { PlusIcon } from './Controls';
+import { PlusIcon } from './icons';
 
 /** What the add menu can create: an effect, or a parallel group in the main chain. */
 export type AddKind = EffectType | 'parallel' | 'bandsplit';

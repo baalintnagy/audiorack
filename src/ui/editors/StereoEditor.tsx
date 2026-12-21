@@ -7,7 +7,7 @@ import {
 } from '../../dsp/kernels/analyzers';
 import { SPECS } from '../../shared/effects';
 import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../shared/spectrum';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import { ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { css, uiFont, withAlpha } from '../graph';
 import { readingsOf, settle, useTelemetry } from '../telemetry';
@@ -377,7 +377,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
             </div>
             <div className="control-row">
                 <ControlGroup title="Scope">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="scopeMode"
                             hint="Draw the scope as dots or lines"
@@ -404,7 +404,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                         >
                             Auto zoom
                         </Toggle>
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.persistence} {...bind('persistence')} color={color} />
                 </ControlGroup>
                 <div className="control-note">

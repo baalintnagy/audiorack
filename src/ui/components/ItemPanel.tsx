@@ -18,19 +18,18 @@ import { ParallelEditor } from '../editors/ParallelEditor';
 import { TelemetryContext, useFreezableTelemetry, useTelemetryStore } from '../telemetry';
 import type { RackActions } from '../useRack';
 import { ColorPicker } from './ColorPicker';
+import { IconButton, Toggle } from './Controls';
 import {
     ContinuousIcon,
     FlattenIcon,
     FreezeIcon,
     GripIcon,
-    IconButton,
     PinIcon,
     CloseIcon,
     PopOutIcon,
     PowerIcon,
     ResetIcon,
-    Toggle,
-} from './Controls';
+} from './icons';
 
 /**
  * Moving a panel among the stacked ones: `grip` goes on the handle in its header,

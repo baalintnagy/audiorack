@@ -1,7 +1,7 @@
 import { useRef, useState, type PointerEvent } from 'react';
 import { SPECS, SPECTRUM_SCALES, type SpectrumScale } from '../../shared/effects';
 import { SILENCE_DB, SPECTRUM_BINS, SPECTRUM_FREQUENCIES } from '../../shared/spectrum';
-import { ControlGroup, Segmented, Toggle } from '../components/Controls';
+import { ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { formatFrequency } from '../format';
 import {
@@ -14,6 +14,7 @@ import { css, tracePath, uiFont, withAlpha } from '../graph';
 import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { CHANNEL_OPTIONS, FFT_SIZE_OPTIONS } from './options';
+import { noteName, tilted } from '../display/spectrum';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 
@@ -23,22 +24,8 @@ const SCALE_LABELS: Record<SpectrumScale, { label: string; title: string }> = {
     semitone: { label: 'ST', title: 'Semitones: octaves marked out by note, with a keyboard' },
 };
 
-const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 const PEAK_FALL_DB = 0.35;
 const SILENT_SPECTRUM = new Array<number>(SPECTRUM_BINS).fill(SILENCE_DB);
-
-export function noteName(frequency: number): string {
-    const midi = 69 + 12 * Math.log2(frequency / 440);
-    const nearest = Math.round(midi);
-    const cents = Math.round((midi - nearest) * 100);
-    const name = `${NOTES[((nearest % 12) + 12) % 12]}${Math.floor(nearest / 12) - 1}`;
-    return cents === 0 ? name : `${name} ${cents > 0 ? '+' : ''}${cents}c`;
-}
-
-/** Applies the display tilt that makes typical program material read roughly flat. */
-export function tilted(db: number, frequency: number, tilt: number) {
-    return db + tilt * Math.log2(frequency / 1000);
-}
 
 /** Interpolated value of a log-spaced spectrum at an arbitrary frequency. */
 function valueAt(spectrum: Float32Array, frequency: number): number {
@@ -174,7 +161,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
             </div>
             <div className="control-row">
                 <ControlGroup title="Source">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="channel"
                             label="Channel"
@@ -189,13 +176,13 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                             options={FFT_SIZE_OPTIONS}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Display">
                     <Knob spec={SPECS.analyzerRange} {...bind('rangeDb')} color={color} />
                     <Knob spec={SPECS.tilt} {...bind('tilt')} color={color} />
                     <Knob spec={SPECS.smoothing} {...bind('smoothing')} color={color} />
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="scale"
                             label="Scale"
@@ -209,7 +196,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                         <Toggle info="peakHold" {...bindToggle('peakHold')} color={color}>
                             Peaks
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
             </div>
         </div>

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { LEVELER_FIELDS } from '../../dsp/kernels/leveler';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
@@ -11,6 +11,7 @@ import { formatValue } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { readingsOf } from '../telemetry';
+import { TargetPresets, type LoudnessTarget } from './TargetPresets';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 
@@ -21,7 +22,7 @@ const LEVEL_MAX = 0;
 /** A reading for silence, below the history's range. */
 const SILENT = -120;
 
-const TARGETS = [
+const TARGETS: readonly LoudnessTarget[] = [
     { value: -14, label: '-14', title: '-14 LUFS: music, as streaming services play it' },
     { value: -16, label: '-16', title: '-16 LUFS: podcasts' },
     { value: -18, label: '-18', title: '-18 LUFS: speech and video' },
@@ -234,20 +235,18 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
             </div>
             <div className="control-row">
                 <ControlGroup title="Target">
-                    <div className="stack">
-                        <Segmented
-                            info="targetPreset"
-                            hint="Common loudness targets, in LUFS"
-                            value={TARGETS.find((item) => item.value === p.targetLufs)?.value ?? 0}
-                            options={TARGETS}
+                    <Stack>
+                        <TargetPresets
+                            targets={TARGETS}
+                            value={p.targetLufs}
                             onChange={(targetLufs) => setParams({ targetLufs })}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.levelerTargetLufs} {...bind('targetLufs')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Speed">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="speed"
                             hint="How quickly the level is ridden"
@@ -268,7 +267,7 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                             color={color}
                             vertical
                         />
-                    </div>
+                    </Stack>
                     {p.fast ? (
                         <Knob
                             spec={SPECS.levelerFastResponse}

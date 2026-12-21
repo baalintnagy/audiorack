@@ -25,7 +25,8 @@ import { groupOutputPeak, outputPeak } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { useChainDrag, type ChainDrag } from '../useChainDrag';
 import { AddMenu, type AddKind } from './AddMenu';
-import { ChevronIcon, PinIcon, PowerIcon, RemoveButton } from './Controls';
+import { RemoveButton } from './Controls';
+import { ChevronIcon, PinIcon, PowerIcon } from './icons';
 import { clamp } from '../../dsp/util';
 
 interface ChainHandlers {

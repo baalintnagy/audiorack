@@ -2,14 +2,14 @@ import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { SPECTROGRAM_BINS } from '../../dsp/kernels/analyzers';
 import { SPECS, SPECTROGRAM_PALETTES, type SpectrogramParams } from '../../shared/effects';
 import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../shared/spectrum';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { NO_READING, useMissedFrames } from '../display/history';
 import { formatFrequency } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
 import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { noteName, tilted } from './SpectrumEditor';
+import { noteName, tilted } from '../display/spectrum';
 import { CHANNEL_OPTIONS, FFT_SIZE_OPTIONS } from './options';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
@@ -264,7 +264,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
             </div>
             <div className="control-row">
                 <ControlGroup title="Source">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="channel"
                             label="Channel"
@@ -279,7 +279,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                             options={FFT_SIZE_OPTIONS}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Levels">
                     <Knob
@@ -301,7 +301,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                     <Knob spec={SPECS.tilt} {...bind('tilt')} defaultValue={3} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Colors">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="palette"
                             hint="Colors of the display"
@@ -313,7 +313,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                             }))}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                 </ControlGroup>
             </div>
         </div>

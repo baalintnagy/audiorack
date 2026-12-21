@@ -16,14 +16,8 @@ import {
     type EqBand,
     type EqBandType,
 } from '../../shared/effects';
-import {
-    BandChip,
-    ControlGroup,
-    PlusIcon,
-    HeadphonesIcon,
-    Segmented,
-    Toggle,
-} from '../components/Controls';
+import { BandChip, ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
+import { PlusIcon, HeadphonesIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
 import { drawRing, ringTurn } from '../display/draw';
 import { nodePart, specValue, wheelStep } from '../display/handles';
@@ -583,7 +577,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                                 color={bandColor(bands, selected)}
                             />
                         )}
-                        <div className="stack">
+                        <Stack>
                             <Toggle
                                 info="bandOn"
                                 active={selected.enabled}
@@ -601,7 +595,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             >
                                 Listen
                             </Toggle>
-                        </div>
+                        </Stack>
                     </ControlGroup>
                 ) : (
                     <div className="control-placeholder">Select a band to edit it</div>

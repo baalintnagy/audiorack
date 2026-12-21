@@ -1,6 +1,6 @@
 import { shiftedFrequency } from '../../dsp/kernels/pitch';
 import { SPECS, type PitchParams } from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, type ControlNode } from '../display/node';
@@ -146,7 +146,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
             </div>
             <div className="control-row">
                 <ControlGroup title="Shift">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="mode"
                             {...bind('mode')}
@@ -165,7 +165,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                             ]}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     {frequencyMode ? (
                         <Knob spec={SPECS.shiftHz} {...bind('shiftHz')} color={color} size={58} />
                     ) : (

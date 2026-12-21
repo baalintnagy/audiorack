@@ -1,6 +1,6 @@
 import { UTILITY_FIELDS, utilityGains } from '../../dsp/kernels/utility';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, Toggle } from '../components/Controls';
+import { ControlGroup, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { LevelMeter, LoudnessBar } from '../components/Meters';
 import { specValue } from '../display/handles';
@@ -235,7 +235,7 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                     <Knob spec={SPECS.utilityGainDb} {...bind('gainDb')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Mute & polarity">
-                    <div className="stack">
+                    <Stack>
                         <Toggle
                             info="mute"
                             {...bindToggle('mute')}
@@ -260,7 +260,7 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                         >
                             Ø R
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
             </div>
         </div>

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { phaserMagnitude, phaserSweep } from '../../dsp/kernels/phaser';
 import { PHASER_STAGES, SPECS, type PhaserParams } from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, type ControlNode } from '../display/node';
@@ -155,7 +155,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
             </div>
             <div className="control-row">
                 <ControlGroup title="Mode">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="mode"
                             {...bind('mode')}
@@ -192,7 +192,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 color={color}
                             />
                         )}
-                    </div>
+                    </Stack>
                     {flanger ? (
                         <Knob spec={SPECS.flangerDelayMs} {...bind('delayMs')} color={color} />
                     ) : (
@@ -205,7 +205,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                     <Knob spec={SPECS.sweepDepth} {...bind('depth')} color={color} />
                     <Knob spec={SPECS.stereoPhase} {...bind('stereo')} color={color} />
                     {!flanger && (
-                        <div className="stack">
+                        <Stack>
                             <Segmented
                                 info="lfoShape"
                                 hint="LFO waveform"
@@ -213,7 +213,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 options={LFO_SHAPE_OPTIONS}
                                 color={color}
                             />
-                        </div>
+                        </Stack>
                     )}
                 </ControlGroup>
                 <ControlGroup title="Mix">

@@ -1,7 +1,8 @@
 import { useRef } from 'react';
 import { LOUDNESS_FIELDS } from '../../dsp/kernels/loudness';
 import { SPECS } from '../../shared/effects';
-import { ControlGroup, IconButton, ResetIcon, Segmented } from '../components/Controls';
+import { ControlGroup, IconButton, Stack } from '../components/Controls';
+import { ResetIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
 import { formatLoudness } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
@@ -11,6 +12,7 @@ import { useCanvasDrag } from '../display/pointer';
 import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { readingsOf } from '../telemetry';
+import { TargetPresets, type LoudnessTarget } from './TargetPresets';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 
@@ -23,7 +25,7 @@ const TOLERANCE_LU = 1;
 /** The usual true-peak limit for streaming and broadcast delivery. */
 const TRUE_PEAK_LIMIT = -1;
 
-const TARGETS = [
+const TARGETS: readonly LoudnessTarget[] = [
     { value: -14, label: '-14', title: '-14 LUFS: music streaming services' },
     { value: -16, label: '-16', title: '-16 LUFS: podcasts and spoken word' },
     { value: -23, label: '-23', title: '-23 LUFS: EBU R128 broadcast' },
@@ -270,16 +272,14 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
             </div>
             <div className="control-row">
                 <ControlGroup title="Target">
-                    <div className="stack">
-                        <Segmented
-                            info="targetPreset"
-                            hint="Common loudness targets, in LUFS"
-                            value={TARGETS.find((item) => item.value === p.targetLufs)?.value ?? 0}
-                            options={TARGETS}
+                    <Stack>
+                        <TargetPresets
+                            targets={TARGETS}
+                            value={p.targetLufs}
                             onChange={(targetLufs) => setParams({ targetLufs })}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.targetLufs} {...bind('targetLufs')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Measurement">

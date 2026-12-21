@@ -6,13 +6,8 @@ import {
     preFilterCoefficients,
     toneCoefficients,
 } from '../../dsp/kernels/distortion';
-import {
-    DISTORTION_STYLES,
-    OVERSAMPLING_FACTORS,
-    SPECS,
-    type DistortionStyle,
-} from '../../shared/effects';
-import { ControlGroup, Segmented } from '../components/Controls';
+import { DISTORTION_STYLES, SPECS, type DistortionStyle } from '../../shared/effects';
+import { ControlGroup, Segmented, Stack } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle, specValue, wheelStep } from '../display/handles';
@@ -31,6 +26,7 @@ import {
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawAxisLabel, drawCaption, readingOf, signed } from './effectDisplay';
+import { oversamplingOptions } from './options';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 
@@ -243,7 +239,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
             </div>
             <div className="control-row">
                 <ControlGroup title="Drive">
-                    <div className="stack distortion-styles">
+                    <Stack className="distortion-styles">
                         <Segmented
                             info="style"
                             label="Style"
@@ -255,7 +251,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                             }))}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.distDriveDb} {...bind('driveDb')} color={color} size={58} />
                     <Knob spec={SPECS.bias} {...bind('bias')} color={color} />
                 </ControlGroup>
@@ -273,23 +269,17 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                     />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="oversampling"
                             label="Oversampling"
                             {...bind('oversampling')}
-                            options={OVERSAMPLING_FACTORS.map((value) => ({
-                                value,
-                                label: `${value}×`,
-                                title: crush
-                                    ? 'The crusher runs at the base rate'
-                                    : value === 1
-                                      ? 'Off: lightest on the CPU, most aliasing'
-                                      : `${value}× the sample rate against aliasing`,
-                            }))}
+                            options={oversamplingOptions(
+                                crush ? 'The crusher runs at the base rate' : undefined,
+                            )}
                             color={color}
                         />
-                    </div>
+                    </Stack>
                     <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
                     <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
                 </ControlGroup>

@@ -20,7 +20,8 @@ import {
 } from '../../shared/storage';
 import { useDismiss } from '../useDismiss';
 import { useReorder } from '../useReorder';
-import { FileArrowIcon, GripIcon, IconButton, SaveIcon } from './Controls';
+import { IconButton } from './Controls';
+import { FileArrowIcon, GripIcon, SaveIcon } from './icons';
 import { clamp } from '../../dsp/util';
 
 /** A rack as exported to a file, with the side panel pins and custom order when there are any. */

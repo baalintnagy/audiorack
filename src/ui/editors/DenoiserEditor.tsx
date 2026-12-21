@@ -3,15 +3,8 @@ import { DENOISER_FIELDS, DENOISER_POINTS } from '../../dsp/kernels/denoiser';
 import { NOISE_PROFILE_BANDS, SPECS } from '../../shared/effects';
 import type { Telemetry } from '../../shared/messages';
 import { logFrequencies } from '../../shared/spectrum';
-import {
-    ControlGroup,
-    FreezeIcon,
-    IconButton,
-    RecordIcon,
-    Segmented,
-    Toggle,
-    TrashIcon,
-} from '../components/Controls';
+import { ControlGroup, IconButton, Segmented, Stack, Toggle } from '../components/Controls';
+import { FreezeIcon, RecordIcon, TrashIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
 import { ReductionMeter } from '../components/Meters';
 import { drawHandleLine } from '../display/draw';
@@ -293,7 +286,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                     <Knob spec={SPECS.denoiseSmoothing} {...bind('smoothing')} color={color} />
                 </ControlGroup>
                 <ControlGroup title="Noise floor">
-                    <div className="stack">
+                    <Stack>
                         <Segmented
                             info="mode"
                             hint="How the noise floor is found"
@@ -344,10 +337,10 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                 </IconButton>
                             )}
                         </div>
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <ControlGroup title="Monitor">
-                    <div className="stack">
+                    <Stack>
                         {!usesProfile && (
                             <Toggle
                                 info="freeze"
@@ -367,7 +360,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                         >
                             Listen
                         </Toggle>
-                    </div>
+                    </Stack>
                 </ControlGroup>
                 <div className="control-note">
                     {usesProfile

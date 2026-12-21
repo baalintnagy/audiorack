@@ -261,22 +261,17 @@ export function GateEditor({ effect, setParams, color }: EditorProps<'gate'>) {
             </div>
             <div className="control-row">
                 <ControlGroup title="Detection">
-                    <Knob
-                        spec={SPECS.gateThresholdDb}
-                        {...bind('thresholdDb')}
-                        color={color}
-                        size={64}
-                    />
-                    <Knob spec={SPECS.hysteresisDb} {...bind('hysteresisDb')} color={color} />
-                    <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} color={color} />
+                    <Knob spec={SPECS.gateThresholdDb} {...bind('thresholdDb')} size={64} />
+                    <Knob spec={SPECS.hysteresisDb} {...bind('hysteresisDb')} />
+                    <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} />
                 </ControlGroup>
                 <ControlGroup title="Envelope">
-                    <Knob spec={SPECS.gateAttackMs} {...bind('attackMs')} color={color} />
-                    <Knob spec={SPECS.holdMs} {...bind('holdMs')} color={color} />
-                    <Knob spec={SPECS.gateReleaseMs} {...bind('releaseMs')} color={color} />
+                    <Knob spec={SPECS.gateAttackMs} {...bind('attackMs')} />
+                    <Knob spec={SPECS.holdMs} {...bind('holdMs')} />
+                    <Knob spec={SPECS.gateReleaseMs} {...bind('releaseMs')} />
                 </ControlGroup>
                 <ControlGroup title="Closed">
-                    <Knob spec={SPECS.gateRangeDb} {...bind('rangeDb')} color={color} size={64} />
+                    <Knob spec={SPECS.gateRangeDb} {...bind('rangeDb')} size={64} />
                 </ControlGroup>
                 <div className="control-note">
                     The gate opens when the level reaches the threshold and closes{' '}

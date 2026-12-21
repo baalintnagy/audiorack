@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
+import { useControlColor } from './effectColor';
 import { CloseIcon, HeadphonesIcon } from './icons';
 
 /**
@@ -153,7 +154,7 @@ export function Toggle({
     title,
     label,
     info,
-    color,
+    color: ownColor,
     className = '',
 }: {
     active: boolean;
@@ -165,6 +166,7 @@ export function Toggle({
     color?: string;
     className?: string;
 }) {
+    const color = useControlColor(ownColor);
     return (
         <button
             type="button"
@@ -189,7 +191,7 @@ export function Segmented<T extends string | number>({
     label,
     hint,
     info,
-    color,
+    color: ownColor,
     vertical = false,
 }: {
     value: T;
@@ -203,6 +205,7 @@ export function Segmented<T extends string | number>({
     color?: string;
     vertical?: boolean;
 }) {
+    const color = useControlColor(ownColor);
     return (
         <div
             className={`segmented ${vertical ? 'vertical' : ''}`}

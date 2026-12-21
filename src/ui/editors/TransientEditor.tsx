@@ -478,14 +478,9 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
             </div>
             <div className="control-row">
                 <ControlGroup title="Attack">
-                    <Knob
-                        spec={SPECS.transientAttack}
-                        {...bind('attack')}
-                        color={color}
-                        size={64}
-                    />
-                    <Knob spec={SPECS.transientSpeedMs} {...bind('speedMs')} color={color} />
-                    <Knob spec={SPECS.transientFocusHz} {...bind('focusHz')} color={color} />
+                    <Knob spec={SPECS.transientAttack} {...bind('attack')} size={64} />
+                    <Knob spec={SPECS.transientSpeedMs} {...bind('speedMs')} />
+                    <Knob spec={SPECS.transientFocusHz} {...bind('focusHz')} />
                 </ControlGroup>
                 <ControlGroup title="Sustain">
                     <Knob
@@ -501,12 +496,11 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                     />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                     <Toggle
                         info="clip"
                         {...bindToggle('clip')}
-                        color={color}
                         title="Soft-clip the output, so boosted attacks stay below full scale"
                     >
                         Clip

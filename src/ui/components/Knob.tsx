@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent } from 'react';
+import { useControlColor } from './effectColor';
 import type { NumberSpec } from '../../shared/effects';
 import { toNormalized } from '../format';
 import { ValueReadout, useValueControl, valueControlHint } from './valueControl';
@@ -25,7 +26,7 @@ export function Knob({
     spec,
     value,
     onChange,
-    color = 'var(--accent)',
+    color: ownColor,
     size = 46,
     label,
     info,
@@ -43,6 +44,7 @@ export function Knob({
     defaultValue?: number;
     disabled?: boolean;
 }) {
+    const color = useControlColor(ownColor) ?? 'var(--accent)';
     const drag = useRef<{ y: number; position: number } | undefined>(undefined);
     const control = useValueControl({ spec, value, onChange, defaultValue, disabled });
     const normalized = control.normalized;

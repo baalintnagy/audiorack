@@ -313,15 +313,14 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
             </div>
             <div className="control-row">
                 <ControlGroup title="Decay">
-                    <Knob spec={SPECS.reverbDecayS} {...bind('decayS')} color={color} size={58} />
-                    <Knob spec={SPECS.reverbDampingHz} {...bind('dampingHz')} color={color} />
-                    <Knob spec={SPECS.reverbBass} {...bind('bassRatio')} color={color} />
-                    <Knob spec={SPECS.modulation} {...bind('modulation')} color={color} />
+                    <Knob spec={SPECS.reverbDecayS} {...bind('decayS')} size={58} />
+                    <Knob spec={SPECS.reverbDampingHz} {...bind('dampingHz')} />
+                    <Knob spec={SPECS.reverbBass} {...bind('bassRatio')} />
+                    <Knob spec={SPECS.modulation} {...bind('modulation')} />
                     <Stack>
                         <Toggle
                             info="freeze"
                             {...bindToggle('freeze')}
-                            color={color}
                             title="Hold the tail forever and let no new sound in"
                         >
                             <FreezeIcon /> Freeze
@@ -329,16 +328,16 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                     </Stack>
                 </ControlGroup>
                 <ControlGroup title="Space">
-                    <Knob spec={SPECS.reverbPredelayMs} {...bind('predelayMs')} color={color} />
-                    <Knob spec={SPECS.reverbSize} {...bind('size')} color={color} />
-                    <Knob spec={SPECS.early} {...bind('early')} color={color} />
-                    <Knob spec={SPECS.diffusion} {...bind('diffusion')} color={color} />
+                    <Knob spec={SPECS.reverbPredelayMs} {...bind('predelayMs')} />
+                    <Knob spec={SPECS.reverbSize} {...bind('size')} />
+                    <Knob spec={SPECS.early} {...bind('early')} />
+                    <Knob spec={SPECS.diffusion} {...bind('diffusion')} />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob spec={SPECS.wetLowCut} {...bind('lowCutHz')} color={color} />
-                    <Knob spec={SPECS.wetHighCut} {...bind('highCutHz')} color={color} />
-                    <Knob spec={SPECS.width} {...bind('width')} color={color} />
-                    <Knob spec={SPECS.wetMix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.wetLowCut} {...bind('lowCutHz')} />
+                    <Knob spec={SPECS.wetHighCut} {...bind('highCutHz')} />
+                    <Knob spec={SPECS.width} {...bind('width')} />
+                    <Knob spec={SPECS.wetMix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

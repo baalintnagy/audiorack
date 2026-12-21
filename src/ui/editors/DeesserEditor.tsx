@@ -69,10 +69,10 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
             </div>
             <div className="control-row">
                 <ControlGroup title="Detection">
-                    <Knob spec={SPECS.deessFrequency} {...bind('frequency')} color={color} />
-                    <Knob spec={SPECS.deessThresholdDb} {...bind('thresholdDb')} color={color} />
-                    <Knob spec={SPECS.rangeDb} {...bind('rangeDb')} color={color} />
-                    <Knob spec={SPECS.deessReleaseMs} {...bind('releaseMs')} color={color} />
+                    <Knob spec={SPECS.deessFrequency} {...bind('frequency')} />
+                    <Knob spec={SPECS.deessThresholdDb} {...bind('thresholdDb')} />
+                    <Knob spec={SPECS.rangeDb} {...bind('rangeDb')} />
+                    <Knob spec={SPECS.deessReleaseMs} {...bind('releaseMs')} />
                 </ControlGroup>
                 <ControlGroup title="Mode">
                     <Stack>
@@ -92,12 +92,10 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                                     title: 'Wide: turns down the whole signal while sibilance lasts',
                                 },
                             ]}
-                            color={color}
                         />
                         <Toggle
                             info="listen"
                             {...bindToggle('listen')}
-                            color={color}
                             title="Hear only the detected sibilance"
                         >
                             Listen

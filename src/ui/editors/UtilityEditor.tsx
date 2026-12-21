@@ -230,9 +230,9 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
             </div>
             <div className="control-row">
                 <ControlGroup title="Stereo & gain">
-                    <Knob spec={SPECS.pan} {...bind('pan')} color={color} />
-                    <Knob spec={SPECS.width} {...bind('width')} color={color} />
-                    <Knob spec={SPECS.utilityGainDb} {...bind('gainDb')} color={color} />
+                    <Knob spec={SPECS.pan} {...bind('pan')} />
+                    <Knob spec={SPECS.width} {...bind('width')} />
+                    <Knob spec={SPECS.utilityGainDb} {...bind('gainDb')} />
                 </ControlGroup>
                 <ControlGroup title="Mute & polarity">
                     <Stack>
@@ -247,7 +247,6 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                         <Toggle
                             info="invertLeft"
                             {...bindToggle('invertLeft')}
-                            color={color}
                             title="Invert left channel polarity"
                         >
                             Ø L
@@ -255,7 +254,6 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                         <Toggle
                             info="invertRight"
                             {...bindToggle('invertRight')}
-                            color={color}
                             title="Invert right channel polarity"
                         >
                             Ø R

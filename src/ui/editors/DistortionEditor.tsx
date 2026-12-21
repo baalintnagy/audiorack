@@ -249,24 +249,18 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                                 label: STYLE_LABELS[value],
                                 title: STYLE_TITLES[value],
                             }))}
-                            color={color}
                         />
                     </Stack>
-                    <Knob spec={SPECS.distDriveDb} {...bind('driveDb')} color={color} size={58} />
-                    <Knob spec={SPECS.bias} {...bind('bias')} color={color} />
+                    <Knob spec={SPECS.distDriveDb} {...bind('driveDb')} size={58} />
+                    <Knob spec={SPECS.bias} {...bind('bias')} />
                 </ControlGroup>
                 <ControlGroup title="Tone">
-                    <Knob spec={SPECS.distLowCutHz} {...bind('lowCutHz')} color={color} />
-                    <Knob spec={SPECS.distToneHz} {...bind('toneHz')} color={color} />
+                    <Knob spec={SPECS.distLowCutHz} {...bind('lowCutHz')} />
+                    <Knob spec={SPECS.distToneHz} {...bind('toneHz')} />
                 </ControlGroup>
                 <ControlGroup title="Crush">
-                    <Knob spec={SPECS.bits} {...bind('bits')} color={color} disabled={!crush} />
-                    <Knob
-                        spec={SPECS.downsample}
-                        {...bind('downsample')}
-                        color={color}
-                        disabled={!crush}
-                    />
+                    <Knob spec={SPECS.bits} {...bind('bits')} disabled={!crush} />
+                    <Knob spec={SPECS.downsample} {...bind('downsample')} disabled={!crush} />
                 </ControlGroup>
                 <ControlGroup title="Output">
                     <Stack>
@@ -277,11 +271,10 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                             options={oversamplingOptions(
                                 crush ? 'The crusher runs at the base rate' : undefined,
                             )}
-                            color={color}
                         />
                     </Stack>
-                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                 </ControlGroup>
             </div>
         </div>

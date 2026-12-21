@@ -28,14 +28,14 @@ export function LimiterEditor({ effect, setParams, color }: EditorProps<'limiter
             </div>
             <div className="control-row">
                 <ControlGroup title="Drive">
-                    <Knob spec={SPECS.inputDb} {...bind('inputDb')} color={color} size={64} />
+                    <Knob spec={SPECS.inputDb} {...bind('inputDb')} size={64} />
                 </ControlGroup>
                 <ControlGroup title="Ceiling">
-                    <Knob spec={SPECS.ceilingDb} {...bind('ceilingDb')} color={color} size={64} />
+                    <Knob spec={SPECS.ceilingDb} {...bind('ceilingDb')} size={64} />
                 </ControlGroup>
                 <ControlGroup title="Character">
-                    <Knob spec={SPECS.limiterReleaseMs} {...bind('releaseMs')} color={color} />
-                    <Knob spec={SPECS.lookaheadMs} {...bind('lookaheadMs')} color={color} />
+                    <Knob spec={SPECS.limiterReleaseMs} {...bind('releaseMs')} />
+                    <Knob spec={SPECS.lookaheadMs} {...bind('lookaheadMs')} />
                 </ControlGroup>
                 <div className="control-note">
                     Lookahead delays the audio by {p.lookaheadMs.toFixed(1)} ms so peaks are caught

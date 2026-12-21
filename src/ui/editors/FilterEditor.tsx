@@ -212,35 +212,32 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                                 value,
                                 ...MODE_LABELS[value],
                             }))}
-                            color={color}
                         />
                         <Segmented
                             info="slope"
                             label="Slope"
                             {...bind('slope')}
                             options={SLOPE_OPTIONS}
-                            color={color}
                         />
                     </Stack>
-                    <Knob spec={SPECS.cutoff} {...bind('cutoff')} color={color} />
-                    <Knob spec={SPECS.filterQ} {...bind('q')} color={color} />
-                    <Knob spec={SPECS.driveDb} {...bind('driveDb')} color={color} />
+                    <Knob spec={SPECS.cutoff} {...bind('cutoff')} />
+                    <Knob spec={SPECS.filterQ} {...bind('q')} />
+                    <Knob spec={SPECS.driveDb} {...bind('driveDb')} />
                 </ControlGroup>
                 <ControlGroup title="LFO">
-                    <Knob spec={SPECS.lfoRate} {...bind('lfoRate')} color={color} />
-                    <Knob spec={SPECS.lfoDepth} {...bind('lfoDepth')} color={color} />
+                    <Knob spec={SPECS.lfoRate} {...bind('lfoRate')} />
+                    <Knob spec={SPECS.lfoDepth} {...bind('lfoDepth')} />
                     <Stack>
                         <Segmented
                             info="lfoShape"
                             hint="LFO waveform"
                             {...bind('lfoShape')}
                             options={LFO_SHAPE_OPTIONS}
-                            color={color}
                         />
                     </Stack>
                 </ControlGroup>
                 <ControlGroup title="Mix">
-                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

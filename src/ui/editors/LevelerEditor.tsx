@@ -240,10 +240,9 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                             targets={TARGETS}
                             value={p.targetLufs}
                             onChange={(targetLufs) => setParams({ targetLufs })}
-                            color={color}
                         />
                     </Stack>
-                    <Knob spec={SPECS.levelerTargetLufs} {...bind('targetLufs')} color={color} />
+                    <Knob spec={SPECS.levelerTargetLufs} {...bind('targetLufs')} />
                 </ControlGroup>
                 <ControlGroup title="Speed">
                     <Stack>
@@ -264,26 +263,21 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                                 },
                             ]}
                             onChange={(mode) => setParams({ fast: mode === 'fast' })}
-                            color={color}
                             vertical
                         />
                     </Stack>
                     {p.fast ? (
-                        <Knob
-                            spec={SPECS.levelerFastResponse}
-                            {...bind('fastResponseMs')}
-                            color={color}
-                        />
+                        <Knob spec={SPECS.levelerFastResponse} {...bind('fastResponseMs')} />
                     ) : (
-                        <Knob spec={SPECS.levelerResponse} {...bind('responseS')} color={color} />
+                        <Knob spec={SPECS.levelerResponse} {...bind('responseS')} />
                     )}
                 </ControlGroup>
                 <ControlGroup title="Limits">
-                    <Knob spec={SPECS.maxBoostDb} {...bind('maxBoostDb')} color={color} />
-                    <Knob spec={SPECS.maxCutDb} {...bind('maxCutDb')} color={color} />
+                    <Knob spec={SPECS.maxBoostDb} {...bind('maxBoostDb')} />
+                    <Knob spec={SPECS.maxCutDb} {...bind('maxCutDb')} />
                 </ControlGroup>
                 <ControlGroup title="Gate">
-                    <Knob spec={SPECS.levelerGateLufs} {...bind('gateLufs')} color={color} />
+                    <Knob spec={SPECS.levelerGateLufs} {...bind('gateLufs')} />
                 </ControlGroup>
                 <div className="control-note">Add a limiter after it to catch peaks.</div>
             </div>

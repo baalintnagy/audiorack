@@ -344,7 +344,6 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                                 title: 'Drifting wow, head bump, hiss and dropouts',
                             },
                         ]}
-                        color={color}
                     />
                 </div>
                 <canvas
@@ -356,53 +355,32 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
             </div>
             <div className="control-row">
                 <ControlGroup title="Wow">
-                    <Knob spec={SPECS.wow} label="Depth" {...bind('wow')} color={color} />
-                    <Knob
-                        spec={SPECS.wowRate}
-                        size={RATE_KNOB}
-                        {...bind('wowRate')}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.wow} label="Depth" {...bind('wow')} />
+                    <Knob spec={SPECS.wowRate} size={RATE_KNOB} {...bind('wowRate')} />
                 </ControlGroup>
                 <ControlGroup title="Flutter">
-                    <Knob spec={SPECS.flutter} label="Depth" {...bind('flutter')} color={color} />
-                    <Knob
-                        spec={SPECS.flutterRate}
-                        size={RATE_KNOB}
-                        {...bind('flutterRate')}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.flutter} label="Depth" {...bind('flutter')} />
+                    <Knob spec={SPECS.flutterRate} size={RATE_KNOB} {...bind('flutterRate')} />
                 </ControlGroup>
                 <ControlGroup title={tape ? 'Stretch' : 'Warp'}>
-                    <Knob spec={SPECS.warp} label="Depth" {...bind('warp')} color={color} />
-                    <Knob
-                        spec={SPECS.warpRate}
-                        size={RATE_KNOB}
-                        {...bind('warpRate')}
-                        color={color}
-                    />
+                    <Knob spec={SPECS.warp} label="Depth" {...bind('warp')} />
+                    <Knob spec={SPECS.warpRate} size={RATE_KNOB} {...bind('warpRate')} />
                 </ControlGroup>
                 <ControlGroup title="Character">
-                    <Knob spec={SPECS.saturation} {...bind('saturation')} color={color} />
-                    <Knob spec={SPECS.age} {...bind('age')} color={color} />
-                    <Knob spec={SPECS.width} {...bind('width')} color={color} />
-                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.saturation} {...bind('saturation')} />
+                    <Knob spec={SPECS.age} {...bind('age')} />
+                    <Knob spec={SPECS.width} {...bind('width')} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} />
                 </ControlGroup>
                 <ControlGroup title="Noise">
-                    <Knob spec={SPECS.noise} {...bind('noise')} color={color} />
+                    <Knob spec={SPECS.noise} {...bind('noise')} />
                     <Knob
                         spec={SPECS.crackle}
                         label={tape ? 'Dropouts' : 'Crackle'}
                         {...bind('crackle')}
-                        color={color}
                     />
                     {tape && (
-                        <Knob
-                            spec={SPECS.dropoutRate}
-                            size={RATE_KNOB}
-                            {...bind('dropoutRate')}
-                            color={color}
-                        />
+                        <Knob spec={SPECS.dropoutRate} size={RATE_KNOB} {...bind('dropoutRate')} />
                     )}
                 </ControlGroup>
             </div>

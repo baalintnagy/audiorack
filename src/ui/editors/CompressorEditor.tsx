@@ -281,9 +281,9 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
             </div>
             <div className="control-row">
                 <ControlGroup title="Detection">
-                    <Knob spec={SPECS.thresholdDb} {...bind('thresholdDb')} color={color} />
-                    <Knob spec={SPECS.ratio} {...bind('ratio')} color={color} />
-                    <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />
+                    <Knob spec={SPECS.thresholdDb} {...bind('thresholdDb')} />
+                    <Knob spec={SPECS.ratio} {...bind('ratio')} />
+                    <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} />
                     <Stack>
                         <Segmented
                             info="detection"
@@ -301,24 +301,22 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                                     title: 'RMS: follows the average level, smoother and more musical',
                                 },
                             ]}
-                            color={color}
                             vertical
                         />
                     </Stack>
                 </ControlGroup>
                 <ControlGroup title="Timing">
-                    <Knob spec={SPECS.attackMs} {...bind('attackMs')} color={color} />
-                    <Knob spec={SPECS.releaseMs} {...bind('releaseMs')} color={color} />
-                    <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} color={color} />
+                    <Knob spec={SPECS.attackMs} {...bind('attackMs')} />
+                    <Knob spec={SPECS.releaseMs} {...bind('releaseMs')} />
+                    <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob spec={SPECS.makeupDb} {...bind('makeupDb')} color={color} />
-                    <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.makeupDb} {...bind('makeupDb')} />
+                    <Knob spec={SPECS.mix} {...bind('mix')} />
                     <Stack>
                         <Toggle
                             info="autoMakeup"
                             {...bindToggle('autoMakeup')}
-                            color={color}
                             title="Automatically compensate part of the gain reduction"
                         >
                             Auto

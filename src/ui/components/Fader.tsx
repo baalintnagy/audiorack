@@ -1,4 +1,5 @@
 import { useRef, type PointerEvent } from 'react';
+import { useControlColor } from './effectColor';
 import type { NumberSpec } from '../../shared/effects';
 import { toNormalized } from '../format';
 import { ValueReadout, useValueControl, valueControlHint } from './valueControl';
@@ -15,7 +16,7 @@ export function Fader({
     onChange,
     marks,
     label,
-    color = 'var(--accent)',
+    color: ownColor,
     defaultValue,
 }: {
     spec: NumberSpec;
@@ -26,6 +27,7 @@ export function Fader({
     color?: string;
     defaultValue?: number;
 }) {
+    const color = useControlColor(ownColor) ?? 'var(--accent)';
     const control = useValueControl({ spec, value, onChange, defaultValue });
     const track = useRef<HTMLDivElement>(null);
     const drag = useRef<{ y: number; position: number } | undefined>(undefined);

@@ -269,8 +269,8 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                     </Stack>
                 </ControlGroup>
                 <ControlGroup title="Global">
-                    <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} color={color} />
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
+                    <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                 </ControlGroup>
             </div>
         </div>

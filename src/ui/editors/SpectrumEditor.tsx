@@ -167,21 +167,19 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                             label="Channel"
                             {...bind('channel')}
                             options={CHANNEL_OPTIONS}
-                            color={color}
                         />
                         <Segmented
                             info="resolution"
                             label="Resolution"
                             {...bind('fftSize')}
                             options={FFT_SIZE_OPTIONS}
-                            color={color}
                         />
                     </Stack>
                 </ControlGroup>
                 <ControlGroup title="Display">
-                    <Knob spec={SPECS.analyzerRange} {...bind('rangeDb')} color={color} />
-                    <Knob spec={SPECS.tilt} {...bind('tilt')} color={color} />
-                    <Knob spec={SPECS.smoothing} {...bind('smoothing')} color={color} />
+                    <Knob spec={SPECS.analyzerRange} {...bind('rangeDb')} />
+                    <Knob spec={SPECS.tilt} {...bind('tilt')} />
+                    <Knob spec={SPECS.smoothing} {...bind('smoothing')} />
                     <Stack>
                         <Segmented
                             info="scale"
@@ -191,9 +189,8 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                                 value,
                                 ...SCALE_LABELS[value],
                             }))}
-                            color={color}
                         />
-                        <Toggle info="peakHold" {...bindToggle('peakHold')} color={color}>
+                        <Toggle info="peakHold" {...bindToggle('peakHold')}>
                             Peaks
                         </Toggle>
                     </Stack>

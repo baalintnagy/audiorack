@@ -83,7 +83,7 @@ function frequencyToRow(frequency: number, height: number) {
     );
 }
 
-export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spectrogram'>) {
+export function SpectrogramEditor({ effect, setParams }: EditorProps<'spectrogram'>) {
     const p = effect.params;
     const { bind } = bindParams(p, setParams);
     const [hoverY, setHoverY] = useState<number>();
@@ -270,14 +270,12 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                             label="Channel"
                             {...bind('channel')}
                             options={CHANNEL_OPTIONS}
-                            color={color}
                         />
                         <Segmented
                             info="resolution"
                             label="Resolution"
                             {...bind('fftSize')}
                             options={FFT_SIZE_OPTIONS}
-                            color={color}
                         />
                     </Stack>
                 </ControlGroup>
@@ -288,7 +286,6 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                         onChange={(floorDb) =>
                             setParams({ floorDb: Math.min(floorDb, p.ceilingDb - 12) })
                         }
-                        color={color}
                     />
                     <Knob
                         spec={SPECS.spectrogramCeilingDb}
@@ -296,9 +293,8 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                         onChange={(ceilingDb) =>
                             setParams({ ceilingDb: Math.max(ceilingDb, p.floorDb + 12) })
                         }
-                        color={color}
                     />
-                    <Knob spec={SPECS.tilt} {...bind('tilt')} defaultValue={3} color={color} />
+                    <Knob spec={SPECS.tilt} {...bind('tilt')} defaultValue={3} />
                 </ControlGroup>
                 <ControlGroup title="Colors">
                     <Stack>
@@ -311,7 +307,6 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                                 label: value[0].toUpperCase() + value.slice(1),
                                 title: PALETTE_TITLES[value],
                             }))}
-                            color={color}
                         />
                     </Stack>
                 </ControlGroup>

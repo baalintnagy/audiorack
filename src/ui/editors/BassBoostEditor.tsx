@@ -117,16 +117,15 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
             </div>
             <div className="control-row">
                 <ControlGroup title="Boost">
-                    <Knob spec={SPECS.boostDb} {...bind('boostDb')} color={color} size={68} />
-                    <Knob spec={SPECS.bassFrequency} {...bind('frequency')} color={color} />
+                    <Knob spec={SPECS.boostDb} {...bind('boostDb')} size={68} />
+                    <Knob spec={SPECS.bassFrequency} {...bind('frequency')} />
                 </ControlGroup>
                 <ControlGroup title="Enhance">
-                    <Knob spec={SPECS.harmonics} {...bind('harmonics')} color={color} />
+                    <Knob spec={SPECS.harmonics} {...bind('harmonics')} />
                     <Stack>
                         <Toggle
                             info="tighten"
                             {...bindToggle('tighten')}
-                            color={color}
                             title="Remove inaudible rumble below 25 Hz"
                         >
                             Tighten
@@ -134,7 +133,6 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                         <Toggle
                             info="monoBass"
                             {...bindToggle('monoBass')}
-                            color={color}
                             title="Sum the low end to mono"
                         >
                             Mono Bass
@@ -142,7 +140,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                     </Stack>
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
+                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                 </ControlGroup>
             </div>
         </div>

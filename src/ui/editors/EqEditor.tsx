@@ -72,7 +72,7 @@ function bandColor(bands: EqBand[], band: EqBand) {
     return band.color ?? placeColor(bands.indexOf(band));
 }
 
-export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
+export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
     const { bands, outputDb, listen } = effect.params;
     const [selectedId, setSelectedId] = useState<string | undefined>(bands[0]?.id);
     const [range, setRange] = useState(18);
@@ -443,7 +443,6 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             title: `The display spans ±${value} dB`,
                         }))}
                         onChange={setRange}
-                        color={color}
                     />
                     <Toggle
                         active={showPre}
@@ -605,7 +604,6 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                         spec={SPECS.outputDb}
                         value={outputDb}
                         onChange={(value) => setParams({ outputDb: value })}
-                        color={color}
                     />
                 </ControlGroup>
             </div>

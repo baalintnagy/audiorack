@@ -168,7 +168,6 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 },
                                 { value: 'flanger', label: 'Flanger', title: 'Swept comb filter' },
                             ]}
-                            color={color}
                         />
                         {flanger ? (
                             <Segmented
@@ -177,7 +176,6 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 {...bind('lfoShape')}
                                 label="LFO"
                                 options={LFO_SHAPE_OPTIONS}
-                                color={color}
                             />
                         ) : (
                             <Segmented
@@ -189,21 +187,20 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                     label: `${value}`,
                                     title: `${value / 2} notch${value > 2 ? 'es' : ''}`,
                                 }))}
-                                color={color}
                             />
                         )}
                     </Stack>
                     {flanger ? (
-                        <Knob spec={SPECS.flangerDelayMs} {...bind('delayMs')} color={color} />
+                        <Knob spec={SPECS.flangerDelayMs} {...bind('delayMs')} />
                     ) : (
-                        <Knob spec={SPECS.phaserFrequency} {...bind('frequency')} color={color} />
+                        <Knob spec={SPECS.phaserFrequency} {...bind('frequency')} />
                     )}
-                    <Knob spec={SPECS.phaserFeedback} {...bind('feedback')} color={color} />
+                    <Knob spec={SPECS.phaserFeedback} {...bind('feedback')} />
                 </ControlGroup>
                 <ControlGroup title="LFO">
-                    <Knob spec={SPECS.phaserRate} {...bind('rate')} color={color} />
-                    <Knob spec={SPECS.sweepDepth} {...bind('depth')} color={color} />
-                    <Knob spec={SPECS.stereoPhase} {...bind('stereo')} color={color} />
+                    <Knob spec={SPECS.phaserRate} {...bind('rate')} />
+                    <Knob spec={SPECS.sweepDepth} {...bind('depth')} />
+                    <Knob spec={SPECS.stereoPhase} {...bind('stereo')} />
                     {!flanger && (
                         <Stack>
                             <Segmented
@@ -211,13 +208,12 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 hint="LFO waveform"
                                 {...bind('lfoShape')}
                                 options={LFO_SHAPE_OPTIONS}
-                                color={color}
                             />
                         </Stack>
                     )}
                 </ControlGroup>
                 <ControlGroup title="Mix">
-                    <Knob spec={SPECS.blendMix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.blendMix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

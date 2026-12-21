@@ -277,10 +277,9 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
                             targets={TARGETS}
                             value={p.targetLufs}
                             onChange={(targetLufs) => setParams({ targetLufs })}
-                            color={color}
                         />
                     </Stack>
-                    <Knob spec={SPECS.targetLufs} {...bind('targetLufs')} color={color} />
+                    <Knob spec={SPECS.targetLufs} {...bind('targetLufs')} />
                 </ControlGroup>
                 <ControlGroup title="Measurement">
                     <IconButton

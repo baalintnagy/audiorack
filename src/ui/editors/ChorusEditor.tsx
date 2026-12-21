@@ -192,25 +192,19 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                                         ? 'One modulated voice'
                                         : `${value} modulated voices, spread across the stereo field`,
                             }))}
-                            color={color}
                         />
                     </Stack>
-                    <Knob spec={SPECS.chorusDelayMs} {...bind('delayMs')} color={color} />
-                    <Knob spec={SPECS.spread} {...bind('spread')} color={color} />
+                    <Knob spec={SPECS.chorusDelayMs} {...bind('delayMs')} />
+                    <Knob spec={SPECS.spread} {...bind('spread')} />
                 </ControlGroup>
                 <ControlGroup title="Modulation">
-                    <Knob spec={SPECS.chorusRate} {...bind('rate')} color={color} />
-                    <Knob spec={SPECS.chorusDepth} {...bind('depth')} color={color} />
-                    <Knob spec={SPECS.signedFeedback} {...bind('feedback')} color={color} />
+                    <Knob spec={SPECS.chorusRate} {...bind('rate')} />
+                    <Knob spec={SPECS.chorusDepth} {...bind('depth')} />
+                    <Knob spec={SPECS.signedFeedback} {...bind('feedback')} />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob
-                        spec={SPECS.wetHighCut}
-                        label="Tone"
-                        {...bind('highCutHz')}
-                        color={color}
-                    />
-                    <Knob spec={SPECS.blendMix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.wetHighCut} label="Tone" {...bind('highCutHz')} />
+                    <Knob spec={SPECS.blendMix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

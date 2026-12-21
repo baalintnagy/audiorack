@@ -276,14 +276,9 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
             </div>
             <div className="control-row">
                 <ControlGroup title="Reduction">
-                    <Knob
-                        spec={SPECS.denoiseReductionDb}
-                        {...bind('reductionDb')}
-                        color={color}
-                        size={64}
-                    />
-                    <Knob spec={SPECS.denoiseThresholdDb} {...bind('thresholdDb')} color={color} />
-                    <Knob spec={SPECS.denoiseSmoothing} {...bind('smoothing')} color={color} />
+                    <Knob spec={SPECS.denoiseReductionDb} {...bind('reductionDb')} size={64} />
+                    <Knob spec={SPECS.denoiseThresholdDb} {...bind('thresholdDb')} />
+                    <Knob spec={SPECS.denoiseSmoothing} {...bind('smoothing')} />
                 </ControlGroup>
                 <ControlGroup title="Noise floor">
                     <Stack>
@@ -303,14 +298,12 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                                     title: 'Remove the learned noise profile',
                                 },
                             ]}
-                            color={color}
                         />
                         <div className="denoiser-learn">
                             <Toggle
                                 info="learn"
                                 active={p.learning}
                                 onChange={learn}
-                                color={color}
                                 className="denoiser-learn-toggle"
                                 label={p.learning ? 'Stop learning' : 'Learn noise'}
                                 title={
@@ -345,7 +338,6 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                             <Toggle
                                 info="freeze"
                                 {...bindToggle('freeze')}
-                                color={color}
                                 label="Freeze"
                                 title="Freeze: stop following the noise floor and keep the current one"
                             >
@@ -355,7 +347,6 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                         <Toggle
                             info="listen"
                             {...bindToggle('listen')}
-                            color={color}
                             title="Hear only what is removed"
                         >
                             Listen

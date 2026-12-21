@@ -394,18 +394,16 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                                     title: 'Lines: samples joined into a trace',
                                 },
                             ]}
-                            color={color}
                         />
                         <Toggle
                             info="autoGain"
                             {...bindToggle('autoGain')}
-                            color={color}
                             title="Scale quiet signals up to fill the scope"
                         >
                             Auto zoom
                         </Toggle>
                     </Stack>
-                    <Knob spec={SPECS.persistence} {...bind('persistence')} color={color} />
+                    <Knob spec={SPECS.persistence} {...bind('persistence')} />
                 </ControlGroup>
                 <div className="control-note">
                     Scope: vertical traces are mono content, horizontal ones are side content. By

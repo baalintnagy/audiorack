@@ -1,4 +1,5 @@
 import type { Effect, EffectParamsMap } from '../../shared/effects';
+import { EffectColorContext } from '../components/effectColor';
 import { itemColor } from '../../shared/effects';
 import { BassBoostEditor } from './BassBoostEditor';
 import { ChorusEditor } from './ChorusEditor';
@@ -25,6 +26,7 @@ import { TransientEditor } from './TransientEditor';
 import { UtilityEditor } from './UtilityEditor';
 import { VinylEditor } from './VinylEditor';
 
+/** The editor of `effect`, whose controls take the effect's color. */
 export function EffectEditor({
     effect,
     setParams,
@@ -33,6 +35,18 @@ export function EffectEditor({
     setParams: (patch: Partial<EffectParamsMap[Effect['type']]>) => void;
 }) {
     const color = itemColor(effect);
+    return (
+        <EffectColorContext.Provider value={color}>
+            {editorOf(effect, setParams, color)}
+        </EffectColorContext.Provider>
+    );
+}
+
+function editorOf(
+    effect: Effect,
+    setParams: (patch: Partial<EffectParamsMap[Effect['type']]>) => void,
+    color: string,
+) {
     switch (effect.type) {
         case 'eq':
             return <EqEditor effect={effect} setParams={setParams} color={color} />;

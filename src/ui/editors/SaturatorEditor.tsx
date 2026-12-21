@@ -354,12 +354,11 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                             label="Oversampling"
                             {...bind('oversampling')}
                             options={oversamplingOptions()}
-                            color={color}
                         />
                     </Stack>
                     <div className="saturator-pair">
-                        <Knob spec={SPECS.mix} {...bind('mix')} color={color} />
-                        <Knob spec={SPECS.outputDb} {...bind('outputDb')} color={color} />
+                        <Knob spec={SPECS.mix} {...bind('mix')} />
+                        <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                     </div>
                 </ControlGroup>
             </div>

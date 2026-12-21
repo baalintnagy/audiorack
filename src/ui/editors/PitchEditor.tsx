@@ -163,11 +163,10 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                                     title: 'Move every partial by the same number of hertz',
                                 },
                             ]}
-                            color={color}
                         />
                     </Stack>
                     {frequencyMode ? (
-                        <Knob spec={SPECS.shiftHz} {...bind('shiftHz')} color={color} size={58} />
+                        <Knob spec={SPECS.shiftHz} {...bind('shiftHz')} size={58} />
                     ) : (
                         <>
                             <Knob
@@ -176,23 +175,21 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                                 onChange={(semitones) =>
                                     setParams({ semitones: Math.round(semitones) })
                                 }
-                                color={color}
                                 size={58}
                             />
                             <Knob
                                 spec={SPECS.cents}
                                 value={p.cents}
                                 onChange={(cents) => setParams({ cents: Math.round(cents) })}
-                                color={color}
                             />
-                            <Knob spec={SPECS.windowMs} {...bind('windowMs')} color={color} />
+                            <Knob spec={SPECS.windowMs} {...bind('windowMs')} />
                         </>
                     )}
                 </ControlGroup>
                 <ControlGroup title="Character">
-                    <Knob spec={SPECS.pitchFeedback} {...bind('feedback')} color={color} />
-                    <Knob spec={SPECS.pitchSpread} {...bind('spread')} color={color} />
-                    <Knob spec={SPECS.blendMix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.pitchFeedback} {...bind('feedback')} />
+                    <Knob spec={SPECS.pitchSpread} {...bind('spread')} />
+                    <Knob spec={SPECS.blendMix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

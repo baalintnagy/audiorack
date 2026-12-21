@@ -15,12 +15,10 @@ export function TargetPresets({
     targets,
     value,
     onChange,
-    color,
 }: {
     targets: readonly LoudnessTarget[];
     value: number;
     onChange: (value: number) => void;
-    color: string;
 }) {
     return (
         <Segmented
@@ -29,7 +27,6 @@ export function TargetPresets({
             value={targets.find((target) => target.value === value)?.value ?? 0}
             options={[...targets]}
             onChange={onChange}
-            color={color}
         />
     );
 }

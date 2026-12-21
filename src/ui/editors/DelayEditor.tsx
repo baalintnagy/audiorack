@@ -33,7 +33,7 @@ function tapName(index: number) {
     return `Tap ${index + 1}`;
 }
 
-export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) {
+export function DelayEditor({ effect, setParams }: EditorProps<'delay'>) {
     const p = effect.params;
     const { bind } = bindParams(p, setParams);
     const [selected, setSelected] = useState(0);
@@ -327,8 +327,8 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                     />
                 </ControlGroup>
                 <ControlGroup title="Global">
-                    <Knob spec={SPECS.delayModulation} {...bind('modulation')} color={color} />
-                    <Knob spec={SPECS.wetMix} {...bind('mix')} color={color} />
+                    <Knob spec={SPECS.delayModulation} {...bind('modulation')} />
+                    <Knob spec={SPECS.wetMix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

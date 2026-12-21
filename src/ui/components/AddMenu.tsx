@@ -42,7 +42,7 @@ function MenuItem({
             type="button"
             role="menuitem"
             className="menu-item"
-            title={label}
+            title={`${label}\n${description}`}
             data-effect={subject}
             data-info={EFFECT_OVERVIEW}
             onClick={onClick}

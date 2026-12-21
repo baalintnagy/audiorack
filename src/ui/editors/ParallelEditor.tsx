@@ -147,7 +147,7 @@ function ChannelStrip({
                         color={SOLO_COLOR}
                         title={
                             group.crossovers
-                                ? 'Solo: hear only soloed bands\nOr right-click a band in the display to hear it alone'
+                                ? 'Solo: hear only soloed bands'
                                 : 'Solo: hear only soloed branches'
                         }
                     >
@@ -264,7 +264,7 @@ function BandSplitDisplay({
                         branches: toggleSoloOnly(previous.branches, index),
                     }));
                 }}
-                title="Drag crossover handles · drag a band's node up for its level, sideways for its pan · wheel for its width · click a band to select it · right-click it to hear it alone"
+                title="Crossover frequencies and the level and pan of each band"
             />
         </div>
     );

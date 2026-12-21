@@ -171,7 +171,7 @@ function EffectSlot({
                 event.stopPropagation();
                 handlers.onSelect(effect.id);
             }}
-            title={`${info.label} — drag to reorder or into a parallel branch`}
+            title={`${info.label}\n${info.description}`}
             data-effect={effect.type}
             data-info={EFFECT_OVERVIEW}
         >
@@ -305,8 +305,8 @@ function GroupBlock({
             onClick={() => handlers.onSelect(group.id)}
             title={
                 isBandSplit(group)
-                    ? 'Band split — each branch gets one frequency band; drag effects into them'
-                    : 'Parallel group — drag effects into its branches'
+                    ? 'Band split\nEach branch processes one frequency band'
+                    : 'Parallel group\nProcesses and blends separate branches'
             }
             data-effect={infoSubject(group)}
             data-info={EFFECT_OVERVIEW}

@@ -77,18 +77,10 @@ export function useValueControl({
     };
 }
 
-/**
- * The hint attributes of a continuous control named `name`: how to use it, after `gesture`, and
- * the story of `info`, else of the parameter its `spec` sets.
- */
-export function valueControlHint(
-    name: string,
-    gesture: string,
-    spec: NumberSpec,
-    info = specInfoKey(spec),
-) {
+/** The hint attributes for the parameter this control adjusts. */
+export function valueControlHint(name: string, spec: NumberSpec, info = specInfoKey(spec)) {
     return {
-        title: `${name}\n${gesture} · Shift for fine steps · double-click to reset`,
+        title: name,
         'data-info': info,
     };
 }
@@ -134,7 +126,7 @@ export function ValueReadout({
             type="button"
             className="knob-readout"
             disabled={disabled}
-            title="Click to type a value"
+            title="Enter an exact value"
             onClick={() => setEditing(true)}
         >
             {formatValue(spec, value)}

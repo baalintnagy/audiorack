@@ -299,14 +299,14 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
                     data-info="display"
                     ref={decayRef}
                     className="display-canvas interactive"
-                    title="Decay by frequency · drag the node up for decay, sideways for damping · its ring or the wheel for the bass"
+                    title="How long the reverb lasts at each frequency"
                     {...decayPointer}
                 />
                 <canvas
                     data-info="firstReflections"
                     ref={envelopeRef}
                     className="effect-side-canvas"
-                    title="The first 400 ms · drag the line for predelay · drag the node sideways for size, up for early reflections · its ring for diffusion"
+                    title="Predelay, early reflections and the start of the reverb tail"
                     {...envelopePointer}
                 />
             </div>

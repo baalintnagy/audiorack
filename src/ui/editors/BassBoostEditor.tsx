@@ -47,7 +47,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                     color={color}
                     range={24}
                     deps={[p]}
-                    title="Drag the handle for frequency and boost · wheel for harmonics"
+                    title="Bass boost and added harmonics across the frequency spectrum"
                     sections={(sampleRate) => bassShelfCoefficients(p, sampleRate)}
                     underlay={({ ctx, width, height, telemetry }) =>
                         // Lit where the output rises above the input beyond the output gain:

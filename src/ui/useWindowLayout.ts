@@ -1,32 +1,19 @@
-import { useEffect, useState } from 'react';
-import { windowLayoutStore, type WindowLayout } from '../shared/storage';
+import { useState } from 'react';
+import type { WindowLayout } from '../shared/storage';
+
+/** The layout after `layout` in `layouts`, wrapping around; `layout` itself if there is none. */
+export function nextLayout(layout: WindowLayout, layouts: readonly WindowLayout[]): WindowLayout {
+    return layouts[(layouts.indexOf(layout) + 1) % layouts.length] ?? layout;
+}
 
 /**
- * The layout of rack windows outside the side panel, as last chosen in any of them, and the
- * function that switches to another: choosing the layout already shown goes back to one panel
- * at a time.
+ * The layout of a rack window outside the side panel, and the function that moves on to the next
+ * of `layouts`. Every window starts with one panel at a time.
  */
-export function useWindowLayout() {
+export function useWindowLayout(layouts: readonly WindowLayout[]) {
     const [layout, setLayout] = useState<WindowLayout>('single');
-
-    useEffect(() => {
-        let live = true;
-        void windowLayoutStore.load().then((loaded) => {
-            if (live) {
-                setLayout(loaded);
-            }
-        });
-        return () => {
-            live = false;
-        };
-    }, []);
-
     return {
         layout,
-        choose: (chosen: WindowLayout) => {
-            const next = chosen === layout ? 'single' : chosen;
-            setLayout(next);
-            void windowLayoutStore.save(next);
-        },
+        cycle: () => setLayout((current) => nextLayout(current, layouts)),
     };
 }

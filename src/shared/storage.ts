@@ -12,8 +12,6 @@ const PANEL_ORDER_PREFIX = 'panelOrder:';
 const PRESETS_KEY = 'userPresets';
 /** The stack last copied in any rack window, ready to paste into any other. */
 const COPIED_STACK_KEY = 'copiedStack';
-/** How rack windows outside the side panel lay out their panels; see {@link WindowLayout}. */
-const WINDOW_LAYOUT_KEY = 'windowLayout';
 /** The tabs being processed, kept in `chrome.storage.session` by the background worker. */
 export const SESSIONS_KEY = 'sessions';
 
@@ -354,16 +352,3 @@ export const copiedStackStore = {
  * picked one among them; or `row`, the same panels side by side.
  */
 export type WindowLayout = 'single' | 'stacked' | 'row';
-
-const WINDOW_LAYOUTS: readonly WindowLayout[] = ['single', 'stacked', 'row'];
-
-/** The layout of rack windows outside the side panel, the same for every tab and window. */
-export const windowLayoutStore = {
-    async load(): Promise<WindowLayout> {
-        const raw = await read('local', WINDOW_LAYOUT_KEY);
-        return WINDOW_LAYOUTS.find((layout) => layout === raw) ?? 'single';
-    },
-    save(layout: WindowLayout): Promise<void> {
-        return write('local', WINDOW_LAYOUT_KEY, layout);
-    },
-};

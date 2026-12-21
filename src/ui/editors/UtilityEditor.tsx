@@ -172,7 +172,7 @@ function StereoField({
             data-info="display"
             ref={ref}
             className="stereo-canvas"
-            title="Drag the node sideways to pan, up or down for the width, its ring for the gain"
+            title="Stereo position, width and gain"
             {...pointer}
         />
     );

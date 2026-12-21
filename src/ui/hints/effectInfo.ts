@@ -10,15 +10,14 @@ interface EffectTexts {
 
 /** Controls that several effects share, by `data-info` key. */
 export const CONTROL_INFO: Record<string, string> = {
-    bands: 'How many frequency bands the effect splits the audio into. One band treats the whole signal alike; more bands let lows, mids and highs be treated separately, so a booming bass no longer drives what happens to the vocals. Drag the crossover handles in the display to set where the bands meet.',
+    bands: 'How many frequency bands the effect splits the audio into. One band treats the whole signal alike; more bands let lows, mids and highs be treated separately, so a booming bass no longer drives what happens to the vocals.',
     oversampling:
         'Runs the effect at a multiple of the sample rate. Distortion creates harmonics above the range of hearing that otherwise fold back down as harsh, inharmonic aliasing. Higher oversampling sounds cleaner but uses more CPU; 1× is the lightest.',
     bandSolo:
         'Plays only the soloed bands, so you hear exactly what one band contains and what its settings do to it. Several bands can be soloed at once. Remember to unsolo before judging the whole sound.',
     bandMute:
         'Silences this band. Muting is a quick way to hear what a frequency range contributes to the sound, or to remove it entirely.',
-    bandBypass:
-        'Lets this band through untouched while the other bands are still processed. Compare it on and off to hear what the processing of this band alone does.',
+    bandBypass: 'Turns off processing for this band and keeps its settings.',
     channel:
         'Which signal the analyzer looks at: both channels summed (mono), left or right alone, or mid and side. Mid is what both channels share, the center of the image; side is what differs between them, the width.',
     resolution:
@@ -30,17 +29,15 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     eq: {
         overview:
             'An equalizer raises or lowers chosen frequency ranges, shaping the tone of the sound. Use it to remove problems, such as rumble, boominess or a harsh resonance, or to add character, such as warmth or air. Each band is a filter with a frequency, a gain and a width. Small changes go a long way: cut narrowly, boost broadly.',
-        display:
-            'The response curve of the EQ over the spectrum of the audio. Each point is a band you can drag: sideways for frequency, up and down for gain, its ring for the width. Double-click empty space to add a band, and right-click one to hear only its range.',
+        display: 'Shows how the EQ bands shape the frequency spectrum.',
         controls: {
             range: 'How many decibels the display spans up and down. A narrow range shows gentle curves in detail; a wide range fits deep cuts and big boosts.',
             pre: 'Also shows the spectrum before the EQ, so you can see what each band changes. Comparing the input and output spectra helps you find resonances and check a correction.',
             slope: 'How steep the selected filter is, in dB per octave, for cut and shelf types. Gentle slopes sound natural; steep ones remove frequencies decisively, such as rumble under a voice.',
-            bandOn: 'Switches the selected band on or off without losing its settings. A quick way to compare the sound with and without one correction.',
+            bandOn: 'Turns the selected EQ band on or off and keeps its settings.',
             bandListen:
                 'Plays only what the selected band affects, as a band-pass around its frequency. It makes finding a problem frequency much easier: sweep with Listen on until the problem jumps out, then switch Listen off and cut.',
-            listening:
-                'One band is playing alone. Click here, or right-click away from the points, to hear the whole EQ again.',
+            listening: 'Returns playback to the whole EQ.',
             addBand:
                 'Adds a new band near the frequency you last worked on, clear of the others. Up to 12 bands are available.',
         },
@@ -68,8 +65,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     leveler: {
         overview:
             'The leveler rides the volume towards a loudness target, as an engineer would with a hand on the fader. It lifts quiet passages and lowers loud ones slowly, keeping the music natural. It is ideal for podcasts, lectures and videos where some voices are much quieter than others. A gate stops it from lifting pauses and noise.',
-        display:
-            'The loudness over time against the target, with the gain the leveler applies. Drag the target line or the gate line directly in the display.',
+        display: 'The loudness over time against the target, with the gain the leveler applies.',
         controls: {
             targetPreset:
                 'Common loudness targets, ready to pick. Streaming services aim for around -14 LUFS, broadcasters for -23; quieter targets leave more room for the dynamics.',
@@ -80,30 +76,28 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     multiband: {
         overview:
             'A multiband compressor splits the audio into up to four frequency bands and compresses each one on its own. A booming bass can be controlled without making the vocals pump, or harsh highs tamed without dulling the rest. It is a precise tool for mastering and for fixing uneven recordings.',
-        display:
-            "The bands across the spectrum with each band's gain reduction. Drag the crossover handles to move the band edges, and a band's node up for its threshold and sideways for its ratio. Right-click a band to hear it alone.",
+        display: "The bands across the spectrum with each band's gain reduction.",
     },
     saturator: {
         overview:
             'Saturation adds harmonics by gently bending the waveform, as analog tubes, tape and transformers do. It makes sounds warmer, thicker and more present, and helps them cut through on small speakers. Six curves give different flavors, from warm tube to hard clipping and wavefolding. With several bands, each range can have its own amount and character.',
         display:
-            "The bands across the spectrum with each band's heat: how hard it is driven into its curve. Drag a band's node up for more drive and sideways for its tone.",
+            "The bands across the spectrum with each band's heat: how hard it is driven into its curve.",
         controls: {
             style: 'The shape of the saturation curve. Tube is asymmetric and warm, with even harmonics; tape and soft compress peaks smoothly; hard clips flat for bright, odd harmonics; fold and rectify fold the wave for metallic and octave effects.',
-            curve: "The selected band's curve at its drive: input level across, output up. The more the line bends, the more harmonics are added. Drag up or down to change the drive.",
+            curve: "The selected band's curve at its drive: input level across, output up. The more the line bends, the more harmonics are added.",
         },
     },
     gate: {
         overview:
             'A noise gate silences the audio when it falls below a threshold, removing noise, hum and bleed between the sounds you want. It opens as soon as the signal rises again. Hold and hysteresis keep it from chattering on decaying notes. Use a partial range for a more natural result.',
         display:
-            'The transfer curve of the gate: below the threshold the level drops by the range. Drag the node sideways for the threshold, down for more range, and its ring for the hysteresis.',
+            'The transfer curve of the gate: below the threshold the level drops by the range.',
     },
     transient: {
         overview:
             'A transient shaper changes the attack and the sustain of every hit, independent of its level. It can make drums punchier, plucks snappier and claps sharper, or soften them; it can also reduce the room sound or bring it out. Unlike a compressor it needs no threshold.',
-        display:
-            'The attack and sustain as two nodes over the shape of a hit. Drag each one up or down for its amount and sideways for its time.',
+        display: 'The attack and sustain as two nodes over the shape of a hit.',
         controls: {
             history:
                 'The input level filled and the output traced over time; below, the gain the shaper applies to the attack and the sustain. It shows how each hit is reshaped.',
@@ -113,8 +107,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     filter: {
         overview:
             'A resonant multimode filter removes frequencies above or below a cutoff, or keeps only a band. With resonance it emphasizes the cutoff for the classic synthesizer sound, and an LFO can sweep it automatically. Use it creatively for sweeps and wobbles, or practically to remove rumble or hiss.',
-        display:
-            'The response of the filter over the spectrum. Drag the handle sideways for the cutoff, up and down for the resonance; the wheel sets the drive.',
+        display: 'The response of the filter over the spectrum.',
         controls: {
             mode: 'The type of filter. Low-pass keeps the lows and removes the highs; high-pass the reverse; band-pass keeps only a range around the cutoff; notch removes one.',
             slope: 'How steeply the filter cuts beyond the cutoff, in dB per octave. 12 dB is gentle and musical, 24 dB the classic synth filter, steeper slopes cut decisively.',
@@ -125,8 +118,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     deesser: {
         overview:
             'A de-esser tames sibilance: the harsh "s", "sh" and "t" sounds of a voice. It listens for energy in the sibilant range and turns it down only when it gets too loud. It makes voices pleasant on headphones and keeps them from sounding piercing after brightening EQ or compression.',
-        display:
-            'The spectrum with the sibilant range highlighted and its reduction. Drag the handle sideways for the frequency and down for the range; the wheel sets the threshold.',
+        display: 'The spectrum with the sibilant range highlighted and its reduction.',
         controls: {
             mode: 'Wide turns down the whole signal during sibilance, which is natural and smooth. Split turns down only the high frequencies, which is more precise and leaves the body of the voice untouched.',
             listen: 'Plays only the sibilance the de-esser detects. Use it to tune the frequency and threshold so only the s sounds are caught.',
@@ -136,7 +128,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
         overview:
             'Spectral noise reduction lowers steady background noise such as hiss, hum, fans and air conditioning. It estimates the noise floor at every frequency and turns down what stays at or below it, while sound that rises above passes through. It can follow the noise as it changes, or learn a profile from a passage of pure noise.',
         display:
-            'The spectrum with the estimated noise floor and how much is removed at each frequency. Drag the dashed line for the largest reduction and the pass curve for the threshold.',
+            'The spectrum with the estimated noise floor and how much is removed at each frequency.',
         controls: {
             mode: 'Follow keeps tracking the noise floor as the audio plays, adapting when the noise changes. Profile removes a noise print you learned from a passage of noise alone, which is more precise for constant noise.',
             learn: 'Learns the noise profile from what plays now. Start it during a passage of pure noise, such as a pause, then stop it once the profile is steady.',
@@ -148,8 +140,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     utility: {
         overview:
             'The utility module adjusts gain, pan, stereo width and polarity, and meters loudness. It is the multitool of the rack: balance levels between effects, fix a recording with one side out of phase, check how a mix sounds in mono, or narrow an image that is too wide.',
-        display:
-            'The stereo position and width as a node. Drag it sideways to pan, up or down for the width, its ring for the gain.',
+        display: 'The stereo position and width as a node.',
         controls: {
             loudnessMeter:
                 'The momentary loudness as a bar and the short-term loudness as a marker, in LUFS, the unit streaming services use for loudness normalization.',
@@ -163,8 +154,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     bassboost: {
         overview:
             'The bass booster adds weight and depth to the low end. It combines a low shelf boost with a harmonic enhancer that makes the bass audible even on small speakers. Tighten removes inaudible rumble that would only waste headroom, and Mono Bass keeps the lows centered and solid.',
-        display:
-            'The boost over the spectrum. Drag the handle for the frequency and the amount; the wheel sets the harmonics.',
+        display: 'The boost over the spectrum.',
         controls: {
             tighten:
                 'Removes inaudible rumble below 25 Hz. It frees headroom for the bass you can hear and keeps speakers from wasting effort.',
@@ -211,8 +201,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     loudness: {
         overview:
             'The loudness meter measures perceived loudness by the EBU R128 standard, used by broadcasters and streaming services. It shows momentary and short-term loudness, the integrated loudness of the whole program, its loudness range and its true peak. Compare against a target to see whether audio will be turned up or down by a platform.',
-        display:
-            'The momentary and short-term loudness over time against the target line. Drag the target line to change the target.',
+        display: 'The momentary and short-term loudness over time against the target line.',
         controls: {
             targetPreset:
                 'Common loudness targets: streaming platforms around -14 LUFS, broadcast at -23 or -24, podcasts around -16.',
@@ -225,19 +214,17 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     reverb: {
         overview:
             'Reverb simulates the sound of a space: the reflections that follow a sound in a room, hall or chamber. It gives depth and atmosphere, places dry recordings in a believable environment, and glues sounds together. Early reflections tell the size of the room; the tail its character. Freeze holds the tail forever.',
-        display:
-            'How long each frequency rings. Drag the node up for decay and sideways for damping; its ring sets the bass decay.',
+        display: 'How long each frequency rings.',
         controls: {
             firstReflections:
-                'The first 400 ms of the reverb: the predelay, the early reflections and the start of the tail. Drag the line for the predelay and the node for size and early level.',
+                'The first 400 ms of the reverb: the predelay, the early reflections and the start of the tail.',
             freeze: 'Holds the reverb tail forever and lets no new sound in. Play a chord and freeze it to create an endless pad under the music.',
         },
     },
     delay: {
         overview:
             'The filter delay repeats the sound as echoes: three taps, each with its own time, position, band-pass filter and feedback. Filtered echoes stay out of the way of the dry sound, and different pans make them bounce around the stereo field. Drift adds the gentle wobble of tape echo.',
-        display:
-            'The echoes over time, with each tap and its repeats. Drag a tap sideways for its time and up or down for its position; its ring sets the feedback.',
+        display: 'The echoes over time, with each tap and its repeats.',
         controls: {
             frequency:
                 "The center of the tap's band-pass filter. Low centers give dark, dubby echoes; high ones thin, telephone-like repeats that stay clear of the dry sound.",
@@ -245,15 +232,13 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
             pingPong:
                 'Bounces the repeats of this tap between its position and its mirror image, so each echo jumps to the other side.',
             tapOn: 'Switches this tap on or off, to hear it alone or the mix without it.',
-            tapFilter:
-                "The selected tap's band-pass filter. Drag sideways for the frequency, up to narrow it; the wheel sets its level.",
+            tapFilter: "The selected tap's band-pass filter.",
         },
     },
     chorus: {
         overview:
             'A chorus mixes the sound with slightly delayed copies whose delay slowly moves, so they drift in pitch. It sounds like several players or singers in unison: wider, thicker and shimmering. It is a classic on guitars, synth pads and backing vocals.',
-        display:
-            "Each voice's delay over two LFO cycles. Drag the node up for depth and sideways for rate; its ring sets the base delay.",
+        display: "Each voice's delay over two LFO cycles.",
         controls: {
             voices: 'How many modulated copies play with the dry sound. More voices give a thicker, lusher ensemble.',
             wetHighCut:
@@ -263,8 +248,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     phaser: {
         overview:
             'A phaser sweeps notches through the spectrum, giving a swirling, whooshing movement; a flanger does it with a comb filter of many evenly spaced notches, for a jet-plane sweep. Feedback makes both more intense, and a stereo offset makes them circle around you.',
-        display:
-            "The response where the LFO is now, the right channel thin. Drag the node sideways for the sweep's center and up for feedback; its ring sets the depth.",
+        display: 'The response where the LFO is now, the right channel thin.',
         controls: {
             mode: 'Phaser sweeps a few all-pass notches, a soft, swirling sound. Flanger sweeps a comb filter of many notches, a sharper, metallic jet sound.',
             lfoShape:
@@ -275,8 +259,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     pitch: {
         overview:
             'The pitch shifter transposes the sound up or down, or shifts every frequency by a fixed amount. Transposing keeps harmonics in tune: use it for harmonies, octave effects or tuning. Frequency shifting breaks harmonic relationships for metallic and robotic sounds.',
-        display:
-            'Where each harmonic of the sound lands after shifting. Drag the node sideways for the interval and up for the mix; its ring sets the feedback.',
+        display: 'Where each harmonic of the sound lands after shifting.',
         controls: {
             mode: 'Pitch transposes by semitones, keeping harmonics in tune, like singing higher or lower. Frequency moves every partial by the same number of hertz, for inharmonic, bell-like or robotic effects.',
         },
@@ -284,19 +267,17 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     distortion: {
         overview:
             'Distortion drives the signal into hard clipping for overdrive, distortion and fuzz, the sound of rock guitar amps and pedals. Bit crushing degrades the digital resolution for lo-fi grit. Tone controls before and after shape what the distortion emphasizes.',
-        display:
-            'The tone shaping over the input and output spectra. Drag the Low Cut and Tone lines.',
+        display: 'The tone shaping over the input and output spectra.',
         controls: {
             style: 'The kind of distortion. Overdrive is a warm, mid-forward pedal sound; distortion clips firmly with odd harmonics; fuzz clips hard and lopsided for a buzzing tone; crush lowers the bit depth and sample rate for lo-fi grit.',
             transfer:
-                'The transfer curve at the drive, with dots where the signal reaches. Drag up or down for drive; the wheel sets the bias.',
+                'Shows how drive and bias shape the waveform. Dots mark the current signal peaks.',
         },
     },
     vinyl: {
         overview:
             'Vinyl & Tape adds the character of analog media: the wow and flutter of motors and belts, warped records, saturation, noise, crackle and the narrowed bandwidth of a worn medium. Use it for lo-fi, nostalgic or vintage sounds, from a subtle warmth to an old, battered record.',
-        display:
-            'The worn bandwidth over the input and output spectra. Drag the node sideways for age and up for saturation; its ring sets the stereo width.',
+        display: 'The worn bandwidth over the input and output spectra.',
         controls: {
             mode: 'Vinyl gives off-center wow, surface noise, clicks and pops. Tape gives drifting wow, a head bump in the bass, hiss and dropouts.',
             machine:

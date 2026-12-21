@@ -2654,6 +2654,20 @@ button:disabled {
     min-height: 190px;
 }
 
+/*
+ * Stacked panels take their natural height, so a band split gets fixed heights there too: the
+ * mixer as tall as any other, so its strips keep their narrow, upright layout.
+ */
+.main.stacked .parallel-editor .band-split-display {
+    flex: none;
+    height: 200px;
+}
+
+.main.stacked .parallel-editor.band-split .mixer {
+    flex: none;
+    height: 360px;
+}
+
 /* The mixer strips keep their width and scroll sideways, with the note after them. */
 .mixer {
     display: flex;

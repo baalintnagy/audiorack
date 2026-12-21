@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { describe, type InfoText } from './info';
 
 /** How long the pointer rests on something before its hint shows. */
-const SHOW_DELAY_MS = 450;
+export const SHOW_DELAY_MS = 700;
 /**
  * How long the pointer rests on something else while a hint shows before the hint moves there:
  * long enough to cross what lies between a target and its hint on the way to its buttons.
@@ -275,7 +275,8 @@ export function HintLayer() {
         return null;
     }
     const [heading, ...rest] = (subject.text || 'More about this').split('\n');
-    const body = rest.join('\n');
+    // A hint never stops at a bare name: without lines of its own, it opens its story.
+    const body = rest.join('\n') || subject.info?.text.split(/(?<=[.!?])\s+/u)[0];
     const info = subject.info;
     return (
         <div

@@ -224,7 +224,7 @@ function GateCurve({
             data-info="display"
             ref={ref}
             className="transfer-canvas"
-            title="Drag the node sideways for the threshold, down for more range, its ring for the hysteresis"
+            title="How signal below the threshold is attenuated"
             {...pointer}
         />
     );

@@ -173,7 +173,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                     data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
-                    title="Each voice's delay over two LFO cycles, left solid, right dashed · drag the node up for depth, sideways for rate · its ring or the wheel for the delay"
+                    title="Delay modulation of each chorus voice. Solid lines show left and dashed lines show right."
                     {...pointer}
                 />
             </div>

@@ -24,10 +24,10 @@ const TOLERANCE_LU = 1;
 const TRUE_PEAK_LIMIT = -1;
 
 const TARGETS = [
-    { value: -14, label: '-14', title: 'Music streaming services' },
-    { value: -16, label: '-16', title: 'Podcasts and spoken word' },
-    { value: -23, label: '-23', title: 'EBU R128 broadcast' },
-    { value: -24, label: '-24', title: 'ATSC A/85 broadcast (US)' },
+    { value: -14, label: '-14', title: '-14 LUFS: music streaming services' },
+    { value: -16, label: '-16', title: '-16 LUFS: podcasts and spoken word' },
+    { value: -23, label: '-23', title: '-23 LUFS: EBU R128 broadcast' },
+    { value: -24, label: '-24', title: '-24 LUFS: ATSC A/85 broadcast (US)' },
 ];
 
 type Readings = readonly number[];
@@ -132,7 +132,7 @@ function LoudnessHistory({
             data-info="display"
             ref={ref}
             className="history-canvas"
-            title="Drag the target line to change the target"
+            title="Loudness history against the target level"
             {...pointer}
         />
     );
@@ -220,7 +220,14 @@ function LoudnessReadouts({
         },
         [color, target],
     );
-    return <canvas data-info="readouts" ref={ref} className="loudness-readouts" />;
+    return (
+        <canvas
+            data-info="readouts"
+            title={'Loudness readings\nMomentary, short-term, integrated, range and true peak'}
+            ref={ref}
+            className="loudness-readouts"
+        />
+    );
 }
 
 export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudness'>) {
@@ -266,6 +273,7 @@ export function LoudnessEditor({ effect, setParams, color }: EditorProps<'loudne
                     <div className="stack">
                         <Segmented
                             info="targetPreset"
+                            hint="Common loudness targets, in LUFS"
                             value={TARGETS.find((item) => item.value === p.targetLufs)?.value ?? 0}
                             options={TARGETS}
                             onChange={(targetLufs) => setParams({ targetLufs })}

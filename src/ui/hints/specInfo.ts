@@ -8,9 +8,8 @@ export const SPEC_INFO: Record<SpecKey, string> = {
     frequency:
         'The center of the selected band, from the deep bass at 20 Hz to the top of hearing at 20 kHz. Sweep it with some gain to find where a sound lives: boom sits low, honk in the middle, hiss and air at the top. Once found, boost or cut it there.',
     gainDb: 'How much the selected band raises or lowers its frequencies. Small cuts of a few dB usually sound more natural than big boosts. Cut what bothers you first, then boost what is missing.',
-    q: 'How wide the selected band is. A low Q touches a broad, gentle region, good for tonal shaping; a high Q is a narrow notch, good for removing a single ringing tone or hum. Double-clicking the band resets it to a Q of 1.',
-    outputDb:
-        'The level after the effect. Use it to match the processed loudness to the unprocessed one, so bypassing compares the sound and not the volume. Louder nearly always sounds better at first, which makes fair comparisons important.',
+    q: 'How wide the selected band is. A low Q touches a broad, gentle region, good for tonal shaping; a high Q is a narrow notch, good for removing a single ringing tone or hum.',
+    outputDb: 'Sets the output level after the effect.',
     thresholdDb:
         'The level above which the compressor starts to turn the signal down. The lower it is, the more of the audio gets compressed. Watch the gain reduction meter: a few dB on peaks evens things out, a lot squashes them.',
     ratio: 'How strongly the signal is turned down above the threshold. At 2:1 every 2 dB over the threshold comes out as 1 dB; at 20:1 the compressor acts almost like a limiter. Gentle ratios glue, high ratios control.',
@@ -19,8 +18,7 @@ export const SPEC_INFO: Record<SpecKey, string> = {
         'How fast the compressor reacts once the signal goes over the threshold. Fast attacks catch every peak but dull the snap of drums and plucks; slower attacks let the initial hit through, keeping punch. Around 10 to 30 ms is a good start for music.',
     releaseMs:
         'How fast the compressor lets go once the signal falls back below the threshold. Too fast and the level pumps and distorts on bass; too slow and the compressor never recovers between notes. Set it so the gain reduction meter moves with the music.',
-    makeupDb:
-        'Gain added after compression, to win back the level the compression took away. Matching it to the reduction keeps the comparison with bypass fair. The Auto switch does this for you.',
+    makeupDb: 'Restores level lost during compression.',
     mix: 'Blends the processed signal with the dry one. Below 100% you get parallel processing: heavy compression or saturation mixed under the original keeps its natural transients and adds density. Many engineers prefer this to processing the whole signal gently.',
     sidechainHpHz:
         'Filters the low end out of what the detector listens to, not out of the audio itself. Without it, a kick drum or bass makes the effect react to everything and pump. Raising it to 100 or 150 Hz lets the effect respond to the rest of the mix.',

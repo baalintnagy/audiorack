@@ -2,7 +2,8 @@
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HintLayer } from '../src/ui/hints/HintLayer';
+import { HintLayer, SHOW_DELAY_MS } from '../src/ui/hints/HintLayer';
+import { UI_INFO } from '../src/ui/hints/uiInfo';
 
 // React's act() wants to know it runs in a test environment.
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -48,24 +49,36 @@ afterEach(() => {
 
 describe('HintLayer', () => {
     it('shows a title as a styled hint after a pause, without the browser tooltip', () => {
-        render('<button id="b" title="Bypass\nCompare with the dry signal">x</button>');
+        render(
+            '<button id="b" title="Bypass\nTurns off this effect and keeps its settings.">x</button>',
+        );
         const button = document.getElementById('b')!;
         hover(button);
         expect(button.hasAttribute('title')).toBe(false);
         expect(hint()).toBeNull();
-        wait(500);
+        wait(SHOW_DELAY_MS);
         expect(hint()?.textContent).toContain('Bypass');
         expect(hint()?.querySelector('.hint-body')?.textContent).toBe(
-            'Compare with the dry signal',
+            'Turns off this effect and keeps its settings.',
         );
         expect(hint()?.querySelector('.hint-button')).toBeNull();
+    });
+
+    it('gives a bare name the first sentence of its story', () => {
+        render('<button id="b" title="Bypass" data-info="bypassAll">x</button>');
+        hover(document.getElementById('b')!);
+        wait(SHOW_DELAY_MS);
+        expect(hint()?.querySelector('.hint-text strong')?.textContent).toBe('Bypass');
+        expect(hint()?.querySelector('.hint-body')?.textContent).toBe(
+            UI_INFO.bypassAll.split(/(?<=[.!?])\s+/u)[0],
+        );
     });
 
     it('hides on a press, keeps the browser tooltip away, and comes back after it', async () => {
         render('<button id="b" title="Turn Pin On">x</button>');
         const button = document.getElementById('b')!;
         hover(button);
-        wait(500);
+        wait(SHOW_DELAY_MS);
         act(() => {
             button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
         });
@@ -78,7 +91,7 @@ describe('HintLayer', () => {
         act(() => {
             button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
         });
-        wait(500);
+        wait(SHOW_DELAY_MS);
         expect(hint()?.textContent).toContain('Turn Pin Off');
         expect(button.hasAttribute('title')).toBe(false);
     });
@@ -87,7 +100,7 @@ describe('HintLayer', () => {
         render('<button id="b" title="Bypass">x</button>');
         const button = document.getElementById('b')!;
         hover(button);
-        wait(500);
+        wait(SHOW_DELAY_MS);
         act(() => {
             button.dispatchEvent(
                 new PointerEvent('pointerout', { bubbles: true, relatedTarget: null }),
@@ -102,7 +115,10 @@ describe('HintLayer', () => {
             '<section data-effect="saturator"><div id="k" title="Drive" data-info="satDriveDb">knob</div></section><p id="away">away</p>',
         );
         hover(document.getElementById('k')!);
-        wait(500);
+        wait(SHOW_DELAY_MS);
+        expect(hint()?.querySelector('.hint-body')?.textContent).toBe(
+            'How hard the band is driven into the saturation curve.',
+        );
         const more = hint()?.querySelector<HTMLButtonElement>('.hint-button');
         expect(more).toBeTruthy();
         act(() => more!.click());
@@ -120,7 +136,7 @@ describe('HintLayer', () => {
         const first = document.getElementById('a')!;
         const second = document.getElementById('b')!;
         hover(first);
-        wait(500);
+        wait(SHOW_DELAY_MS);
         act(() => hint()!.querySelector<HTMLButtonElement>('.hint-button')!.click());
         hover(second);
         wait(1000);
@@ -137,7 +153,7 @@ describe('HintLayer', () => {
         render('<button id="b" title="Turn Bypass On">x</button>');
         const button = document.getElementById('b')!;
         hover(button);
-        wait(500);
+        wait(SHOW_DELAY_MS);
         button.setAttribute('title', 'Turn Bypass Off');
         await act(async () => {
             await Promise.resolve();

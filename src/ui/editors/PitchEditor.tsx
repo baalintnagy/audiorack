@@ -140,7 +140,7 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
                     data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
-                    title="Where each harmonic lands · drag the node sideways for the interval, up for the mix · its ring or the wheel for feedback"
+                    title="Where the pitch shifter moves each harmonic"
                     {...pointer}
                 />
             </div>

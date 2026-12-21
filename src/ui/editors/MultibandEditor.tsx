@@ -170,7 +170,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                         event.preventDefault();
                         listen(bandAtEvent(event, p.crossovers));
                     }}
-                    title="Drag crossover handles · drag a band's node up for the threshold, sideways for the ratio · wheel for makeup · click a band to edit it · right-click it to hear it alone"
+                    title="Crossover frequencies and compression in each band"
                 />
             </div>
             <BandStrip
@@ -245,9 +245,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                             active={band.solo}
                             onChange={(solo) => updateBand(bandIndex, { solo })}
                             color="#ffd84f"
-                            title={
-                                'Hear only the soloed bands\nOr right-click a band to hear it alone'
-                            }
+                            title="Hear only the soloed bands"
                         >
                             Solo
                         </Toggle>
@@ -261,6 +259,7 @@ export function MultibandEditor({ effect, setParams, color }: EditorProps<'multi
                         </Toggle>
                         <Toggle
                             info="bandBypass"
+                            title="Turns off processing for this band and keeps its settings."
                             active={band.bypass}
                             onChange={(bypass) => updateBand(bandIndex, { bypass })}
                             color="#8a94a6"

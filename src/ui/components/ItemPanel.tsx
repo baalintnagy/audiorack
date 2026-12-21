@@ -128,7 +128,7 @@ function WindowControls({
             tint="#ff5e7a"
             className="danger-toggle"
             label="Bypass"
-            hint={`${turnOnOff('Bypass', item.bypass)}\nCompare with the signal skipping this item`}
+            hint={`${turnOnOff('Bypass', item.bypass)}\nTurns off this effect and keeps its settings.`}
             info="bypass"
         >
             <PowerIcon />
@@ -196,7 +196,7 @@ function PanelHeader({
                     small
                     className="panel-grip"
                     label={`Move the ${info.label} panel`}
-                    hint="Drag to reorder the panels · Alt+↑/↓ to move"
+                    hint="Changes the order of the panels"
                     info="grip"
                     {...reorder.grip}
                 >
@@ -208,7 +208,11 @@ function PanelHeader({
                 fallback={info.color}
                 onChange={(color) => actions.setColor(item.id, color)}
             />
-            <span className="panel-title" title={info.description} data-info={EFFECT_OVERVIEW}>
+            <span
+                className="panel-title"
+                title={`${info.label}\n${info.description}`}
+                data-info={EFFECT_OVERVIEW}
+            >
                 {info.label}
             </span>
             <span className="panel-description">{info.description}</span>

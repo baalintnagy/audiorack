@@ -182,7 +182,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                         data-info="display"
                         ref={ref}
                         className="display-canvas interactive"
-                        title="Echoes over time · drag a tap sideways for its time, up or down for its position · its ring or the wheel for feedback · click a tap to edit it"
+                        title="Echo timing, stereo position and repeats"
                         {...pointer}
                     />
                     <div className="display-overlay top-right">
@@ -204,7 +204,7 @@ export function DelayEditor({ effect, setParams, color }: EditorProps<'delay'>) 
                         range={24}
                         deps={[tap, tint]}
                         info="tapFilter"
-                        title="The selected tap's band-pass · drag sideways for frequency, up to narrow it · wheel for its level"
+                        title="Frequency response of the selected echo’s band-pass filter"
                         sections={(sampleRate) => tapFilterCoefficients(tap, sampleRate)}
                         node={{
                             frequency: tap.frequency,

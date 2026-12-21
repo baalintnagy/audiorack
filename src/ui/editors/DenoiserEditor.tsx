@@ -228,7 +228,7 @@ function NoiseDisplay({
             data-info="display"
             ref={ref}
             className="display-canvas"
-            title="Drag the dashed line for the largest reduction, the pass curve above the noise for the threshold"
+            title="Estimated noise floor and reduction across frequencies"
             {...pointer}
         />
     );
@@ -296,6 +296,7 @@ export function DenoiserEditor({ effect, setParams, color }: EditorProps<'denois
                     <div className="stack">
                         <Segmented
                             info="mode"
+                            hint="How the noise floor is found"
                             {...bind('mode')}
                             options={[
                                 {

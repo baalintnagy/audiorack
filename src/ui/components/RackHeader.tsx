@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { countEffects } from '../../shared/chain';
 import type { RackState } from '../../shared/effects';
 import { MAX_CHAIN_LENGTH } from '../../shared/normalize';
@@ -6,6 +6,7 @@ import type { RackScope, WindowLayout } from '../../shared/storage';
 import type { Backend, BackendStatus } from '../backend';
 import { shortTabTitle, turnOnOff } from '../format';
 import type { RackActions } from '../useRack';
+import { nextLayout } from '../useWindowLayout';
 import { AddMenu, type AddKind } from './AddMenu';
 import {
     AudioFileIcon,
@@ -19,6 +20,7 @@ import {
     Segmented,
     SidePanelIcon,
     SideBySideIcon,
+    SinglePanelIcon,
     StackedPanelsIcon,
     Toggle,
 } from './Controls';
@@ -121,8 +123,6 @@ function CaptureButton({
                 setBlink(false);
                 void run(() => (status.active ? backend.stop() : backend.start()));
             }}
-            title={`${status.active ? 'Stop processing' : 'Process the audio of this tab'}${status.label ? `: ${status.label}` : ''}`}
-            data-info={backend.kind === 'local' ? 'captureDemo' : 'capture'}
         >
             <PowerIcon />
             <span className="capture-text">
@@ -252,28 +252,30 @@ interface WindowKind {
     isSidePanel: boolean;
     /** How the panels are laid out; always stacked in the side panel. */
     layout: WindowLayout;
-    /** The layouts besides one panel at a time that this window can switch to. */
-    layouts: readonly Exclude<WindowLayout, 'single'>[];
-    /** Switches to a layout, or back to one panel at a time for the one already shown. */
-    onLayout: (layout: WindowLayout) => void;
+    /** The layouts the layout button cycles through, in order; empty if it cannot switch. */
+    layouts: readonly WindowLayout[];
+    /** Switches to the next of `layouts`. */
+    onNextLayout: () => void;
 }
 
-/** The button of each layout a window can switch to, as `layouts` lists them. */
+/** How the layout button shows each layout: its icon, its name and what it shows. */
 const LAYOUT_BUTTONS = {
+    single: {
+        icon: <SinglePanelIcon />,
+        name: 'One panel at a time',
+        detail: 'The panel of the item picked in the chain',
+    },
     stacked: {
         icon: <StackedPanelsIcon />,
-        label: 'Stack the pinned panels',
-        hint: 'Stack the pinned panels\nAll pinned panels one below another, as in the side panel',
+        name: 'Pinned panels stacked',
+        detail: 'All pinned panels one below another, as in the side panel',
     },
     row: {
         icon: <SideBySideIcon />,
-        label: 'Set the pinned panels side by side',
-        hint: 'Set the pinned panels side by side\nAll pinned panels in a row that scrolls sideways',
+        name: 'Pinned panels side by side',
+        detail: 'All pinned panels in a row that scrolls sideways',
     },
-};
-
-/** The hint of a layout button while its layout is shown. */
-const BACK_TO_SINGLE = 'Show one panel at a time\nThe panel of the item picked in the chain';
+} satisfies Record<WindowLayout, { icon: ReactNode; name: string; detail: string }>;
 
 /**
  * Moving the rack between the side panel and a window, laying out its panels outside the side
@@ -281,7 +283,7 @@ const BACK_TO_SINGLE = 'Show one panel at a time\nThe panel of the item picked i
  */
 function WindowButtons({
     backend,
-    window: { isPopup, isSidePanel, layout, layouts, onLayout },
+    window: { isPopup, isSidePanel, layout, layouts, onNextLayout },
     customOrder,
     onResetOrder,
 }: {
@@ -291,7 +293,7 @@ function WindowButtons({
     onResetOrder: () => void;
 }) {
     const shown =
-        layouts.length > 0 ||
+        layouts.length > 1 ||
         (!isSidePanel && backend.dockToSidePanel !== undefined) ||
         customOrder ||
         ((isPopup || isSidePanel) && backend.popOut !== undefined);
@@ -302,19 +304,17 @@ function WindowButtons({
         <>
             <div className="header-separator" aria-hidden="true" />
             <div className="header-actions">
-                {layouts.map((option) => (
+                {layouts.length > 1 && (
                     <IconButton
-                        key={option}
                         className="header-window"
-                        label={LAYOUT_BUTTONS[option].label}
-                        hint={layout === option ? BACK_TO_SINGLE : LAYOUT_BUTTONS[option].hint}
-                        info={option === 'row' ? 'layoutRow' : 'layoutStacked'}
-                        pressed={layout === option}
-                        onClick={() => onLayout(option)}
+                        label={`Panel layout: ${LAYOUT_BUTTONS[layout].name}`}
+                        hint={`${LAYOUT_BUTTONS[layout].name}\n${LAYOUT_BUTTONS[layout].detail}\nClick for: ${LAYOUT_BUTTONS[nextLayout(layout, layouts)].name}`}
+                        info="layout"
+                        onClick={onNextLayout}
                     >
-                        {LAYOUT_BUTTONS[option].icon}
+                        {LAYOUT_BUTTONS[layout].icon}
                     </IconButton>
-                ))}
+                )}
                 {!isSidePanel && backend.dockToSidePanel && (
                     <IconButton
                         className="header-window"
@@ -437,7 +437,7 @@ export function RackHeader({
                     onChange={(bypass) => actions.update((previous) => ({ ...previous, bypass }))}
                     color="#ff5e7a"
                     info="bypassAll"
-                    title={`${turnOnOff('Bypass', rack.bypass)}\nBypass the whole rack to compare with the unprocessed signal`}
+                    title={`${turnOnOff('Bypass', rack.bypass)}\nTurns off all rack effects and keeps their settings.`}
                 >
                     <PowerIcon />
                 </Toggle>

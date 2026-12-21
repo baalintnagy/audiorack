@@ -179,6 +179,7 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
             <div className="display">
                 <canvas
                     data-info="display"
+                    title="Frequency spectrum"
                     ref={ref}
                     className="display-canvas"
                     onPointerMove={onPointerMove}

@@ -22,10 +22,10 @@ const LEVEL_MAX = 0;
 const SILENT = -120;
 
 const TARGETS = [
-    { value: -14, label: '-14', title: 'Music, as streaming services play it' },
-    { value: -16, label: '-16', title: 'Podcasts' },
-    { value: -18, label: '-18', title: 'Speech and video' },
-    { value: -23, label: '-23', title: 'EBU R128 broadcast' },
+    { value: -14, label: '-14', title: '-14 LUFS: music, as streaming services play it' },
+    { value: -16, label: '-16', title: '-16 LUFS: podcasts' },
+    { value: -18, label: '-18', title: '-18 LUFS: speech and video' },
+    { value: -23, label: '-23', title: '-23 LUFS: EBU R128 broadcast' },
 ];
 
 type LevelerHistory = HistoryRings<'input' | 'output'>;
@@ -137,7 +137,7 @@ function HistoryView({
             data-info="display"
             ref={ref}
             className="history-canvas"
-            title="Drag the target or the gate line"
+            title="Loudness history, target and low-level gate"
             {...pointer}
         />
     );
@@ -237,6 +237,7 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                     <div className="stack">
                         <Segmented
                             info="targetPreset"
+                            hint="Common loudness targets, in LUFS"
                             value={TARGETS.find((item) => item.value === p.targetLufs)?.value ?? 0}
                             options={TARGETS}
                             onChange={(targetLufs) => setParams({ targetLufs })}
@@ -249,6 +250,7 @@ export function LevelerEditor({ effect, setParams, color }: EditorProps<'leveler
                     <div className="stack">
                         <Segmented
                             info="speed"
+                            hint="How quickly the level is ridden"
                             value={p.fast ? 'fast' : 'slow'}
                             options={[
                                 {

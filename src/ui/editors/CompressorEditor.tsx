@@ -287,6 +287,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                     <div className="stack">
                         <Segmented
                             info="detection"
+                            hint="Level detection: peaks or average (RMS)"
                             {...bind('detection')}
                             options={[
                                 { value: 'peak', label: 'Peak' },

@@ -148,7 +148,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                     data-info="display"
                     ref={ref}
                     className="display-canvas interactive"
-                    title="The response where the LFO is now, the right channel thin · drag the node sideways for the sweep's center, up for feedback · its ring or the wheel for depth"
+                    title="Current frequency response of the phaser in each channel"
                     {...pointer}
                 />
             </div>
@@ -172,6 +172,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                         {flanger ? (
                             <Segmented
                                 info="lfoShape"
+                                hint="LFO waveform"
                                 {...bind('lfoShape')}
                                 label="LFO"
                                 options={[
@@ -209,6 +210,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                         <div className="stack">
                             <Segmented
                                 info="lfoShape"
+                                hint="LFO waveform"
                                 {...bind('lfoShape')}
                                 options={[
                                     { value: 'sine', label: 'Sine' },

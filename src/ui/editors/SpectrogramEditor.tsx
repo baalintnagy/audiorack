@@ -252,6 +252,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
             <div className="display">
                 <canvas
                     data-info="display"
+                    title="Frequency content over time"
                     ref={ref}
                     className="display-canvas spectrogram-canvas"
                     onPointerMove={(event: PointerEvent<HTMLCanvasElement>) =>
@@ -308,6 +309,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                     <div className="stack">
                         <Segmented
                             info="palette"
+                            hint="Colors of the display"
                             {...bind('palette')}
                             options={SPECTROGRAM_PALETTES.map((value) => ({
                                 value,

@@ -349,7 +349,7 @@ function ShapeDisplay({
             ref={ref}
             className="display-canvas interactive"
             {...pointer}
-            title="Drag a node up or down for its amount, sideways for its time · its ring or the wheel: the attack's focus, the sustain's mix"
+            title="How the effect shapes the attack and sustain of a hit"
         />
     );
 }

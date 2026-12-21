@@ -143,7 +143,14 @@ function FrequencyImage({ id }: { id: string }) {
         });
         ctx.globalAlpha = 1;
     }, []);
-    return <canvas data-info="bandsDisplay" ref={ref} className="stereo-bands" />;
+    return (
+        <canvas
+            data-info="bandsDisplay"
+            title="Stereo width by frequency"
+            ref={ref}
+            className="stereo-bands"
+        />
+    );
 }
 
 /** Horizontal bipolar meter used for correlation and balance. */
@@ -353,16 +360,27 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
         <div className="editor analyzer-editor stereo-editor">
             <div className="display stereo-display">
                 <div className="stereo-views">
-                    <canvas data-info="display" ref={scope} className="stereo-scope" />
+                    <canvas
+                        data-info="display"
+                        title="Goniometer: the stereo image"
+                        ref={scope}
+                        className="stereo-scope"
+                    />
                     <FrequencyImage id={effect.id} />
                 </div>
-                <canvas data-info="meters" ref={meters} className="stereo-meters" />
+                <canvas
+                    data-info="meters"
+                    title="Correlation and balance"
+                    ref={meters}
+                    className="stereo-meters"
+                />
             </div>
             <div className="control-row">
                 <ControlGroup title="Scope">
                     <div className="stack">
                         <Segmented
                             info="scopeMode"
+                            hint="Draw the scope as dots or lines"
                             {...bind('display')}
                             options={[
                                 { value: 'dots', label: 'Dots' },

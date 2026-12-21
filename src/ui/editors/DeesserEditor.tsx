@@ -22,7 +22,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                     color={color}
                     range={24}
                     deps={[p]}
-                    title="Drag the handle sideways for the frequency, down for the range · wheel for the threshold"
+                    title="Sibilant frequency range and gain reduction"
                     sections={(sampleRate) => [
                         biquadCoefficients('bandpass', p.frequency, 1.2, 0, sampleRate),
                     ]}
@@ -78,6 +78,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                     <div className="stack">
                         <Segmented
                             info="mode"
+                            hint="Turn down only the sibilant band, or the whole signal"
                             {...bind('mode')}
                             options={[
                                 { value: 'split', label: 'Split' },

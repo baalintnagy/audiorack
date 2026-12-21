@@ -70,11 +70,7 @@ export function Fader({
     const percent = (normalized: number) => `${normalized * 100}%`;
 
     return (
-        <div
-            className="fader"
-            style={{ '--fader-color': color }}
-            {...valueControlHint(name, 'Drag the cap, click the track or scroll', spec)}
-        >
+        <div className="fader" style={{ '--fader-color': color }} {...valueControlHint(name, spec)}>
             <div className="fader-body">
                 <div className="fader-scale" aria-hidden="true">
                     {marks.map((mark) => (

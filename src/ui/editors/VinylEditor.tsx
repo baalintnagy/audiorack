@@ -296,7 +296,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                     color={color}
                     range={RANGE}
                     deps={[p]}
-                    title="The worn bandwidth over the input and output spectra · drag the node sideways for age, up for saturation · its ring or the wheel for the stereo width"
+                    title="How age and saturation shape the frequency spectrum"
                     sections={(sampleRate) => vinylCoefficients(p, sampleRate)}
                     overlay={({ ctx, width, height }) => {
                         // The noise floor the medium adds.
@@ -330,6 +330,7 @@ export function VinylEditor({ effect, setParams, color }: EditorProps<'vinyl'>) 
                 <div className="display-overlay top-left">
                     <Segmented
                         info="mode"
+                        hint="Character: vinyl record or tape"
                         {...bind('mode')}
                         options={[
                             {

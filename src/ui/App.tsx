@@ -52,13 +52,13 @@ function RackWindow({ backend }: { backend: Backend }) {
     const isSidePanel = pageParams().sidePanel === true;
     // The side panel always stacks the pinned panels; other rack windows can switch to it, and
     // windows of their own, wide enough for it, to the same panels side by side.
-    const windowLayout = useWindowLayout();
-    const canRow = !isPopup && !isSidePanel;
-    const shownLayout: WindowLayout = isSidePanel
-        ? 'stacked'
-        : windowLayout.layout === 'row' && !canRow
-          ? 'stacked'
-          : windowLayout.layout;
+    const layouts: readonly WindowLayout[] = isSidePanel
+        ? []
+        : isPopup
+          ? ['single', 'stacked']
+          : ['single', 'stacked', 'row'];
+    const windowLayout = useWindowLayout(layouts);
+    const shownLayout: WindowLayout = isSidePanel ? 'stacked' : windowLayout.layout;
     const layout = useRackPanels(backend.tabId ?? -1, rack, shownLayout);
     const { selected, pinnedIds, shownIds, reorder, pins, order } = layout;
     // A stack copied here or in any other rack window, to paste.
@@ -168,8 +168,8 @@ function RackWindow({ backend }: { backend: Backend }) {
                         isPopup,
                         isSidePanel,
                         layout: shownLayout,
-                        layouts: isSidePanel ? [] : canRow ? ['stacked', 'row'] : ['stacked'],
-                        onLayout: windowLayout.choose,
+                        layouts,
+                        onNextLayout: windowLayout.cycle,
                     }}
                     onAdd={(kind) => add(kind)}
                 />

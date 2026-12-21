@@ -423,7 +423,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             setParams({ listen: '' });
                         }
                     }}
-                    title="Double-click to add a band · drag a point to move it, its ring for Q · double-click a point for 0 dB and a Q of 1 · right-click to listen to its band alone · Alt-click to turn it on or off"
+                    title="How the EQ bands shape the frequency spectrum"
                 />
                 {listened && (
                     <div className="display-overlay top-left">
@@ -432,7 +432,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                             active
                             onChange={() => setParams({ listen: '' })}
                             color={bandColor(bands, listened)}
-                            title={`Listening to band ${bands.indexOf(listened) + 1} alone\nClick or right-click away from the points to hear the whole EQ`}
+                            title={`Listening to band ${bands.indexOf(listened) + 1} alone\nRestores playback of the whole EQ`}
                         >
                             <HeadphonesIcon /> Band {bands.indexOf(listened) + 1}
                         </Toggle>
@@ -441,6 +441,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                 <div className="display-overlay top-right">
                     <Segmented
                         info="range"
+                        hint="Gain range of the display, in dB"
                         value={range}
                         options={RANGES.map((value) => ({ value, label: `±${value}` }))}
                         onChange={setRange}
@@ -455,9 +456,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                         Pre
                     </Toggle>
                 </div>
-                {bands.length === 0 && (
-                    <div className="display-hint">Double-click anywhere to add a band</div>
-                )}
+                {bands.length === 0 && <div className="display-hint">No EQ bands</div>}
             </div>
             <div className="band-strip">
                 {bands.map((band, index) => (
@@ -497,7 +496,9 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                     className="band-chip add"
                     data-info="addBand"
                     disabled={bands.length >= MAX_EQ_BANDS}
-                    title="Add a band\nNear the frequency last worked on, clear of the other bands"
+                    title={
+                        'Add a band\nNear the frequency last worked on, clear of the other bands'
+                    }
                     aria-label="Add a band"
                     onClick={() =>
                         addBand({
@@ -592,7 +593,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                                 active={selected.id === listen}
                                 onChange={() => toggleListen(selected)}
                                 color={bandColor(bands, selected)}
-                                title={`${selected.id === listen ? 'Stop listening to' : 'Listen to'} band ${bands.indexOf(selected) + 1} alone\nOr right-click its point`}
+                                title={`${selected.id === listen ? 'Stop listening to' : 'Listen to'} band ${bands.indexOf(selected) + 1} alone`}
                             >
                                 Listen
                             </Toggle>

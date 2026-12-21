@@ -135,7 +135,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                     range={30}
                     sections={(sampleRate) => filterCoefficients(p, live.current, sampleRate)}
                     deps={[p]}
-                    title="Drag the handle sideways for cutoff, up and down for resonance · wheel for drive"
+                    title="Filter response across the frequency spectrum"
                     overlay={({ ctx, width, height, telemetry, live: fresh }) => {
                         const readings = readingsOf(telemetry, effect.id) ?? [];
                         const modulated = readings[FILTER_READINGS.cutoff];
@@ -237,6 +237,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                     <div className="stack">
                         <Segmented
                             info="lfoShape"
+                            hint="LFO waveform"
                             {...bind('lfoShape')}
                             options={[
                                 { value: 'sine', label: 'Sine' },

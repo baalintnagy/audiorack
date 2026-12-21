@@ -209,6 +209,7 @@ export function Segmented<T extends string | number>({
     options,
     onChange,
     label,
+    hint,
     info,
     color,
     vertical = false,
@@ -218,6 +219,8 @@ export function Segmented<T extends string | number>({
     options: { value: T; label: string; icon?: ReactNode; title?: string }[];
     onChange: (value: T) => void;
     label?: string;
+    /** The hover hint of the whole control, also of options without a `title` of their own. */
+    hint?: string;
     info?: string;
     color?: string;
     vertical?: boolean;
@@ -227,6 +230,7 @@ export function Segmented<T extends string | number>({
             className={`segmented ${vertical ? 'vertical' : ''}`}
             role="radiogroup"
             aria-label={label}
+            title={hint}
             data-info={info}
             style={color ? { '--toggle-color': color } : undefined}
         >
@@ -527,6 +531,24 @@ export function SidePanelIcon() {
             />
             <path d="M10 3v10" stroke="currentColor" strokeWidth="1.5" />
             <path d="M10.5 3.5h3v9h-3z" fill="currentColor" opacity="0.45" />
+        </svg>
+    );
+}
+
+/** A single panel, shown alone. */
+export function SinglePanelIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <rect
+                x="2.2"
+                y="2.2"
+                width="11.6"
+                height="11.6"
+                rx="1.1"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.5"
+            />
         </svg>
     );
 }

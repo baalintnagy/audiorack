@@ -88,7 +88,7 @@ export function Knob({
         <div
             className={`knob ${disabled ? 'disabled' : ''}`}
             style={{ width: size + 16 }}
-            {...valueControlHint(name, 'Drag up or down, or scroll', spec, info)}
+            {...valueControlHint(name, spec, info)}
         >
             <span className="knob-label">{name}</span>
             <svg

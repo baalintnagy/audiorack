@@ -313,7 +313,7 @@ export function DynamicsHistory({
             title={
                 threshold
                     ? `Drag the dashed line to set the ${threshold.spec.label.toLowerCase()}`
-                    : undefined
+                    : 'Level and gain reduction over time'
             }
             {...(threshold ? pointer : {})}
         />

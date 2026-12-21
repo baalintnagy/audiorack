@@ -230,14 +230,14 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                     data-info="display"
                     ref={filterRef}
                     className="display-canvas interactive"
-                    title="Tone shaping over the input and output spectra · drag the Low Cut and Tone lines"
+                    title="Tone shaping over the input and output spectra"
                     {...filterPointer}
                 />
                 <canvas
                     data-info="transfer"
                     ref={curveRef}
                     className="transfer-canvas"
-                    title="Transfer curve at the drive, dots where the signal reaches · drag up or down for drive · wheel for bias"
+                    title="How drive and bias shape the waveform"
                     {...curvePointer}
                 />
             </div>

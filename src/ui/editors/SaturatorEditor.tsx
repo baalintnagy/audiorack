@@ -226,7 +226,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                     ref={ref}
                     className="display-canvas interactive"
                     {...pointer}
-                    title="Drag crossover handles · drag a band's node up for drive, sideways for tone · wheel for dynamics · click a band to edit it"
+                    title="Crossover frequencies and drive in each band"
                 />
             </div>
             <BandStrip
@@ -299,7 +299,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                         data-info="curve"
                         ref={curveRef}
                         className="saturator-curve"
-                        title="Curve of the selected band at its drive · drag up or down to change the drive"
+                        title="How the selected band maps input level to output level"
                         {...curvePointer}
                     />
                     <ControlGroup title="Blend" className="subpanel saturator-blend">
@@ -337,6 +337,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                             </Toggle>
                             <Toggle
                                 info="bandBypass"
+                                title="Turns off processing for this band and keeps its settings."
                                 active={band.bypass}
                                 onChange={(bypass) => updateBand(bandIndex, { bypass })}
                                 color="#8a94a6"

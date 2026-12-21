@@ -31,6 +31,18 @@ function wait(ms: number) {
     });
 }
 
+/** Whether the browser has no title of `element` it could show as its own tooltip. */
+function noTooltip(element: Element) {
+    return element.getAttribute('title') === '';
+}
+
+/** Lets the title mover see what changed in the page. */
+async function settle() {
+    await act(async () => {
+        await Promise.resolve();
+    });
+}
+
 function hint() {
     return document.querySelector('.hint');
 }
@@ -53,8 +65,8 @@ describe('HintLayer', () => {
             '<button id="b" title="Bypass\nTurns off this effect and keeps its settings.">x</button>',
         );
         const button = document.getElementById('b')!;
+        expect(noTooltip(button)).toBe(true);
         hover(button);
-        expect(button.hasAttribute('title')).toBe(false);
         expect(hint()).toBeNull();
         wait(SHOW_DELAY_MS);
         expect(hint()?.textContent).toContain('Bypass');
@@ -83,20 +95,37 @@ describe('HintLayer', () => {
             button.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
         });
         expect(hint()).toBeNull();
-        expect(button.hasAttribute('title')).toBe(false);
         button.setAttribute('title', 'Turn Pin Off');
-        await act(async () => {
-            await Promise.resolve();
-        });
+        await settle();
+        expect(noTooltip(button)).toBe(true);
         act(() => {
             button.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
         });
         wait(SHOW_DELAY_MS);
         expect(hint()?.textContent).toContain('Turn Pin Off');
-        expect(button.hasAttribute('title')).toBe(false);
     });
 
-    it('puts the title back once the pointer leaves the window', () => {
+    it('leaves no title the browser could show, before the pointer even arrives', async () => {
+        render(
+            '<div id="outer" title="Mode"><div id="plain"><button id="b" title="Vinyl">x</button></div></div>',
+        );
+        const outer = document.getElementById('outer')!;
+        const button = document.getElementById('b')!;
+        expect(noTooltip(outer)).toBe(true);
+        expect(noTooltip(button)).toBe(true);
+        expect(document.getElementById('plain')!.hasAttribute('title')).toBe(false);
+        hover(button);
+        wait(SHOW_DELAY_MS);
+        expect(hint()?.textContent).toContain('Vinyl');
+
+        const added = document.createElement('span');
+        added.innerHTML = '<i title="Added later"></i>';
+        outer.append(added);
+        await settle();
+        expect(noTooltip(added.firstElementChild!)).toBe(true);
+    });
+
+    it('hides once the pointer leaves the window, still without a tooltip', () => {
         render('<button id="b" title="Bypass">x</button>');
         const button = document.getElementById('b')!;
         hover(button);
@@ -107,7 +136,17 @@ describe('HintLayer', () => {
             );
         });
         expect(hint()).toBeNull();
-        expect(button.getAttribute('title')).toBe('Bypass');
+        expect(noTooltip(button)).toBe(true);
+    });
+
+    it('forgets the hint text when the title is taken away', async () => {
+        render('<button id="b" title="Pin">x</button><p id="away">away</p>');
+        const button = document.getElementById('b')!;
+        button.removeAttribute('title');
+        await settle();
+        hover(button);
+        wait(SHOW_DELAY_MS);
+        expect(hint()).toBeNull();
     });
 
     it('opens the story of an effect control, with no demo button yet, and keeps it open', () => {
@@ -140,13 +179,13 @@ describe('HintLayer', () => {
         act(() => hint()!.querySelector<HTMLButtonElement>('.hint-button')!.click());
         hover(second);
         wait(1000);
-        expect(second.hasAttribute('title')).toBe(false);
+        expect(noTooltip(second)).toBe(true);
         expect(hint()?.textContent).toContain('Bypass');
         act(() => {
             document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
         });
         expect(hint()).toBeNull();
-        expect(second.hasAttribute('title')).toBe(false);
+        expect(noTooltip(second)).toBe(true);
     });
 
     it('keeps the browser tooltip away when the title changes while shown', async () => {
@@ -155,10 +194,8 @@ describe('HintLayer', () => {
         hover(button);
         wait(SHOW_DELAY_MS);
         button.setAttribute('title', 'Turn Bypass Off');
-        await act(async () => {
-            await Promise.resolve();
-        });
-        expect(button.hasAttribute('title')).toBe(false);
+        await settle();
+        expect(noTooltip(button)).toBe(true);
         expect(hint()?.textContent).toContain('Turn Bypass Off');
     });
 });

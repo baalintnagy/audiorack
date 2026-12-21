@@ -1,12 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { SPECTROGRAM_BINS } from '../../dsp/kernels/analyzers';
-import {
-    ANALYZER_CHANNELS,
-    FFT_SIZES,
-    SPECS,
-    SPECTROGRAM_PALETTES,
-    type SpectrogramParams,
-} from '../../shared/effects';
+import { SPECS, SPECTROGRAM_PALETTES, type SpectrogramParams } from '../../shared/effects';
 import { MAX_FREQUENCY, MIN_FREQUENCY, SILENCE_DB, logFrequencies } from '../../shared/spectrum';
 import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
@@ -15,7 +9,8 @@ import { formatFrequency } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
 import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { CHANNEL_LABELS, noteName, tilted } from './SpectrumEditor';
+import { noteName, tilted } from './SpectrumEditor';
+import { CHANNEL_OPTIONS, FFT_SIZE_OPTIONS } from './options';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 
@@ -58,6 +53,12 @@ const PALETTE_STOPS: Record<SpectrogramParams['palette'], number[][]> = {
         [0, 0, 0],
         [255, 255, 255],
     ],
+};
+
+const PALETTE_TITLES: Record<SpectrogramParams['palette'], string> = {
+    magma: 'Magma: from black through purple and red to pale yellow',
+    ice: 'Ice: from black through blue to white',
+    mono: 'Mono: from black to white',
 };
 
 /** 256-entry RGB lookup table interpolated from the palette stops. */
@@ -268,20 +269,14 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                             info="channel"
                             label="Channel"
                             {...bind('channel')}
-                            options={ANALYZER_CHANNELS.map((value) => ({
-                                value,
-                                label: CHANNEL_LABELS[value],
-                            }))}
+                            options={CHANNEL_OPTIONS}
                             color={color}
                         />
                         <Segmented
                             info="resolution"
                             label="Resolution"
                             {...bind('fftSize')}
-                            options={FFT_SIZES.map((value) => ({
-                                value,
-                                label: `${value / 1024}k`,
-                            }))}
+                            options={FFT_SIZE_OPTIONS}
                             color={color}
                         />
                     </div>
@@ -314,6 +309,7 @@ export function SpectrogramEditor({ effect, setParams, color }: EditorProps<'spe
                             options={SPECTROGRAM_PALETTES.map((value) => ({
                                 value,
                                 label: value[0].toUpperCase() + value.slice(1),
+                                title: PALETTE_TITLES[value],
                             }))}
                             color={color}
                         />

@@ -290,8 +290,16 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                             hint="Level detection: peaks or average (RMS)"
                             {...bind('detection')}
                             options={[
-                                { value: 'peak', label: 'Peak' },
-                                { value: 'rms', label: 'RMS' },
+                                {
+                                    value: 'peak',
+                                    label: 'Peak',
+                                    title: 'Peak: reacts to every peak, for tight control',
+                                },
+                                {
+                                    value: 'rms',
+                                    label: 'RMS',
+                                    title: 'RMS: follows the average level, smoother and more musical',
+                                },
                             ]}
                             color={color}
                             vertical

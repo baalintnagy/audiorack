@@ -216,7 +216,7 @@ export function Segmented<T extends string | number>({
 }: {
     value: T;
     /** With an `icon`, the label becomes the accessible name and `title` the hover hint. */
-    options: { value: T; label: string; icon?: ReactNode; title?: string }[];
+    options: { value: T; label: string; icon?: ReactNode; title: string }[];
     onChange: (value: T) => void;
     label?: string;
     /** The hover hint of the whole control, also of options without a `title` of their own. */

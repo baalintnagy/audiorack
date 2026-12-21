@@ -383,8 +383,16 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                             hint="Draw the scope as dots or lines"
                             {...bind('display')}
                             options={[
-                                { value: 'dots', label: 'Dots' },
-                                { value: 'lines', label: 'Lines' },
+                                {
+                                    value: 'dots',
+                                    label: 'Dots',
+                                    title: 'Dots: every sample a point',
+                                },
+                                {
+                                    value: 'lines',
+                                    label: 'Lines',
+                                    title: 'Lines: samples joined into a trace',
+                                },
                             ]}
                             color={color}
                         />

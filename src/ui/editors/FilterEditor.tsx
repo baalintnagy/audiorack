@@ -1,18 +1,13 @@
 import { useRef } from 'react';
 import { FILTER_READINGS, filterCoefficients, lfoValue } from '../../dsp/kernels/filter';
-import {
-    FILTER_MODES,
-    SLOPES,
-    SPECS,
-    type FilterMode,
-    type FilterParams,
-} from '../../shared/effects';
+import { FILTER_MODES, SPECS, type FilterMode, type FilterParams } from '../../shared/effects';
 import { ControlGroup, Segmented } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { css, frequencyToX, tracePath, uiFont, withAlpha } from '../graph';
 import { readingsOf } from '../telemetry';
 import { levelShare } from './effectDisplay';
+import { LFO_SHAPE_OPTIONS, SLOPE_OPTIONS } from './options';
 import { bindParams, type EditorProps } from './types';
 
 /** Meter frames of the LFO's sweep the trail behind the cutoff keeps. */
@@ -26,11 +21,11 @@ const GLOW_WIDTH = 46;
 /** The LFO scope in the display's top left corner, clear of the level labels at the right. */
 const SCOPE = { width: 96, height: 34, inset: 10 };
 
-const MODE_LABELS: Record<FilterMode, string> = {
-    lowpass: 'LP',
-    highpass: 'HP',
-    bandpass: 'BP',
-    notch: 'Notch',
+const MODE_LABELS: Record<FilterMode, { label: string; title: string }> = {
+    lowpass: { label: 'LP', title: 'Low-pass: keeps the lows, cuts above the cutoff' },
+    highpass: { label: 'HP', title: 'High-pass: keeps the highs, cuts below the cutoff' },
+    bandpass: { label: 'BP', title: 'Band-pass: keeps a band around the cutoff' },
+    notch: { label: 'Notch', title: 'Notch: cuts a narrow band at the cutoff' },
 };
 
 /** Maps resonance to the handle's vertical position on the graph. */
@@ -215,7 +210,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                             label="Mode"
                             options={FILTER_MODES.map((value) => ({
                                 value,
-                                label: MODE_LABELS[value],
+                                ...MODE_LABELS[value],
                             }))}
                             color={color}
                         />
@@ -223,7 +218,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                             info="slope"
                             label="Slope"
                             {...bind('slope')}
-                            options={SLOPES.map((value) => ({ value, label: `${value}` }))}
+                            options={SLOPE_OPTIONS}
                             color={color}
                         />
                     </div>
@@ -239,10 +234,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                             info="lfoShape"
                             hint="LFO waveform"
                             {...bind('lfoShape')}
-                            options={[
-                                { value: 'sine', label: 'Sine' },
-                                { value: 'triangle', label: 'Tri' },
-                            ]}
+                            options={LFO_SHAPE_OPTIONS}
                             color={color}
                         />
                     </div>

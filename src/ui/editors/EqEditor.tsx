@@ -11,7 +11,6 @@ import { eqListenCoefficients, eqResponseDb, sectionsResponseDb } from '../../ds
 import {
     EQ_BAND_TYPES,
     MAX_EQ_BANDS,
-    SLOPES,
     SPECS,
     defaultEqBand,
     type EqBand,
@@ -46,6 +45,7 @@ import {
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
+import { SLOPE_OPTIONS } from './options';
 import { placeNewBand } from './eqPlacement';
 import { BandColor } from './BandColor';
 import { placeColor, type EditorProps } from './types';
@@ -443,7 +443,11 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                         info="range"
                         hint="Gain range of the display, in dB"
                         value={range}
-                        options={RANGES.map((value) => ({ value, label: `±${value}` }))}
+                        options={RANGES.map((value) => ({
+                            value,
+                            label: `±${value}`,
+                            title: `The display spans ±${value} dB`,
+                        }))}
                         onChange={setRange}
                         color={color}
                     />
@@ -574,7 +578,7 @@ export function EqEditor({ effect, setParams, color }: EditorProps<'eq'>) {
                                 info="slope"
                                 label="Slope"
                                 value={selected.slope}
-                                options={SLOPES.map((value) => ({ value, label: `${value}` }))}
+                                options={SLOPE_OPTIONS}
                                 onChange={(slope) => updateBand(selected.id, { slope })}
                                 color={bandColor(bands, selected)}
                             />

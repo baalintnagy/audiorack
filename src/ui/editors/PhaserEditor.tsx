@@ -20,6 +20,7 @@ import {
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawCaption, readingOf } from './effectDisplay';
+import { LFO_SHAPE_OPTIONS } from './options';
 import { bindParams, type EditorProps } from './types';
 
 const RANGE = 24;
@@ -175,10 +176,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 hint="LFO waveform"
                                 {...bind('lfoShape')}
                                 label="LFO"
-                                options={[
-                                    { value: 'sine', label: 'Sine' },
-                                    { value: 'triangle', label: 'Tri' },
-                                ]}
+                                options={LFO_SHAPE_OPTIONS}
                                 color={color}
                             />
                         ) : (
@@ -212,10 +210,7 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                                 info="lfoShape"
                                 hint="LFO waveform"
                                 {...bind('lfoShape')}
-                                options={[
-                                    { value: 'sine', label: 'Sine' },
-                                    { value: 'triangle', label: 'Tri' },
-                                ]}
+                                options={LFO_SHAPE_OPTIONS}
                                 color={color}
                             />
                         </div>

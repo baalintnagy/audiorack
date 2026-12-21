@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { describe, type InfoText } from './info';
 
 /** How long the pointer rests on something before its hint shows. */
-export const SHOW_DELAY_MS = 700;
+export const SHOW_DELAY_MS = 1000;
 /**
  * How long the pointer rests on something else while a hint shows before the hint moves there:
  * long enough to cross what lies between a target and its hint on the way to its buttons.
@@ -25,13 +25,42 @@ interface HintSubject {
     info?: InfoText;
 }
 
+/** Where an element's hint text is kept once its `title` is taken: see {@link TitleMover}. */
+const HINT_ATTRIBUTE = 'data-hint';
+/** Marks an `aria-label` the title mover set, to name an element its title used to name. */
+const HINT_LABEL_ATTRIBUTE = 'data-hint-label';
+
 /**
- * The element under the pointer that has a hint: one with a `title`, or one that only tells more
+ * Names `element` by the first line of its hint, as its title did, unless something else names it:
+ * a label of its own or its text. `hint` undefined takes the name it gave away again.
+ */
+function nameByHint(element: Element, hint: string | undefined) {
+    const ours = element.hasAttribute(HINT_LABEL_ATTRIBUTE);
+    if (hint === undefined) {
+        if (ours) {
+            element.removeAttribute('aria-label');
+            element.removeAttribute(HINT_LABEL_ATTRIBUTE);
+        }
+        return;
+    }
+    const named =
+        (element.hasAttribute('aria-label') && !ours) ||
+        element.hasAttribute('aria-labelledby') ||
+        (element.textContent?.trim() ?? '') !== '';
+    if (named) {
+        return;
+    }
+    element.setAttribute('aria-label', hint.split('\n')[0]);
+    element.setAttribute(HINT_LABEL_ATTRIBUTE, '');
+}
+
+/**
+ * The element under the pointer that has a hint: one with a title, or one that only tells more
  * through `data-info`, such as a row of options whose buttons carry no title of their own.
  */
 function hintTarget(node: EventTarget | null): Element | undefined {
     return node instanceof Element
-        ? (node.closest('[title], [data-info]') ?? undefined)
+        ? (node.closest(`[${HINT_ATTRIBUTE}], [data-info]`) ?? undefined)
         : undefined;
 }
 
@@ -55,51 +84,73 @@ function fallbackText(target: Element): string {
 }
 
 /**
- * Keeps the browser's own tooltip away from the element whose hint is shown: its `title` is taken
- * off while the pointer is on it, also when React sets a new one meanwhile, and put back after.
+ * Keeps the browser's own tooltip out of the page: every `title`, as soon as React sets it, moves
+ * to `data-hint`, which the hint shows, and an empty title stays in its place. An empty title shows
+ * no tooltip and keeps the browser from showing the title of an element around it instead. Taking
+ * titles off only on hover is too late: the browser reads the title as the pointer arrives. An
+ * element its title named, such as an icon button, is named by its hint instead.
  */
-class TitleKeeper {
-    private element: Element | undefined;
-    private title: string | undefined;
+class TitleMover {
     private readonly observer: MutationObserver;
 
-    constructor(onChange: (element: Element, text: string) => void) {
-        this.observer = new MutationObserver(() => {
-            const title = this.element?.getAttribute('title');
-            if (this.element && title !== null && title !== undefined) {
-                this.title = title;
-                this.element.removeAttribute('title');
-                onChange(this.element, title);
+    /** `onChange` hears of every element whose hint text changed or went away. */
+    constructor(
+        private readonly root: Element,
+        onChange: (element: Element) => void,
+    ) {
+        this.observer = new MutationObserver((records) => {
+            for (const record of records) {
+                if (record.type === 'attributes' && record.target instanceof Element) {
+                    if (this.move(record.target)) {
+                        onChange(record.target);
+                    }
+                } else {
+                    record.addedNodes.forEach((node) => this.moveAll(node));
+                }
             }
         });
     }
 
-    /** Takes the title off `element`, putting back the one of the element before; gives the text. */
-    take(element: Element): string | undefined {
-        this.release();
-        this.element = element;
-        this.title = element.getAttribute('title') ?? undefined;
-        element.removeAttribute('title');
-        this.observer.observe(element, { attributes: true, attributeFilter: ['title'] });
-        return this.title;
+    start() {
+        this.moveAll(this.root);
+        this.observer.observe(this.root, {
+            subtree: true,
+            childList: true,
+            attributes: true,
+            attributeFilter: ['title'],
+        });
     }
 
-    /** The element whose title is taken, and that title: what its hint shows. */
-    get held(): { element: Element; title: string | undefined } | undefined {
-        return this.element && { element: this.element, title: this.title };
-    }
-
-    holds(node: EventTarget | null): boolean {
-        return this.element !== undefined && node instanceof Node && this.element.contains(node);
-    }
-
-    release() {
+    stop() {
         this.observer.disconnect();
-        if (this.element && this.title !== undefined && !this.element.hasAttribute('title')) {
-            this.element.setAttribute('title', this.title);
+    }
+
+    private moveAll(node: Node) {
+        if (!(node instanceof Element)) {
+            return;
         }
-        this.element = undefined;
-        this.title = undefined;
+        this.move(node);
+        node.querySelectorAll('[title]').forEach((element) => this.move(element));
+    }
+
+    /** Moves the title of `element` to its hint text; tells whether that text changed. */
+    private move(element: Element): boolean {
+        const title = element.getAttribute('title');
+        // React took the title away: so goes the hint text.
+        if (title === null) {
+            const had = element.hasAttribute(HINT_ATTRIBUTE);
+            element.removeAttribute(HINT_ATTRIBUTE);
+            nameByHint(element, undefined);
+            return had;
+        }
+        // The empty title left in its place, or one that asks for no hint.
+        if (title === '') {
+            return false;
+        }
+        element.setAttribute(HINT_ATTRIBUTE, title);
+        element.setAttribute('title', '');
+        nameByHint(element, title);
+        return true;
     }
 }
 
@@ -118,7 +169,7 @@ function place(hint: HTMLElement, target: Element) {
 }
 
 /**
- * Shows every `title` in the page as a styled hint. Where the element, or the control it belongs
+ * Shows every `title` in the page as a styled hint, never as the browser's own tooltip. Where the element, or the control it belongs
  * to, names a story with `data-info`, an info button opens a few sentences on what it does and
  * what it is good for. An opened hint stays until a press elsewhere or Escape, so it can be read at
  * leisure.
@@ -135,18 +186,25 @@ export function HintLayer() {
         let hideTimer: number | undefined;
         let shown = false;
 
-        // Only the hint of the element whose title changed takes the new text: while an opened
-        // hint stays, the title held may be another element's.
-        const keeper = new TitleKeeper((element, text) =>
-            setSubject((current) => (current?.target === element ? { ...current, text } : current)),
+        /** The element under the pointer whose hint shows or is about to. */
+        let pointed: Element | undefined;
+        const textOf = (element: Element) =>
+            element.getAttribute(HINT_ATTRIBUTE) ?? fallbackText(element);
+
+        // Only the hint of the element whose title changed takes the new text.
+        const mover = new TitleMover(document.documentElement, (element) =>
+            setSubject((current) =>
+                current?.target === element ? { ...current, text: textOf(element) } : current,
+            ),
         );
+        mover.start();
 
         const clearTimers = () => {
             window.clearTimeout(showTimer);
             window.clearTimeout(hideTimer);
         };
 
-        /** Takes the hint away but keeps the browser's tooltip off the element still pointed at. */
+        /** Takes the hint away, still knowing the element pointed at. */
         const hideBubble = () => {
             clearTimers();
             shown = false;
@@ -156,24 +214,22 @@ export function HintLayer() {
 
         const hide = () => {
             hideBubble();
-            keeper.release();
+            pointed = undefined;
         };
 
-        /** Shows the hint of the element whose title is held, after `delay`. */
-        const showHeld = (delay: number) => {
+        const holds = (node: EventTarget | null) =>
+            pointed !== undefined && node instanceof Node && pointed.contains(node);
+
+        /** Shows the hint of the element pointed at, after `delay`. */
+        const showPointed = (delay: number) => {
             window.clearTimeout(showTimer);
             showTimer = window.setTimeout(() => {
-                const held = keeper.held;
-                if (!held) {
+                if (!pointed) {
                     return;
                 }
                 window.clearTimeout(hideTimer);
                 shown = true;
-                setSubject({
-                    target: held.element,
-                    text: held.title ?? fallbackText(held.element),
-                    info: infoOf(held.element),
-                });
+                setSubject({ target: pointed, text: textOf(pointed), info: infoOf(pointed) });
             }, delay);
         };
 
@@ -185,31 +241,27 @@ export function HintLayer() {
                 clearTimers();
                 return;
             }
-            if (keeper.holds(event.target)) {
+            if (holds(event.target)) {
                 window.clearTimeout(hideTimer);
                 return;
             }
-            const target = hintTarget(event.target);
-            // An opened hint stays put, but the controls passed meanwhile still get no tooltip
-            // of the browser's own.
+            // An opened hint stays put.
             if (expandedRef.current) {
-                if (target) {
-                    keeper.take(target);
-                }
                 return;
             }
+            const target = hintTarget(event.target);
             if (!target) {
                 if (shown) {
                     window.clearTimeout(hideTimer);
                     hideTimer = window.setTimeout(hide, HIDE_DELAY_MS);
                 } else {
                     window.clearTimeout(showTimer);
-                    keeper.release();
+                    pointed = undefined;
                 }
                 return;
             }
-            keeper.take(target);
-            showHeld(shown ? SWITCH_DELAY_MS : SHOW_DELAY_MS);
+            pointed = target;
+            showPointed(shown ? SWITCH_DELAY_MS : SHOW_DELAY_MS);
         };
 
         const onPointerOut = (event: PointerEvent) => {
@@ -219,8 +271,8 @@ export function HintLayer() {
             }
         };
 
-        // A press hides the hint while the element is used, such as a knob being dragged; the
-        // browser's tooltip stays away, and the hint, with any new text, comes back after it.
+        // A press hides the hint while the element is used, such as a knob being dragged, and the
+        // hint, with any new text, comes back after it.
         const onPointerDown = (event: PointerEvent) => {
             if (!inHint(event.target)) {
                 hideBubble();
@@ -228,8 +280,8 @@ export function HintLayer() {
         };
 
         const onPointerUp = (event: PointerEvent) => {
-            if (!inHint(event.target) && keeper.holds(event.target) && !shown) {
-                showHeld(SHOW_DELAY_MS);
+            if (!inHint(event.target) && holds(event.target) && !shown) {
+                showPointed(SHOW_DELAY_MS);
             }
         };
 
@@ -254,7 +306,7 @@ export function HintLayer() {
         window.addEventListener('blur', hide);
         return () => {
             clearTimers();
-            keeper.release();
+            mover.stop();
             document.removeEventListener('pointerover', onPointerOver, true);
             document.removeEventListener('pointerout', onPointerOut, true);
             document.removeEventListener('pointerdown', onPointerDown, true);

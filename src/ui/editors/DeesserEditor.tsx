@@ -81,8 +81,16 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                             hint="Turn down only the sibilant band, or the whole signal"
                             {...bind('mode')}
                             options={[
-                                { value: 'split', label: 'Split' },
-                                { value: 'wide', label: 'Wide' },
+                                {
+                                    value: 'split',
+                                    label: 'Split',
+                                    title: 'Split: turns down only the sibilant band',
+                                },
+                                {
+                                    value: 'wide',
+                                    label: 'Wide',
+                                    title: 'Wide: turns down the whole signal while sibilance lasts',
+                                },
                             ]}
                             color={color}
                         />

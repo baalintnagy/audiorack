@@ -184,7 +184,14 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                             info="voices"
                             label="Voices"
                             {...bind('voices')}
-                            options={CHORUS_VOICES.map((value) => ({ value, label: `${value}` }))}
+                            options={CHORUS_VOICES.map((value) => ({
+                                value,
+                                label: `${value}`,
+                                title:
+                                    value === 1
+                                        ? 'One modulated voice'
+                                        : `${value} modulated voices, spread across the stereo field`,
+                            }))}
                             color={color}
                         />
                     </div>

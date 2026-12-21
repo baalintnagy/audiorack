@@ -65,7 +65,14 @@ export function BandStrip({
                     info="bands"
                     label="Bands"
                     value={bands.length}
-                    options={counts.map((value) => ({ value, label: `${value}` }))}
+                    options={counts.map((value) => ({
+                        value,
+                        label: `${value}`,
+                        title:
+                            value === 1
+                                ? 'One band: the whole signal treated alike'
+                                : `${value} bands, split at ${value - 1} crossover${value > 2 ? 's' : ''}`,
+                    }))}
                     onChange={onCount}
                     color={color}
                 />

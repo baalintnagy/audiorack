@@ -1,12 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
-import {
-    ANALYZER_CHANNELS,
-    FFT_SIZES,
-    SPECS,
-    SPECTRUM_SCALES,
-    type AnalyzerChannel,
-    type SpectrumScale,
-} from '../../shared/effects';
+import { SPECS, SPECTRUM_SCALES, type SpectrumScale } from '../../shared/effects';
 import { SILENCE_DB, SPECTRUM_BINS, SPECTRUM_FREQUENCIES } from '../../shared/spectrum';
 import { ControlGroup, Segmented, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
@@ -20,16 +13,9 @@ import {
 import { css, tracePath, uiFont, withAlpha } from '../graph';
 import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
+import { CHANNEL_OPTIONS, FFT_SIZE_OPTIONS } from './options';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
-
-export const CHANNEL_LABELS: Record<AnalyzerChannel, string> = {
-    mono: 'Mono',
-    left: 'L',
-    right: 'R',
-    mid: 'Mid',
-    side: 'Side',
-};
 
 const SCALE_LABELS: Record<SpectrumScale, { label: string; title: string }> = {
     linear: { label: 'Lin', title: 'Linear: every kilohertz takes the same width' },
@@ -193,20 +179,14 @@ export function SpectrumEditor({ effect, setParams, color }: EditorProps<'spectr
                             info="channel"
                             label="Channel"
                             {...bind('channel')}
-                            options={ANALYZER_CHANNELS.map((value) => ({
-                                value,
-                                label: CHANNEL_LABELS[value],
-                            }))}
+                            options={CHANNEL_OPTIONS}
                             color={color}
                         />
                         <Segmented
                             info="resolution"
                             label="Resolution"
                             {...bind('fftSize')}
-                            options={FFT_SIZES.map((value) => ({
-                                value,
-                                label: `${value / 1024}k`,
-                            }))}
+                            options={FFT_SIZE_OPTIONS}
                             color={color}
                         />
                     </div>

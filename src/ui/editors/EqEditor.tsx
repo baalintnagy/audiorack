@@ -7,7 +7,6 @@ import {
     type PointerEvent,
     type WheelEvent,
 } from 'react';
-import { eqListenCoefficients, eqResponseDb, sectionsResponseDb } from '../../dsp/eq';
 import {
     EQ_BAND_TYPES,
     MAX_EQ_BANDS,
@@ -19,36 +18,21 @@ import {
 import { BandChip, ControlGroup, Segmented, Stack, Toggle } from '../components/Controls';
 import { PlusIcon, HeadphonesIcon } from '../components/icons';
 import { Knob } from '../components/Knob';
-import { drawRing, ringTurn } from '../display/draw';
-import { nodePart, specValue, wheelStep } from '../display/handles';
-import { drawControlGuides, nodeHandle, type ControlNode } from '../display/node';
+import { specValue, wheelStep } from '../display/handles';
+import { nodeHandle, type ControlNode } from '../display/node';
 import { wheelEditsDisplays, type DragHandle } from '../display/pointer';
-import {
-    css,
-    dbToY,
-    drawGrid,
-    drawSignalSpectra,
-    frequencyToX,
-    pixelFrequencies,
-    strokeCurve,
-    uiFont,
-    withAlpha,
-    xToFrequency,
-    yToDb,
-} from '../graph';
+import { dbToY, frequencyToX, pixelFrequencies, xToFrequency, yToDb } from '../graph';
 import { formatFrequency, fromNormalized, toNormalized } from '../format';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { SLOPE_OPTIONS } from './options';
 import { placeNewBand } from './eqPlacement';
 import { BandColor } from './BandColor';
+import { bandAt, bandColor, drawEqDisplay, hasGain } from './eqDisplay';
 import { placeColor, type EditorProps } from './types';
 import { clamp, roundTo } from '../../dsp/util';
 
 const RANGES = [6, 12, 18, 30];
-const NODE_RADIUS = 7;
-/** Radius of the Q ring around each band's point. */
-const RING_RADIUS = NODE_RADIUS + 7;
 /** Pointer travel, in pixels, that turns the Q ring through its whole range. */
 const RING_DRAG_PIXELS = 160;
 /** Share of the pointer movement applied while Shift is held. */
@@ -63,14 +47,6 @@ const TYPE_LABELS: Record<EqBandType, string> = {
     notch: 'Notch',
     bandpass: 'Band Pass',
 };
-
-function hasGain(type: EqBandType) {
-    return type === 'bell' || type === 'lowshelf' || type === 'highshelf';
-}
-
-function bandColor(bands: EqBand[], band: EqBand) {
-    return band.color ?? placeColor(bands.indexOf(band));
-}
 
 export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
     const { bands, outputDb, listen } = effect.params;
@@ -175,81 +151,20 @@ export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
     const ref = useCanvas(
         ({ ctx, width, height, telemetry }) => {
             size.current = { width, height };
-            // The spectra going into and coming out of this equalizer, not the rack.
-            const own = signalOf(telemetry, effect.id);
-            const sampleRate = telemetry?.sampleRate ?? store.sampleRate;
-            const frequencies = frequenciesFor(width);
-            const toY = (db: number) => dbToY(db, height, range);
-            drawGrid(ctx, width, height, { dbRange: range, dbStep: range <= 6 ? 2 : range / 3 });
-            drawSignalSpectra(ctx, own, width, height, showPre);
-            bands.forEach((band) => {
-                if (!band.enabled) {
-                    return;
-                }
-                const response = eqResponseDb([band], frequencies, sampleRate);
-                const tint = bandColor(bands, band);
-                const isSelected = band.id === selectedId;
-                strokeCurve(ctx, frequencies, response, width, toY, {
-                    stroke: withAlpha(tint, isSelected ? 0.9 : 0.35),
-                    lineWidth: 1,
-                    fill: withAlpha(tint, isSelected ? 0.22 : 0.08),
-                    baseline: toY(0),
-                });
-            });
-            const total = eqResponseDb(bands, frequencies, sampleRate);
-            strokeCurve(ctx, frequencies, total, width, toY, {
-                stroke: listened ? withAlpha(css('--curve'), 0.35) : css('--curve'),
-                lineWidth: 2.2,
-                glow: !listened,
-            });
-            if (listened) {
-                // What is heard while listening: only the frequencies the band acts on.
-                const heard = sectionsResponseDb(
-                    eqListenCoefficients(listened, sampleRate),
-                    frequencies,
-                    sampleRate,
-                );
-                const tint = bandColor(bands, listened);
-                strokeCurve(ctx, frequencies, heard, width, toY, {
-                    stroke: tint,
-                    lineWidth: 2.2,
-                    fill: withAlpha(tint, 0.18),
-                    baseline: height,
-                    glow: true,
-                });
-            }
-            bands.forEach((band) => {
-                const x = frequencyToX(band.frequency, width);
-                const y = toY(hasGain(band.type) ? band.gainDb : 0);
-                const tint = bandColor(bands, band);
-                if (band.id === selectedId) {
-                    // The selected band's guides drag its frequency and its gain.
-                    drawControlGuides(ctx, bandNode(band, width, height), tint, hotGuide);
-                }
-                // The ring shows Q, which the wheel sets.
-                drawRing(
-                    ctx,
-                    x,
-                    y,
-                    RING_RADIUS,
-                    band.enabled ? tint : css('--node-disabled'),
-                    ringTurn(SPECS.q, band.q),
-                    hotRing === band.id,
-                );
-                ctx.beginPath();
-                ctx.arc(x, y, NODE_RADIUS, 0, Math.PI * 2);
-                ctx.fillStyle = band.enabled ? tint : css('--node-disabled');
-                ctx.globalAlpha = band.id === selectedId ? 1 : 0.8;
-                ctx.fill();
-                ctx.globalAlpha = 1;
-                ctx.lineWidth = band.id === selectedId ? 2.5 : 1;
-                ctx.strokeStyle = band.id === selectedId ? '#ffffff' : 'rgb(0 0 0 / 50%)';
-                ctx.stroke();
-                ctx.fillStyle = '#0b0d10';
-                ctx.font = uiFont(9, 'bold');
-                ctx.textAlign = 'center';
-                ctx.fillText(String(bands.indexOf(band) + 1), x, y + 3);
-                ctx.textAlign = 'start';
+            drawEqDisplay(ctx, {
+                width,
+                height,
+                bands,
+                selectedId,
+                listened,
+                range,
+                showPre,
+                signal: signalOf(telemetry, effect.id),
+                sampleRate: telemetry?.sampleRate ?? store.sampleRate,
+                frequencies: frequenciesFor(width),
+                guides: selected && bandNode(selected, width, height),
+                hotRing,
+                hotGuide,
             });
         },
         [bands, selectedId, range, showPre, hotRing, hotGuide, listened],
@@ -260,24 +175,13 @@ export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
         const x = event.clientX - rect.left;
         const y = event.clientY - rect.top;
         const { width, height } = size.current;
-        // The point's center moves it, its ring sets Q; centers win over overlapping rings.
-        const partOf = (candidate: EqBand) =>
-            nodePart(
-                { x, y },
-                frequencyToX(candidate.frequency, width),
-                dbToY(hasGain(candidate.type) ? candidate.gainDb : 0, height, range),
-                RING_RADIUS,
-            );
-        const reversed = [...bands].reverse();
-        const band =
-            reversed.find((candidate) => partOf(candidate) === 'center') ??
-            reversed.find((candidate) => partOf(candidate) === 'ring');
+        const { band, part } = bandAt({ x, y }, bands, width, height, range) ?? {};
         // Away from every point, the selected band's guides: frequency down, gain across.
         const guide =
             band || !selected
                 ? undefined
                 : nodeHandle({ x, y, width, height }, bandNode(selected, width, height));
-        return { x, y, band, part: band && partOf(band), guide, width, height };
+        return { x, y, band, part, guide, width, height };
     };
 
     const onPointerDown = (event: PointerEvent<HTMLCanvasElement>) => {

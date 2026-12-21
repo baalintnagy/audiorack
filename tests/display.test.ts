@@ -12,10 +12,10 @@ import {
     toggleSoloOnly,
     type BandNode,
     type NodeValue,
-} from '../src/ui/editors/bandDisplay';
+} from '../src/ui/editors/shared/bandDisplay';
 import { harmonicShare } from '../src/ui/editors/BassBoostEditor';
 import { gateCurveMin } from '../src/ui/editors/GateEditor';
-import { traceSpan } from '../src/ui/editors/vinylTrace';
+import { traceSpan } from '../src/ui/editors/vinyl/vinylTrace';
 import { toNormalized } from '../src/ui/format';
 
 const WIDTH = 600;

@@ -11,7 +11,7 @@ import { formatValue } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { readingsOf } from '../telemetry';
-import { TargetPresets, type LoudnessTarget } from './TargetPresets';
+import { TargetPresets, type LoudnessTarget } from './shared/TargetPresets';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 

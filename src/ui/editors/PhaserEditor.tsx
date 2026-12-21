@@ -19,8 +19,8 @@ import {
 } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { drawCaption, readingOf } from './effectDisplay';
-import { LFO_SHAPE_OPTIONS } from './options';
+import { drawCaption, readingOf } from './shared/effectDisplay';
+import { LFO_SHAPE_OPTIONS } from './shared/options';
 import { bindParams, type EditorProps } from './types';
 
 const RANGE = 24;

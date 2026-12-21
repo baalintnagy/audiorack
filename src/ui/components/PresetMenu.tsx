@@ -1,8 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { countEffects, displayOrder } from '../../shared/chain';
 import type { RackState } from '../../shared/effects';
-import { isRecord } from '../../shared/guards';
-import { normalizeRack } from '../../shared/normalize';
 import {
     FACTORY_PRESETS,
     MAX_PRESET_NAME,
@@ -11,6 +9,7 @@ import {
     presetMatches,
     upsertPreset,
 } from '../../shared/presets';
+import { rackFileName, rackFileText, readRackFile } from '../../shared/rackFile';
 import {
     loadUserPresets,
     presetPanelOrder,
@@ -23,9 +22,6 @@ import { useReorder } from '../useReorder';
 import { IconButton } from './Controls';
 import { FileArrowIcon, GripIcon, SaveIcon } from './icons';
 import { clamp } from '../../dsp/util';
-
-/** A rack as exported to a file, with the side panel pins and custom order when there are any. */
-type RackFile = RackState & { pins?: string[]; order?: string[] };
 
 /** How the side panel shows a rack: the items pinned open and its custom panel order. */
 export interface PanelLayout {
@@ -220,12 +216,12 @@ export function PresetMenu({
     };
 
     const exportRack = () => {
-        const file: RackFile = { ...rack, ...saved };
-        const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
+        const text = rackFileText(rack, { pins: currentPins, order: currentOrder });
+        const blob = new Blob([text], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
         link.href = url;
-        link.download = `${current.replace(/[^\w-]+/g, '_') || 'audiorack'}.audiorack.json`;
+        link.download = rackFileName(current);
         link.click();
         URL.revokeObjectURL(url);
         close();
@@ -233,14 +229,8 @@ export function PresetMenu({
 
     const importRack = async (file: File) => {
         try {
-            const parsed: unknown = JSON.parse(await file.text());
-            const next = normalizeRack(parsed);
-            const extra: Record<string, unknown> = isRecord(parsed) ? parsed : {};
-            load(
-                next,
-                { pins: presetPins(next, extra.pins), order: presetPanelOrder(next, extra.order) },
-                file.name.replace(/\.audiorack\.json$|\.json$/i, ''),
-            );
+            const loaded = readRackFile(await file.text(), file.name);
+            load(loaded.rack, loaded, loaded.name);
             setError(undefined);
         } catch (_) {
             setError('That file is not a valid AudioRack preset.');

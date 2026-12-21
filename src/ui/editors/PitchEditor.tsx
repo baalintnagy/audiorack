@@ -9,7 +9,7 @@ import { formatFrequency } from '../format';
 import { css, drawGrid, drawSignalSpectra, frequencyToX, withAlpha, xToFrequency } from '../graph';
 import { signalOf } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { drawAxisLabel, drawCaption, linearScale, signed } from './effectDisplay';
+import { drawAxisLabel, drawCaption, linearScale, signed } from './shared/effectDisplay';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 

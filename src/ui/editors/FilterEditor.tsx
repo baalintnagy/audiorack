@@ -6,8 +6,8 @@ import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
 import { css, frequencyToX, tracePath, uiFont, withAlpha } from '../graph';
 import { readingsOf } from '../telemetry';
-import { levelShare } from './effectDisplay';
-import { LFO_SHAPE_OPTIONS, SLOPE_OPTIONS } from './options';
+import { levelShare } from './shared/effectDisplay';
+import { LFO_SHAPE_OPTIONS, SLOPE_OPTIONS } from './shared/options';
 import { bindParams, type EditorProps } from './types';
 
 /** Meter frames of the LFO's sweep the trail behind the cutoff keeps. */

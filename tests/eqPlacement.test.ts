@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MIN_BAND_GAP_OCTAVES, placeNewBand } from '../src/ui/editors/eqPlacement';
+import { MIN_BAND_GAP_OCTAVES, placeNewBand } from '../src/ui/editors/eq/eqPlacement';
 
 const octaves = (a: number, b: number) => Math.abs(Math.log2(a / b));
 

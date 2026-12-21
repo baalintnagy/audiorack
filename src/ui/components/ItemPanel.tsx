@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { isParallelGroup, itemColor, type ChainItem } from '../../shared/effects';
 import { infoSubject } from '../hints/info';
-import { ParallelEditor } from '../editors/ParallelEditor';
+import { ParallelEditor } from '../editors/parallel/ParallelEditor';
 import type { RackActions } from '../useRack';
 import { IconButton } from './Controls';
 import { FlattenIcon } from './icons';

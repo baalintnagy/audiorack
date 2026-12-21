@@ -8,7 +8,7 @@ import { DeesserEditor } from './DeesserEditor';
 import { DelayEditor } from './DelayEditor';
 import { DenoiserEditor } from './DenoiserEditor';
 import { DistortionEditor } from './DistortionEditor';
-import { EqEditor } from './EqEditor';
+import { EqEditor } from './eq/EqEditor';
 import { FilterEditor } from './FilterEditor';
 import { GateEditor } from './GateEditor';
 import { LevelerEditor } from './LevelerEditor';
@@ -21,10 +21,10 @@ import { ReverbEditor } from './ReverbEditor';
 import { SaturatorEditor } from './SaturatorEditor';
 import { SpectrogramEditor } from './SpectrogramEditor';
 import { SpectrumEditor } from './SpectrumEditor';
-import { StereoEditor } from './StereoEditor';
-import { TransientEditor } from './TransientEditor';
+import { StereoEditor } from './stereo/StereoEditor';
+import { TransientEditor } from './transient/TransientEditor';
 import { UtilityEditor } from './UtilityEditor';
-import { VinylEditor } from './VinylEditor';
+import { VinylEditor } from './vinyl/VinylEditor';
 
 /** The editor of `effect`, whose controls take the effect's color. */
 export function EffectEditor({

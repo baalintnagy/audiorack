@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { defaultEqBand } from '../src/shared/effects';
-import { bandAt } from '../src/ui/editors/eqDisplay';
+import { bandAt } from '../src/ui/editors/eq/eqDisplay';
 import { dbToY, frequencyToX } from '../src/ui/graph';
 
 const WIDTH = 800;

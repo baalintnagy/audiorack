@@ -17,8 +17,8 @@ import {
     formatSeconds,
     linearScale,
     readingOf,
-} from './effectDisplay';
-import { BandColor } from './BandColor';
+} from './shared/effectDisplay';
+import { BandColor } from './shared/BandColor';
 import { bindParams, placeColor, placeTint, type EditorProps } from './types';
 
 /** The timeline spans the longest delay and a little more. */

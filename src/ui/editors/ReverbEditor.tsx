@@ -33,7 +33,7 @@ import {
     linearScale,
     logScale,
     readingOf,
-} from './effectDisplay';
+} from './shared/effectDisplay';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 

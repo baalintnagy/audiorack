@@ -16,7 +16,7 @@ import {
     formatSeconds,
     levelShare,
     readingOf,
-} from './effectDisplay';
+} from './shared/effectDisplay';
 import { bindParams, BAND_COLORS, type EditorProps } from './types';
 
 const PAD = 14;

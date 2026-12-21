@@ -15,7 +15,7 @@ import { useCanvasDrag } from '../display/pointer';
 import { css, drawGrid, drawSignalSpectra, withAlpha } from '../graph';
 import { dbToGain } from '../../dsp/util';
 import { useCanvas } from '../useCanvas';
-import { BandStrip } from './BandStrip';
+import { BandStrip } from './shared/BandStrip';
 import {
     bandEdges,
     bandHandle,
@@ -26,9 +26,9 @@ import {
     drawBandNodes,
     drawCrossovers,
     type BandNode,
-} from './bandDisplay';
-import { BandColor } from './BandColor';
-import { oversamplingOptions } from './options';
+} from './shared/bandDisplay';
+import { BandColor } from './shared/BandColor';
+import { oversamplingOptions } from './shared/options';
 import { bindParams, placeColor, placeTint, type EditorProps } from './types';
 import { readingsOf, signalOf } from '../telemetry';
 

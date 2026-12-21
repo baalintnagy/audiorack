@@ -13,7 +13,7 @@ import {
 import { css, tracePath, uiFont, withAlpha } from '../graph';
 import { readingsOf, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { CHANNEL_OPTIONS, FFT_SIZE_OPTIONS } from './options';
+import { CHANNEL_OPTIONS, FFT_SIZE_OPTIONS } from './shared/options';
 import { noteName, tilted } from '../display/spectrum';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';

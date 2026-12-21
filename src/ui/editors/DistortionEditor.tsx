@@ -25,8 +25,8 @@ import {
 } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
-import { drawAxisLabel, drawCaption, readingOf, signed } from './effectDisplay';
-import { oversamplingOptions } from './options';
+import { drawAxisLabel, drawCaption, readingOf, signed } from './shared/effectDisplay';
+import { oversamplingOptions } from './shared/options';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
 

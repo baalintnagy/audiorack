@@ -188,25 +188,26 @@ an effect, and the bypass button for the whole rack at the end.
 
 Buttons show an icon only; hover one for its name and what it does. Every control, display and
 button explains itself in a hint, and its info button opens a few sentences on what it does and
-what it is good for. An opened hint stays until you press elsewhere or press Escape.
+what it is good for. A hint shows after the pointer rests on a control for a moment, and waits
+that moment again for each control the pointer moves on to; every option of a switch and every
+band chip has a hint of its own. An opened hint stays until you press elsewhere or press Escape.
 
-| Button         | Where                           | What it does                                                                                                             |
-| -------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| **+**          | Header, EQ bands, mixer         | Adds an effect, an EQ band or a parallel branch.                                                                         |
-| Snowflake      | Analyzer header, Denoiser       | Freezes what an analyzer shows (it keeps measuring) or the noise floor. Histories fill in the frozen stretch on thawing. |
-| Reset knob     | Effect header, Loudness         | Resets the effect's settings, or starts the loudness readings over.                                                      |
-| Merging lanes  | Parallel group header           | Flattens the group into its effects in series.                                                                           |
-| Bin            | Denoiser                        | Forgets the learned noise profile.                                                                                       |
-| ● / ■          | Denoiser                        | Starts and stops learning the noise profile.                                                                             |
-| Pop-out, pin   | Effect and group header         | Opens a panel in its own window, or pins it open among the stacked panels.                                               |
-| Red ×          | Chain slots, panel header       | Removes the effect or group (a group with its effects).                                                                  |
-| Small red ×    | EQ band chips                   | Removes the band.                                                                                                        |
-| Headphones     | EQ display, band chip           | Shows the band heard alone; click it to hear the whole EQ again.                                                         |
-| Bypass         | Header, panel header            | Bypasses the whole rack, or the effect or group the panel shows.                                                         |
-| Copy, paste    | Header                          | Copies the whole stack, and pastes it here or in another tab.                                                            |
-| Stacked panels | Header (outside the side panel) | Stacks the pinned panels as in the side panel, or shows one panel at a time again.                                       |
-| Side by side   | Header (rack windows)           | Sets the pinned panels side by side in a row that scrolls sideways, or shows one panel at a time again.                  |
-| Note           | Header (demo only)              | Plays a local audio file instead of the demo track.                                                                      |
+| Button        | Where                           | What it does                                                                                                             |
+| ------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| **+**         | Header, EQ bands, mixer         | Adds an effect, an EQ band or a parallel branch.                                                                         |
+| Snowflake     | Analyzer header, Denoiser       | Freezes what an analyzer shows (it keeps measuring) or the noise floor. Histories fill in the frozen stretch on thawing. |
+| Reset knob    | Effect header, Loudness         | Resets the effect's settings, or starts the loudness readings over.                                                      |
+| Merging lanes | Parallel group header           | Flattens the group into its effects in series.                                                                           |
+| Bin           | Denoiser                        | Forgets the learned noise profile.                                                                                       |
+| ● / ■         | Denoiser                        | Starts and stops learning the noise profile.                                                                             |
+| Pop-out, pin  | Effect and group header         | Opens a panel in its own window, or pins it open among the stacked panels.                                               |
+| Red ×         | Chain slots, panel header       | Removes the effect or group (a group with its effects).                                                                  |
+| Small red ×   | EQ band chips                   | Removes the band.                                                                                                        |
+| Headphones    | EQ display, band chip           | Shows the band heard alone; click it to hear the whole EQ again.                                                         |
+| Bypass        | Header, panel header            | Bypasses the whole rack, or the effect or group the panel shows.                                                         |
+| Copy, paste   | Header                          | Copies the whole stack, and pastes it here or in another tab.                                                            |
+| Panel layout  | Header (outside the side panel) | Cycles one panel at a time, the pinned panels stacked as in the side panel, and side by side (rack windows only).        |
+| Note          | Header (demo only)              | Plays a local audio file instead of the demo track.                                                                      |
 
 Toggles that set a parameter, such as Solo, Mute, Listen or Auto, keep their names.
 
@@ -295,14 +296,14 @@ clicking, dragging or tabbing into it, selects its item in the strip without mov
 The chain strip stays at the top while the panel scrolls. Pins belong to the tab and are
 forgotten when it closes.
 
-The stacked panels button in the header of the popup or a rack window lays it out the same way:
-the pinned items stacked in panel order, with pins, panel grips and the same pins and order as
-the tab's side panel. In a rack window of its own, the side by side button sets the same panels
-next to each other instead, each as tall as the window, in a row that scrolls sideways under the
-chain strip; picking an item scrolls the row to its panel, and Alt+←/→ on a panel's grip moves
-it. Pressing the button of the layout shown goes back to one panel at a time, the item picked in
-the chain strip. The choice is remembered for every rack window outside the side panel; the
-popup, too narrow for a row, stacks the panels instead.
+The panel layout button in the header of the popup or a rack window cycles through the layouts.
+Stacked lays the panels out the same way as the side panel: the pinned items in panel order, with
+pins, panel grips and the same pins and order as the tab's side panel. In a rack window of its
+own, side by side sets the same panels next to each other instead, each as tall as the window, in
+a row that scrolls sideways under the chain strip; picking an item scrolls the row to its panel,
+and Alt+←/→ on a panel's grip moves it. The next press goes back to one panel at a time, the item
+picked in the chain strip, which is how every rack window opens. The popup, too narrow for a row,
+switches between one panel and stacked panels only.
 
 Presets you save and racks you export keep the tab's pins (exported files have an optional `pins`
 list of item ids). Loading one restores them, also in an open side panel when the preset is
@@ -402,6 +403,11 @@ popup / window (React UI) ──messages──▶ service worker ──▶ offsc
   the control node (`node.ts`). Every three-setting node is a `ControlNode`: a display gives its
   position, how a new position maps to its settings, its ring and how far its guides reach, and
   `nodeHandle` and `drawControlNode` do the rest, the same way everywhere.
+- Editors made of several files keep them in a folder of their own (`src/ui/editors/eq`,
+  `transient`, `parallel`, `stereo`, `vinyl`), and what several editors share sits in
+  `src/ui/editors/shared`. `src/ui/backend` runs the rack in the extension or in the page,
+  `src/shared/storage` keeps racks, panel layouts, presets and the copied stack, and
+  `src/shared/rackFile.ts` writes and reads exported rack files.
 
 ## Development
 

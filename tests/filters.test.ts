@@ -8,7 +8,7 @@ import {
     cascadeMagnitude,
     cutFilterCoefficients,
 } from '../src/dsp/biquad';
-import { MultibandSplitter } from '../src/dsp/crossover';
+import { LinkwitzRiley, MultibandSplitter } from '../src/dsp/crossover';
 import { eqResponseDb } from '../src/dsp/eq';
 import { FILTER_READINGS, FilterKernel, filterCoefficients } from '../src/dsp/kernels/filter';
 import { defaultEqBand, defaultParams, type FilterParams } from '../src/shared/effects';
@@ -83,6 +83,67 @@ describe('Linkwitz-Riley band splitting', () => {
             }
             expect(db(rms(output, 9600) / rms(input, 9600))).toBeCloseTo(0, 1);
         });
+    });
+
+    it('gives each band the phase of the crossovers above it, on both channels', () => {
+        const crossovers = [150, 1500, 6000];
+        [0, 1].forEach((channel) => {
+            const splitter = new MultibandSplitter();
+            splitter.setCrossovers(crossovers, SAMPLE_RATE);
+            const [own, ...above] = crossovers.map((frequency) => {
+                const crossover = new LinkwitzRiley();
+                crossover.setFrequency(frequency, SAMPLE_RATE);
+                return crossover;
+            });
+            const input = noise(0.2, 0.5);
+            const bands = Array.from({ length: 4 }, () => new Float32Array(128));
+            const expected = new Float32Array(128);
+            const high = new Float32Array(128);
+            let error = 0;
+            for (let start = 0; start < input.length; start += 128) {
+                const block = input.subarray(start, start + 128);
+                bands[0].set(block);
+                splitter.split(bands, 128, channel);
+                own.split(block, expected, high, 128, channel);
+                // Splitting and adding again leaves only the crossover's phase.
+                above.forEach((crossover) => {
+                    crossover.split(expected.slice(), expected, high, 128, channel);
+                    high.forEach((value, i) => (expected[i] += value));
+                });
+                expected.forEach((value, i) => {
+                    error = Math.max(error, Math.abs(value - bands[0][i]));
+                });
+            }
+            expect(error).toBeLessThan(1e-6);
+        });
+    });
+
+    it('keeps a low note smooth while a crossover above it is dragged', () => {
+        const splitter = new MultibandSplitter();
+        const input = sine(100, 1);
+        const bands = Array.from({ length: 4 }, () => new Float32Array(128));
+        const output = new Float32Array(input.length);
+        for (let start = 0; start < input.length; start += 128) {
+            const step = Math.floor(start / 1408);
+            const top = 1500 * Math.pow(8, 0.5 + 0.5 * Math.sin(step / 6));
+            splitter.setCrossovers([120, 1000, top], SAMPLE_RATE);
+            bands[0].set(input.subarray(start, start + 128));
+            splitter.split(bands, 128, 0);
+            for (let i = 0; i < 128; i++) {
+                output[start + i] = bands.reduce((sum, band) => sum + band[i], 0);
+            }
+        }
+        // The third difference all but removes the note and leaves jumps.
+        const jump = output
+            .subarray(9600)
+            .reduce(
+                (max, value, i, o) =>
+                    i < 3
+                        ? max
+                        : Math.max(max, Math.abs(value - 3 * o[i - 1] + 3 * o[i - 2] - o[i - 3])),
+                0,
+            );
+        expect(db(jump)).toBeLessThan(-45);
     });
 });
 

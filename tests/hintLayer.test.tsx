@@ -270,4 +270,31 @@ describe('HintLayer', () => {
             Reflect.deleteProperty(view, 'clientHeight');
         }
     });
+
+    it('stays clear of the window edge when the window gets narrower', () => {
+        render('<button id="a" title="Bypass">B</button>');
+        const original = Element.prototype.getBoundingClientRect;
+        Element.prototype.getBoundingClientRect = function (this: Element) {
+            return this.id === 'a' ? new DOMRect(360, 10, 30, 20) : new DOMRect(0, 0, 100, 30);
+        };
+        const view = document.documentElement;
+        const setWidth = (value: number) =>
+            Object.defineProperty(view, 'clientWidth', { value, configurable: true });
+        const rightOfHint = () => Number.parseFloat((hint() as HTMLElement).style.left) + 100;
+        try {
+            setWidth(400);
+            hover(document.getElementById('a')!);
+            wait(SHOW_DELAY_MS);
+            expect(rightOfHint()).toBeLessThanOrEqual(396);
+
+            setWidth(300);
+            act(() => {
+                window.dispatchEvent(new Event('resize'));
+            });
+            expect(rightOfHint()).toBeLessThanOrEqual(296);
+        } finally {
+            Element.prototype.getBoundingClientRect = original;
+            Reflect.deleteProperty(view, 'clientWidth');
+        }
+    });
 });

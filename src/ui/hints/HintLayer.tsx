@@ -239,9 +239,18 @@ export function HintLayer() {
     }, []);
 
     useLayoutEffect(() => {
-        if (subject && hintRef.current) {
-            place(hintRef.current, subject.target);
+        if (!subject) {
+            return;
         }
+        const placeHint = () => {
+            if (hintRef.current) {
+                place(hintRef.current, subject.target);
+            }
+        };
+        placeHint();
+        // An opened hint stays while the window or side panel is resized: keep it inside.
+        window.addEventListener('resize', placeHint);
+        return () => window.removeEventListener('resize', placeHint);
     }, [subject, expanded]);
 
     if (!subject || (!subject.text && !subject.info)) {

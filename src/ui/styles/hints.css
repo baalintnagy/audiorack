@@ -4,7 +4,11 @@
     z-index: 100;
     top: 0;
     left: 0;
+    /* Its own width wherever it stands: sized by the room right of it, it would grow after placing. */
+    width: max-content;
     max-width: min(340px, calc(100vw - 12px));
+    max-height: calc(100vh - 12px);
+    overflow-y: auto;
     padding: 7px 12px;
     border: 1px solid var(--border-strong);
     border-radius: var(--radius);

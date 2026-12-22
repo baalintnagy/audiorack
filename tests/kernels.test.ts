@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { gainComputerDb, gainReductionDb } from '../src/dsp/dynamics';
+import { DynamicsCore, gainComputerDb, gainReductionDb } from '../src/dsp/dynamics';
 import { createKernel } from '../src/dsp/kernels';
 import { BASS_BOOST_FIELDS } from '../src/dsp/kernels/bassboost';
 import { utilityGains } from '../src/dsp/kernels/utility';
 import { RackProcessor } from '../src/dsp/rack';
+import { dbToGain, gainToDb } from '../src/dsp/util';
 import {
     EFFECT_TYPES,
     createEffect,
@@ -34,6 +35,33 @@ describe('gain computer', () => {
         expect(gainReductionDb(-20, -20, 4, 6)).toBeGreaterThan(0);
         expect(gainReductionDb(-20, -20, 4, 6)).toBeLessThan(1);
         expect(gainComputerDb(-24, -20, 4, 6)).toBe(-24);
+    });
+});
+
+describe('dynamics detector', () => {
+    it('follows the gain computer below, at the start of and above the knee', () => {
+        const ratio = 4;
+        [-150, -118, -60, -18, 0].forEach((thresholdDb) => {
+            [0, 6, 24].forEach((kneeDb) => {
+                const kneeStart = thresholdDb - kneeDb / 2;
+                [-200, -20, -1, -0.001, 0, 0.001, 1, 20].forEach((offset) => {
+                    const core = new DynamicsCore(SAMPLE_RATE);
+                    core.configure({
+                        thresholdDb,
+                        ratio,
+                        kneeDb,
+                        attackMs: 0,
+                        releaseMs: 0,
+                        detection: 'peak',
+                    });
+                    const level = dbToGain(kneeStart + offset);
+                    core.gain(level, 0);
+                    const expected = gainReductionDb(gainToDb(level), thresholdDb, ratio, kneeDb);
+                    // The detector drops reductions too small to matter.
+                    expect(core.currentReduction).toBe(expected < 1e-6 ? 0 : expected);
+                });
+            });
+        });
     });
 });
 

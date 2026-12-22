@@ -1,4 +1,4 @@
-import { dbToGain, gainToDb, timeCoefficient } from './util';
+import { MIN_DB, dbToGain, gainToDb, timeCoefficient } from './util';
 
 /** Static output level of a soft-knee compressor (Giannoulis, Massberg & Reiss, 2012). */
 export function gainComputerDb(
@@ -33,6 +33,9 @@ export function autoMakeupDb(thresholdDb: number, ratio: number): number {
     return gainReductionDb(0, thresholdDb, ratio, 0) * 0.5;
 }
 
+/** Keeps {@link DynamicsCore}'s quiet level clear of the knee despite rounding. */
+const QUIET_MARGIN = 0.9999;
+
 interface DynamicsSettings {
     thresholdDb: number;
     ratio: number;
@@ -57,6 +60,8 @@ export class DynamicsCore {
     };
     private attack = 0;
     private release = 0;
+    /** Levels below this, linear, lie under the knee and are never reduced. */
+    private quietLevel = 0;
     private readonly rmsCoefficient: number;
     private meanSquare = 0;
     private reduction = 0;
@@ -70,6 +75,8 @@ export class DynamicsCore {
         this.settings = settings;
         this.attack = timeCoefficient(settings.attackMs, this.sampleRate);
         this.release = timeCoefficient(settings.releaseMs, this.sampleRate);
+        const kneeStartDb = settings.thresholdDb - settings.kneeDb / 2;
+        this.quietLevel = kneeStartDb > MIN_DB ? dbToGain(kneeStartDb) * QUIET_MARGIN : 0;
     }
 
     reset() {
@@ -89,7 +96,11 @@ export class DynamicsCore {
         } else {
             level = Math.max(Math.abs(left), Math.abs(right));
         }
-        const target = gainReductionDb(gainToDb(level), s.thresholdDb, s.ratio, s.kneeDb);
+        // Quiet samples skip the logarithm, which costs more than the rest of the detector.
+        const target =
+            level < this.quietLevel
+                ? 0
+                : gainReductionDb(gainToDb(level), s.thresholdDb, s.ratio, s.kneeDb);
         const coefficient = target > this.reduction ? this.attack : this.release;
         this.reduction = target + (this.reduction - target) * coefficient;
         if (this.reduction < 1e-6) {

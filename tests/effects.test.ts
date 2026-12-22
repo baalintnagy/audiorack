@@ -524,6 +524,25 @@ describe('vinyl and tape', () => {
         expect(dropouts(2, 20).deepest).toBeGreaterThan(0.75);
     });
 
+    it('fades from fully wet to the dry signal, delayed by its latency', () => {
+        const kernel = createKernel('vinyl', SAMPLE_RATE);
+        const input = noise(1, 0.5);
+        kernel.setParams({ ...defaultParams('vinyl'), mix: 100 });
+        processStereo(input, input, (l, r, frames) => kernel.process(l, r, frames));
+        kernel.setParams({ ...defaultParams('vinyl'), mix: 0 });
+        const [left, right] = processStereo(input, input, (l, r, frames) =>
+            kernel.process(l, r, frames),
+        );
+        // `read` counts from the sample just written, so a delay of 1 is the newest one.
+        const delay = (kernel.latency ?? 0) - 1;
+        const from = SAMPLE_RATE / 2;
+        const expected = input.subarray(from - delay, input.length - delay);
+        [left, right].forEach((output) => {
+            const error = output.subarray(from).map((value, i) => value - expected[i]);
+            expect(rms(error)).toBeLessThan(1e-6);
+        });
+    });
+
     it('adds crackle to silence on vinyl, and none on tape', () => {
         const silence = new Float32Array(SAMPLE_RATE);
         const settings = { noise: 0, crackle: 100 };

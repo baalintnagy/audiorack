@@ -5,6 +5,7 @@ import { DENOISER_FIELDS } from '../src/dsp/kernels/denoiser';
 import { GATE_FIELDS } from '../src/dsp/kernels/gate';
 import { LOUDNESS_FIELDS } from '../src/dsp/kernels/loudness';
 import { UTILITY_FIELDS } from '../src/dsp/kernels/utility';
+import { TruePeakMeter } from '../src/dsp/loudness';
 import { logFrequencies } from '../src/shared/spectrum';
 import {
     NOISE_PROFILE_BANDS,
@@ -75,6 +76,28 @@ describe('loudness analyzer', () => {
         );
         processStereo(signal, signal, (l, r, frames) => kernel.process(l, r, frames));
         expect(kernel.takeMeters?.()[LOUDNESS_FIELDS.maxTruePeak]).toBeGreaterThan(-0.5);
+    });
+
+    it('reads the same true peak wherever a sound starts, on either channel', () => {
+        const burst = noise(0.002, 0.5, 7);
+        const silence = new Float32Array(burst.length + 64);
+        const peakAt = (start: number, channel: number) => {
+            const signal = new Float32Array(burst.length + 64);
+            signal.set(burst, start);
+            const meter = new TruePeakMeter();
+            processStereo(
+                channel === 0 ? signal : silence,
+                channel === 0 ? silence : signal,
+                (l, r, frames) => meter.process(l, r, frames),
+            );
+            return meter.takePeak();
+        };
+        const expected = peakAt(0, 0);
+        expect(expected).toBeGreaterThan(0.4);
+        Array.from({ length: 33 }, (_, start) => start).forEach((start) => {
+            expect(peakAt(start, 0)).toBe(expected);
+            expect(peakAt(start, 1)).toBe(expected);
+        });
     });
 
     it('restarts the measurement when reset', () => {

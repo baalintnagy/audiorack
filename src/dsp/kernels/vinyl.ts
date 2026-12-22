@@ -300,8 +300,6 @@ export class VinylKernel implements Kernel<VinylParams> {
             this.lines[1].write(dryRight);
             let wetLeft = Math.tanh(this.lines[0].read(delay) * drive) / drive;
             let wetRight = Math.tanh(this.lines[1].read(delay) * drive) / drive;
-            const alignedLeft = this.lines[0].read(base);
-            const alignedRight = this.lines[1].read(base);
 
             const width = this.width.next();
             const mid = (wetLeft + wetRight) * 0.5;
@@ -345,8 +343,13 @@ export class VinylKernel implements Kernel<VinylParams> {
             }
 
             const mix = this.mix.next();
-            left[i] = alignedLeft * (1 - mix) + wetLeft * mix;
-            right[i] = alignedRight * (1 - mix) + wetRight * mix;
+            if (mix === 1) {
+                left[i] = wetLeft;
+                right[i] = wetRight;
+            } else {
+                left[i] = this.lines[0].read(base) * (1 - mix) + wetLeft * mix;
+                right[i] = this.lines[1].read(base) * (1 - mix) + wetRight * mix;
+            }
         }
         // The pitch now, from how fast the delay moved over the block: shrinking raises it.
         const ratio = 1 - (this.delay - startDelay) / Math.max(1, frames);

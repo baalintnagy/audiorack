@@ -282,7 +282,11 @@ function interpolationPhases(): Float64Array[] {
 /** Inter-sample peak level estimated by 4× oversampling, as for dBTP readings. */
 export class TruePeakMeter {
     private readonly phases = interpolationPhases();
-    private readonly history = [new Float64Array(TAPS_PER_PHASE), new Float64Array(TAPS_PER_PHASE)];
+    /** Each channel's last samples, written twice so the newest ones always lie side by side. */
+    private readonly history = [
+        new Float64Array(TAPS_PER_PHASE * 2),
+        new Float64Array(TAPS_PER_PHASE * 2),
+    ];
     private position = 0;
     private peak = 0;
     private max = 0;
@@ -295,17 +299,19 @@ export class TruePeakMeter {
 
     process(left: Float32Array, right: Float32Array, frames: number) {
         for (let i = 0; i < frames; i++) {
+            // `history[newest - k]` is the sample k samples ago.
+            const newest = this.position + TAPS_PER_PHASE;
             this.history[0][this.position] = left[i];
+            this.history[0][newest] = left[i];
             this.history[1][this.position] = right[i];
+            this.history[1][newest] = right[i];
             for (let channel = 0; channel < 2; channel++) {
                 const history = this.history[channel];
                 for (let phase = 0; phase < OVERSAMPLING; phase++) {
                     const coefficients = this.phases[phase];
                     let value = 0;
                     for (let k = 0; k < TAPS_PER_PHASE; k++) {
-                        value +=
-                            coefficients[k] *
-                            history[(this.position - k + TAPS_PER_PHASE) % TAPS_PER_PHASE];
+                        value += coefficients[k] * history[newest - k];
                     }
                     const magnitude = Math.abs(value);
                     if (magnitude > this.peak) {

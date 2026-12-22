@@ -23,6 +23,30 @@ import {
 import { SAMPLE_RATE, noise, processStereo, sine } from './helpers';
 
 describe('FFT', () => {
+    it('matches the transform worked out directly, for even and odd numbers of stages', () => {
+        [2, 4, 8, 16, 32, 2048, 4096, 8192].forEach((size) => {
+            const inputRe = noise(size / SAMPLE_RATE, 1, 3);
+            const inputIm = noise(size / SAMPLE_RATE, 1, 4);
+            const re = Float64Array.from(inputRe);
+            const im = Float64Array.from(inputIm);
+            new FFT(size).forward(re, im);
+            const bins = new Set(
+                [0, 1, size / 4, size / 2 - 1, size / 2, size - 1].map(Math.floor),
+            );
+            bins.forEach((bin) => {
+                let sumRe = 0;
+                let sumIm = 0;
+                for (let i = 0; i < size; i++) {
+                    const angle = (-2 * Math.PI * ((bin * i) % size)) / size;
+                    sumRe += inputRe[i] * Math.cos(angle) - inputIm[i] * Math.sin(angle);
+                    sumIm += inputRe[i] * Math.sin(angle) + inputIm[i] * Math.cos(angle);
+                }
+                expect(re[bin]).toBeCloseTo(sumRe, 8);
+                expect(im[bin]).toBeCloseTo(sumIm, 8);
+            });
+        });
+    });
+
     it('finds the bin of a complex exponential', () => {
         const fft = new FFT(64);
         const re = Float64Array.from({ length: 64 }, (_, i) =>

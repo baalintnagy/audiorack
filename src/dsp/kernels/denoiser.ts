@@ -104,6 +104,8 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
     private readonly current = new Float64Array(BINS);
     /** Minima of the previous sub-windows, `SUB_WINDOWS` per bin. */
     private readonly history = new Float64Array(BINS * SUB_WINDOWS);
+    /** Minimum over all of `history` per bin, which changes only when a sub-window completes. */
+    private readonly historyMinimum = new Float64Array(BINS);
     private readonly noise = new Float64Array(BINS);
     /** The noise floor actually used, adaptive or from the profile. */
     private readonly applied = new Float64Array(BINS);
@@ -208,6 +210,7 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
         this.tracked.fill(0);
         this.current.fill(Infinity);
         this.history.fill(Infinity);
+        this.historyMinimum.fill(Infinity);
         this.subWindowFrame = 0;
         this.subWindow = 0;
         this.noise.fill(Infinity);
@@ -297,13 +300,9 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
             if (!this.freeze && !filling) {
                 const tracked = (this.tracked[k] =
                     this.tracked[k] * TRACKING_SMOOTHING + current * (1 - TRACKING_SMOOTHING));
-                let minimum = Math.min(this.current[k], tracked);
+                const minimum = Math.min(this.current[k], tracked);
                 this.current[k] = minimum;
-                const base = k * SUB_WINDOWS;
-                for (let window = 0; window < SUB_WINDOWS; window++) {
-                    minimum = Math.min(minimum, this.history[base + window]);
-                }
-                this.noise[k] = minimum * MINIMUM_BIAS;
+                this.noise[k] = Math.min(minimum, this.historyMinimum[k]) * MINIMUM_BIAS;
             }
             if (this.learning && !filling) {
                 this.learnSum[k] += current;
@@ -337,7 +336,13 @@ export class DenoiserKernel implements Kernel<DenoiserParams> {
             // Replace the oldest sub-window with the one just completed.
             this.subWindowFrame = 0;
             for (let k = 0; k < BINS; k++) {
-                this.history[k * SUB_WINDOWS + this.subWindow] = this.current[k];
+                const base = k * SUB_WINDOWS;
+                this.history[base + this.subWindow] = this.current[k];
+                let minimum = Infinity;
+                for (let window = 0; window < SUB_WINDOWS; window++) {
+                    minimum = Math.min(minimum, this.history[base + window]);
+                }
+                this.historyMinimum[k] = minimum;
             }
             this.current.fill(Infinity);
             this.subWindow = (this.subWindow + 1) % SUB_WINDOWS;

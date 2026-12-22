@@ -183,6 +183,26 @@ describe('denoiser', () => {
         expect(db(pause / rms(hiss.subarray(2.8 * SAMPLE_RATE)))).toBeLessThan(-10);
     });
 
+    it('lowers its noise floor at once and raises it once the old minimum expires', () => {
+        const kernel = kernelFor('denoiser');
+        /** The mean noise floor over the upper bands after `seconds` more of noise. */
+        const floorAfter = (seconds: number, amplitude: number) => {
+            const input = noise(seconds, amplitude, 8);
+            processStereo(input, input, (l, r, frames) => kernel.process(l, r, frames));
+            const floor = (kernel.takeMeters?.() ?? []).slice(
+                DENOISER_FIELDS.noise + 48,
+                DENOISER_FIELDS.gain,
+            );
+            return floor.reduce((total, value) => total + value, 0) / floor.length;
+        };
+        const loud = floorAfter(3, 0.1);
+        // 20 dB quieter noise.
+        expect(floorAfter(0.5, 0.01) - loud).toBeLessThan(-15);
+        // Still within the two seconds the quiet stretch counts for.
+        expect(floorAfter(1.2, 0.1) - loud).toBeLessThan(-15);
+        expect(Math.abs(floorAfter(1.5, 0.1) - loud)).toBeLessThan(3);
+    });
+
     it('passes the removed noise only in listen mode', () => {
         const kernel = kernelFor('denoiser', { reductionDb: 40, listen: true });
         const left = noise(2, 0.01, 6);

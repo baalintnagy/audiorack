@@ -12,7 +12,6 @@
  */
 .parallel-editor.band-split {
     overflow-y: auto;
-    scrollbar-width: thin;
 }
 
 .parallel-editor .band-split-display {
@@ -49,7 +48,6 @@
     /* Room inside the scrolling box for the strips' hover glows, which it would cut off. */
     padding: 4px;
     overflow-x: auto;
-    scrollbar-width: thin;
     container: mixer / size;
 }
 

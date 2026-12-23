@@ -4,6 +4,7 @@
  */
 
 @import './base.css';
+@import './scrollbars.css';
 @import './windows.css';
 @import './header.css';
 @import './capture.css';

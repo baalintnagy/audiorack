@@ -1,0 +1,86 @@
+/*
+ * Scrollbars in the app's accent, and inside a panel in its effect's color. The standard
+ * `scrollbar-color` cannot style hovering, and setting it or `scrollbar-width` on an element turns
+ * these rules off there, so leave both out except to hide a scrollbar.
+ */
+:root {
+    --scrollbar: var(--accent);
+}
+
+.panel {
+    --scrollbar: var(--effect-color);
+}
+
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* A slim bar; its transparent border leaves room for the glow, which a scrollbar would clip. */
+::-webkit-scrollbar-thumb {
+    min-width: 28px;
+    min-height: 28px;
+    border: 3px solid transparent;
+    border-radius: 5px;
+    background: color-mix(in srgb, var(--scrollbar) 50%, transparent) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+    background:
+        linear-gradient(var(--scrollbar), var(--scrollbar)) padding-box,
+        color-mix(in srgb, var(--scrollbar) 28%, transparent) border-box;
+}
+
+/* The arrows at both ends. */
+::-webkit-scrollbar-button:single-button {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background-position: center;
+    background-repeat: no-repeat;
+    color: color-mix(in srgb, var(--scrollbar) 60%, transparent);
+}
+
+::-webkit-scrollbar-button:single-button:hover {
+    background-color: color-mix(in srgb, var(--scrollbar) 28%, transparent);
+    color: var(--scrollbar);
+}
+
+::-webkit-scrollbar-button:single-button:vertical {
+    background-size: 8px 4px;
+}
+
+::-webkit-scrollbar-button:single-button:horizontal {
+    background-size: 4px 8px;
+}
+
+::-webkit-scrollbar-button:single-button:vertical:decrement {
+    background-image: conic-gradient(from 135deg at 50% 0, currentcolor 90deg, transparent 0);
+}
+
+::-webkit-scrollbar-button:single-button:vertical:increment {
+    background-image: conic-gradient(from 315deg at 50% 100%, currentcolor 90deg, transparent 0);
+}
+
+::-webkit-scrollbar-button:single-button:horizontal:decrement {
+    background-image: conic-gradient(from 45deg at 0 50%, currentcolor 90deg, transparent 0);
+}
+
+::-webkit-scrollbar-button:single-button:horizontal:increment {
+    background-image: conic-gradient(from 225deg at 100% 50%, currentcolor 90deg, transparent 0);
+}
+
+/* The web demo in browsers without those parts, such as Firefox. */
+@supports not selector(::-webkit-scrollbar) {
+    * {
+        scrollbar-color: color-mix(in srgb, var(--scrollbar) 60%, transparent) transparent;
+        scrollbar-width: thin;
+    }
+}

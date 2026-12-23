@@ -45,7 +45,6 @@ html.side-panel .header-row {
 html.side-panel .main,
 .main.stacked {
     overflow-y: auto;
-    scrollbar-width: thin;
 }
 
 /* Below the display's own controls, which fill its top edge in a narrow panel. */
@@ -115,7 +114,6 @@ html.side-panel .control-group-body {
     gap: 10px;
     min-height: 0;
     overflow-x: auto;
-    scrollbar-width: thin;
 }
 
 .panel-row .panel {
@@ -130,7 +128,6 @@ html.side-panel .control-group-body {
 
 .panel-row .editor {
     overflow-y: auto;
-    scrollbar-width: thin;
 }
 
 .panel-row .panel.drop-before {

@@ -84,8 +84,6 @@
     background: #12151b;
     overflow-x: auto;
     overflow-y: hidden;
-    scrollbar-width: thin;
-    scrollbar-color: #3a4150 transparent;
 }
 
 .chain-empty {

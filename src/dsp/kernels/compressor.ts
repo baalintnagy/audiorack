@@ -1,17 +1,17 @@
 import type { CompressorParams } from '../../shared/effects';
-import { BUTTERWORTH_Q, Biquad, biquadCoefficients } from '../biquad';
+import { DetectorFilter } from '../detector';
 import { DynamicsCore, autoMakeupDb } from '../dynamics';
 import { Smoother, dbToGain } from '../util';
 import type { Kernel } from './kernel';
 
 export class CompressorKernel implements Kernel<CompressorParams> {
     private readonly core: DynamicsCore;
-    private readonly sidechain = new Biquad();
-    private sidechainEnabled = false;
+    private readonly detector: DetectorFilter;
     private readonly makeup: Smoother;
     private readonly mix: Smoother;
 
-    constructor(private readonly sampleRate: number) {
+    constructor(sampleRate: number) {
+        this.detector = new DetectorFilter(sampleRate);
         this.core = new DynamicsCore(sampleRate);
         this.makeup = new Smoother(1, 20, sampleRate);
         this.mix = new Smoother(1, 20, sampleRate);
@@ -19,10 +19,7 @@ export class CompressorKernel implements Kernel<CompressorParams> {
 
     setParams(p: CompressorParams) {
         this.core.configure(p);
-        this.sidechainEnabled = p.sidechainHpHz > 20.5;
-        this.sidechain.setCoefficients(
-            biquadCoefficients('highpass', p.sidechainHpHz, BUTTERWORTH_Q, 0, this.sampleRate),
-        );
+        this.detector.setParams(p);
         const makeupDb = p.makeupDb + (p.autoMakeup ? autoMakeupDb(p.thresholdDb, p.ratio) : 0);
         this.makeup.set(dbToGain(makeupDb));
         this.mix.set(p.mix / 100);
@@ -32,9 +29,7 @@ export class CompressorKernel implements Kernel<CompressorParams> {
         for (let i = 0; i < frames; i++) {
             const l = left[i];
             const r = right[i];
-            const gain = this.sidechainEnabled
-                ? this.core.gain(this.sidechain.tick(l, 0), this.sidechain.tick(r, 1))
-                : this.core.gain(l, r);
+            const gain = this.core.gain(this.detector.tick(l, 0), this.detector.tick(r, 1));
             const mix = this.mix.next();
             const wet = gain * this.makeup.next() * mix + (1 - mix);
             left[i] = l * wet;
@@ -44,7 +39,7 @@ export class CompressorKernel implements Kernel<CompressorParams> {
 
     reset() {
         this.core.reset();
-        this.sidechain.reset();
+        this.detector.reset();
     }
 
     takeMeters() {

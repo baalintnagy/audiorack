@@ -309,7 +309,10 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                 <ControlGroup title="Timing">
                     <Knob spec={SPECS.attackMs} {...bind('attackMs')} />
                     <Knob spec={SPECS.releaseMs} {...bind('releaseMs')} />
+                </ControlGroup>
+                <ControlGroup title="Detector filter">
                     <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} />
+                    <Knob spec={SPECS.sidechainLpHz} {...bind('sidechainLpHz')} />
                 </ControlGroup>
                 <ControlGroup title="Output">
                     <Knob spec={SPECS.makeupDb} {...bind('makeupDb')} />

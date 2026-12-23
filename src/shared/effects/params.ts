@@ -85,7 +85,10 @@ export interface CompressorParams {
     autoMakeup: boolean;
     mix: number;
     detection: 'peak' | 'rms';
+    /** Low cut on the detector only; off at the bottom of its range. */
     sidechainHpHz: number;
+    /** High cut on the detector only; off at the top of its range. */
+    sidechainLpHz: number;
 }
 
 export interface LimiterParams {
@@ -166,7 +169,10 @@ export interface GateParams {
     releaseMs: number;
     /** The gate closes this far below the threshold, so it does not chatter. */
     hysteresisDb: number;
+    /** Low cut on the detector only; off at the bottom of its range. */
     sidechainHpHz: number;
+    /** High cut on the detector only; off at the top of its range. */
+    sidechainLpHz: number;
 }
 
 /** Boosts or tames the start and the tail of each hit; see the transient kernel. */

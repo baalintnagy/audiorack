@@ -1,5 +1,5 @@
 import type { GateParams } from '../../shared/effects';
-import { BUTTERWORTH_Q, Biquad, biquadCoefficients } from '../biquad';
+import { DetectorFilter } from '../detector';
 import { dbToGain, gainToDb, roundTo, timeCoefficient } from '../util';
 import type { Kernel } from './kernel';
 
@@ -10,13 +10,12 @@ const DETECTOR_RELEASE_MS = 20;
 export const GATE_FIELDS = { reduction: 0, level: 1 };
 
 /**
- * Noise gate: opens when the (optionally high-passed) stereo-linked level reaches the threshold,
+ * Noise gate: opens when the (optionally filtered) stereo-linked level reaches the threshold,
  * stays open for the hold time once it falls below the threshold minus the hysteresis, then
  * fades to the range. Gain moves in the log domain, so attack and release sound even.
  */
 export class GateKernel implements Kernel<GateParams> {
-    private readonly sidechain = new Biquad();
-    private sidechainEnabled = false;
+    private readonly detector: DetectorFilter;
     private readonly detectorRelease: number;
     private attack = 0;
     private release = 0;
@@ -33,14 +32,12 @@ export class GateKernel implements Kernel<GateParams> {
     private peakLevel = 0;
 
     constructor(private readonly sampleRate: number) {
+        this.detector = new DetectorFilter(sampleRate);
         this.detectorRelease = timeCoefficient(DETECTOR_RELEASE_MS, sampleRate);
     }
 
     setParams(p: GateParams) {
-        this.sidechainEnabled = p.sidechainHpHz > 20.5;
-        this.sidechain.setCoefficients(
-            biquadCoefficients('highpass', p.sidechainHpHz, BUTTERWORTH_Q, 0, this.sampleRate),
-        );
+        this.detector.setParams(p);
         this.attack = timeCoefficient(p.attackMs, this.sampleRate);
         this.release = timeCoefficient(p.releaseMs, this.sampleRate);
         this.holdSamples = Math.round((p.holdMs / 1000) * this.sampleRate);
@@ -53,9 +50,10 @@ export class GateKernel implements Kernel<GateParams> {
         for (let i = 0; i < frames; i++) {
             const l = left[i];
             const r = right[i];
-            const level = this.sidechainEnabled
-                ? Math.max(Math.abs(this.sidechain.tick(l, 0)), Math.abs(this.sidechain.tick(r, 1)))
-                : Math.max(Math.abs(l), Math.abs(r));
+            const level = Math.max(
+                Math.abs(this.detector.tick(l, 0)),
+                Math.abs(this.detector.tick(r, 1)),
+            );
             this.envelope =
                 level > this.envelope
                     ? level
@@ -92,7 +90,7 @@ export class GateKernel implements Kernel<GateParams> {
     }
 
     reset() {
-        this.sidechain.reset();
+        this.detector.reset();
         this.envelope = 0;
         this.open = false;
         this.holdLeft = 0;

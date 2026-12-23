@@ -194,9 +194,10 @@
                             Evens out the level: whatever rises above the threshold is turned down
                             by the ratio. The transfer curve shows the setting and the history shows
                             the level and the gain reduction as they happen. Peak or RMS detection,
-                            a sidechain filter that ignores the bass, auto makeup gain and a mix
-                            knob for parallel compression. Drag the node up and down for the
-                            threshold, sideways for the ratio, and its ring for a softer knee.
+                            a detector filter that ignores the bass or follows only the kick, auto
+                            makeup gain and a mix knob for parallel compression. Drag the node up
+                            and down for the threshold, sideways for the ratio, and its ring for a
+                            softer knee.
                         </p>
                     </article>
                     <article class="module" style="--tint: #ff5e7a">
@@ -279,7 +280,7 @@
                         <p>
                             Turns the sound down while it stays below the threshold, to silence hum
                             and hiss between phrases or to tighten drums. Hold and hysteresis keep
-                            it from chattering, and the sidechain filter keeps rumble from opening
+                            it from chattering, and the detector filter keeps rumble from opening
                             it. Its transfer curve shows where it opens and closes, zoomed to fit
                             the settings: drag the node for the threshold and range, its ring for
                             the hysteresis.

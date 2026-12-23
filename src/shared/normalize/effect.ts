@@ -175,6 +175,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         mix: number('mix'),
         detection: choice(['peak', 'rms'] as const, COMPRESSOR.detection),
         sidechainHpHz: number('sidechainHpHz'),
+        sidechainLpHz: number('sidechainLpHz'),
     }),
     limiter: readFields({
         inputDb: number('inputDb'),
@@ -222,6 +223,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         releaseMs: number('gateReleaseMs'),
         hysteresisDb: number('hysteresisDb'),
         sidechainHpHz: number('sidechainHpHz'),
+        sidechainLpHz: number('sidechainLpHz'),
     }),
     filter: readFields({
         mode: choice(FILTER_MODES, 'lowpass'),

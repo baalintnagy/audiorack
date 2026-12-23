@@ -16,12 +16,12 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 
 ★ TWELVE PROCESSORS
 • Equalizer: up to 12 bands (bell, shelves, notch, band pass and 12–48 dB/oct cuts), dragged right on top of a live spectrum, with a ring on each point for its width; right-click a point to hear its band alone.
-• Compressor: soft knee, peak or RMS detection, sidechain high-pass, auto makeup and a parallel mix knob, with a transfer curve and gain-reduction history.
+• Compressor: soft knee, peak or RMS detection, detector low and high cut, auto makeup and a parallel mix knob, with a transfer curve and gain-reduction history.
 • Limiter: a lookahead brickwall that keeps the output under the ceiling you set.
 • Leveler: rides the volume towards a loudness target, so quiet and loud videos end up at the same level, without pumping in pauses. Slow over seconds, or fast like a compressor that also lifts.
 • Multiband compressor: two to four bands on phase-aligned crossovers, each with its own settings, solo, mute and bypass; right-click a band to hear it alone.
 • Saturator: adds warmth, grit or edge in up to four bands, each with its own curve (tube, tape, soft or hard clipping, wavefolding or a rectifier), drive, dynamics, tone, mix and level. Oversampling keeps the added harmonics free of aliasing.
-• Gate: silences hum and hiss between phrases or tightens drums, with hold, hysteresis, a sidechain filter and a transfer curve that shows where it opens and closes.
+• Gate: silences hum and hiss between phrases or tightens drums, with hold, hysteresis, a detector filter and a transfer curve that shows where it opens and closes.
 • Transient Shaper: punches up drums or softens them and lengthens or shortens their tails, at any level, with a focus filter, mix and clipper, and a display that shows a hit before and after.
 • De-esser: softens harsh “s” sounds in speech and vocals, with a listen mode.
 • Denoiser: reduces steady noise such as hiss, hum and fans. Let it follow the noise floor by itself, or play a few seconds of noise alone, press the learn button (●) and it removes exactly that profile. Listen mode lets you hear what it takes out.

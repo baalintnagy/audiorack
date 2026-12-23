@@ -99,6 +99,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             mix: 100,
             detection: 'peak',
             sidechainHpHz: 20,
+            sidechainLpHz: 20000,
         },
         limiter: { inputDb: 0, ceilingDb: -1, releaseMs: 80, lookaheadMs: 3 },
         multiband: {
@@ -127,6 +128,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             releaseMs: 150,
             hysteresisDb: 4,
             sidechainHpHz: 20,
+            sidechainLpHz: 20000,
         },
         transient: {
             attack: SPECS.transientAttack.default,

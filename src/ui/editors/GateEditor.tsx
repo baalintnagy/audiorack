@@ -264,7 +264,10 @@ export function GateEditor({ effect, setParams, color }: EditorProps<'gate'>) {
                 <ControlGroup title="Detection">
                     <Knob spec={SPECS.gateThresholdDb} {...bind('thresholdDb')} size={64} />
                     <Knob spec={SPECS.hysteresisDb} {...bind('hysteresisDb')} />
+                </ControlGroup>
+                <ControlGroup title="Detector filter">
                     <Knob spec={SPECS.sidechainHpHz} {...bind('sidechainHpHz')} />
+                    <Knob spec={SPECS.sidechainLpHz} {...bind('sidechainLpHz')} />
                 </ControlGroup>
                 <ControlGroup title="Envelope">
                     <Knob spec={SPECS.gateAttackMs} {...bind('attackMs')} />
@@ -276,8 +279,8 @@ export function GateEditor({ effect, setParams, color }: EditorProps<'gate'>) {
                 </ControlGroup>
                 <div className="control-note">
                     The gate opens when the level reaches the threshold and closes{' '}
-                    {p.hysteresisDb.toFixed(1)} dB below it, after the hold time. The sidechain
-                    filter keeps rumble from opening it.
+                    {p.hysteresisDb.toFixed(1)} dB below it, after the hold time. The detector
+                    filter sets which frequencies can open it.
                 </div>
             </div>
         </div>

@@ -62,7 +62,7 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
     gate: {
         label: 'Gate',
         short: 'GATE',
-        description: 'Noise gate with hold, hysteresis and sidechain filter',
+        description: 'Noise gate with hold, hysteresis and detector filter',
         color: '#62f08a',
         category: 'processor',
     },

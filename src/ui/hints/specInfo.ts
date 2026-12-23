@@ -22,6 +22,8 @@ export const SPEC_INFO: Record<SpecKey, string> = {
     mix: 'Blends the processed signal with the dry one. Below 100% you get parallel processing: heavy compression or saturation mixed under the original keeps its natural transients and adds density. Many engineers prefer this to processing the whole signal gently.',
     sidechainHpHz:
         'Filters the low end out of what the detector listens to, not out of the audio itself. Without it, a kick drum or bass makes the effect react to everything and pump. Raising it to 100 or 150 Hz lets the effect respond to the rest of the mix.',
+    sidechainLpHz:
+        'Filters the high end out of what the detector listens to, not out of the audio itself. Lowering it to 100 or 150 Hz makes the effect follow the kick and bass while still acting on the whole signal, for pumping in time with the beat.',
     inputDb:
         'Drives the signal into the limiter. Every dB of gain above the ceiling becomes a dB of limiting, so the music gets louder while peaks stay put. Push gently: beyond a few dB of reduction the sound flattens and loses its life.',
     ceilingDb:

@@ -41,7 +41,7 @@ Shape the tone, level and dynamics of the sound, or clean it up.
 | Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                                                                                                  |
 | Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling.                                                                               |
 | Gate         | Noise gate with range, attack, hold, release, hysteresis and a detector low and high cut; a transfer curve, zoomed to fit the settings, shows the hysteresis loop.                                                   |
-| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector focus filter, mix and clipper.                                                                                |
+| Transient    | Raises or softens the attack and the sustain of every hit at any level, with speed, length, a detector low cut, mix and clipper.                                                                                     |
 | De-esser     | Band-pass sidechain detector, split-band or wideband reduction, and a listen mode.                                                                                                                                   |
 | Denoiser     | Spectral noise reduction (STFT) on an adaptive noise floor or a learned noise profile, with listen; ~32 ms latency.                                                                                                  |
 | Utility      | Gain, constant-power pan, stereo width, mute, per-channel polarity and a momentary/short-term loudness bar.                                                                                                          |
@@ -98,11 +98,11 @@ Add space, movement or character.
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Reverb           | Algorithmic room: predelay, early reflections, and an eight-line feedback delay network whose lows, mids and highs decay over their own times; modulation, width, wet low/high cut and freeze. Its decay curve lights up where the tail rings.                                                                                     |
 | Filter Delay     | Three echoes, each with its own time, feedback, pan, level and a band-pass filter that shapes every repeat; ping-pong and tape-like drift, both set per tap.                                                                                                                                                                       |
-| Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a tone control. The voices glow with its output.                                                                                                                                                                                             |
+| Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a high cut. The voices glow with its output.                                                                                                                                                                                                 |
 | Phaser / Flanger | Swept all-pass notches (2–12 stages) or a swept comb filter, with feedback, stereo LFO offset and a live response display.                                                                                                                                                                                                         |
 | Filter           | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff. Its sweep leaves a trail, an LFO scope shows the phase, and the cutoff glows with the sound left there.                                                                                                                                           |
-| Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo spread.                                                                                                                                                                     |
-| Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a tone control after the curve; 1×/2×/4× oversampling.                                                                                                                                                                                                |
+| Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo detune.                                                                                                                                                                     |
+| Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a high cut after the curve; 1×/2×/4× oversampling.                                                                                                                                                                                                    |
 | Vinyl & Tape     | Wow, flutter and the deep bends of a warped record or a stretched tape, each with its own depth and rate, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts (depth and rate) and a head bump on tape. Clicks spark at the needle, dropouts darken the tape head, and a fan shows the stereo width. |
 
 <table>
@@ -344,7 +344,7 @@ loaded from the popup; factory presets and presets without pins clear them.
     - De-esser: sideways for the frequency, down for more range, ring for the threshold.
     - Filter: cutoff and resonance, ring for drive.
     - Transient Shaper (on the shaped hit): the attack node up for more punch (down softens),
-      sideways for the speed, ring for the detector's focus; the sustain node up to lengthen the
+      sideways for the speed, ring for the detector's low cut; the sustain node up to lengthen the
       tail (down shortens), sideways for the length, ring for the mix.
     - Utility (on the sound stage): sideways for the pan, up for a wider image (mono at the
       floor, 200% at the top), ring for the gain (half circles, boost clockwise and cut
@@ -373,7 +373,7 @@ loaded from the popup; factory presets and presets without pins clear them.
     - Leveler: the target and gate lines of the loudness history.
     - Loudness: the target line.
     - Reverb: the predelay line of the envelope.
-    - Distortion: the Low Cut and Tone lines; its curve plot drags the drive, and the wheel
+    - Distortion: the Low Cut and High Cut lines; its curve plot drags the drive, and the wheel
       over it sets the bias.
 
 ## How it works

@@ -19,7 +19,6 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                 <ControlGroup title="Attack">
                     <Knob spec={SPECS.transientAttack} {...bind('attack')} size={64} />
                     <Knob spec={SPECS.transientSpeedMs} {...bind('speedMs')} />
-                    <Knob spec={SPECS.transientFocusHz} {...bind('focusHz')} />
                 </ControlGroup>
                 <ControlGroup title="Sustain">
                     <Knob
@@ -34,6 +33,9 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                         color={SUSTAIN_TINT}
                     />
                 </ControlGroup>
+                <ControlGroup title="Detector filter">
+                    <Knob spec={SPECS.transientFocusHz} {...bind('focusHz')} />
+                </ControlGroup>
                 <ControlGroup title="Output">
                     <Knob spec={SPECS.mix} {...bind('mix')} />
                     <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
@@ -47,8 +49,8 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                 </ControlGroup>
                 <div className="control-note">
                     Attack raises or softens the start of every hit, sustain its tail, at any level.
-                    Speed is how long the start counts as the attack; focus keeps hits below it,
-                    such as the kick, from triggering the attack.
+                    Speed is how long the start counts as the attack; the detector filter keeps
+                    lower hits, such as the kick, from triggering the effect.
                 </div>
             </div>
         </div>

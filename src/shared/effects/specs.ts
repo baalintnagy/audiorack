@@ -47,7 +47,7 @@ export const SPECS = {
         unit: 'Hz',
         scale: 'log',
     },
-    inputDb: { label: 'Gain', min: -12, max: 24, default: 0, unit: 'dB', decimals: 1 },
+    inputDb: { label: 'Input', min: -12, max: 24, default: 0, unit: 'dB', decimals: 1 },
     ceilingDb: { label: 'Ceiling', min: -12, max: 0, default: -1, unit: 'dB', decimals: 1 },
     limiterReleaseMs: {
         label: 'Release',
@@ -204,7 +204,14 @@ export const SPECS = {
         unit: 'ms',
         scale: 'log',
     },
-    transientFocusHz: { label: 'Focus', min: 20, max: 2000, default: 20, unit: 'Hz', scale: 'log' },
+    transientFocusHz: {
+        label: 'Low Cut',
+        min: 20,
+        max: 2000,
+        default: 20,
+        unit: 'Hz',
+        scale: 'log',
+    },
     gateReleaseMs: { label: 'Release', min: 5, max: 2000, default: 150, unit: 'ms', scale: 'log' },
     hysteresisDb: { label: 'Hysteresis', min: 0, max: 12, default: 4, unit: 'dB', decimals: 1 },
     denoiseReductionDb: {
@@ -282,7 +289,7 @@ export const SPECS = {
         scale: 'log',
     },
     feedback: { label: 'Feedback', min: 0, max: 100, default: 40, unit: '%' },
-    bandwidth: { label: 'Width', min: 0.3, max: 8, default: 3, unit: 'oct', decimals: 1 },
+    bandwidth: { label: 'Bandwidth', min: 0.3, max: 8, default: 3, unit: 'oct', decimals: 1 },
     delayModulation: { label: 'Drift', min: 0, max: 100, default: 0, unit: '%' },
     tapDrift: { label: 'Drift', min: 0, max: 200, default: 100, unit: '%' },
     chorusRate: {
@@ -340,10 +347,17 @@ export const SPECS = {
     shiftHz: { label: 'Shift', min: -2000, max: 2000, default: 100, unit: 'Hz', decimals: 1 },
     windowMs: { label: 'Window', min: 10, max: 100, default: 40, unit: 'ms', scale: 'log' },
     pitchFeedback: { label: 'Feedback', min: 0, max: 90, default: 0, unit: '%' },
-    pitchSpread: { label: 'Spread', min: 0, max: 100, default: 0, unit: '%' },
+    pitchSpread: { label: 'Detune', min: 0, max: 100, default: 0, unit: '%' },
     distDriveDb: { label: 'Drive', min: 0, max: 48, default: 18, unit: 'dB', decimals: 1 },
     bias: { label: 'Bias', min: -100, max: 100, default: 0, unit: '%' },
-    distToneHz: { label: 'Tone', min: 500, max: 20000, default: 6000, unit: 'Hz', scale: 'log' },
+    distToneHz: {
+        label: 'High Cut',
+        min: 500,
+        max: 20000,
+        default: 6000,
+        unit: 'Hz',
+        scale: 'log',
+    },
     distLowCutHz: { label: 'Low Cut', min: 20, max: 1000, default: 60, unit: 'Hz', scale: 'log' },
     bits: { label: 'Bits', min: 1, max: 16, default: 8, unit: 'bit', decimals: 1 },
     downsample: {

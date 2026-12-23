@@ -153,7 +153,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     },
     bassboost: {
         overview:
-            'The bass booster adds weight and depth to the low end. It combines a low shelf boost with a harmonic enhancer that makes the bass audible even on small speakers. Tighten removes inaudible rumble that would only waste headroom, and Mono Bass keeps the lows centered and solid.',
+            'The bass booster adds weight and depth to the low end. It combines a low shelf boost with a harmonic enhancer that makes the bass audible even on small speakers. Rumble Cut removes inaudible rumble that would only waste headroom, and Mono Bass keeps the lows centered and solid.',
         display: 'The boost over the spectrum.',
         controls: {
             tighten:
@@ -266,7 +266,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
     },
     distortion: {
         overview:
-            'Distortion drives the signal into hard clipping for overdrive, distortion and fuzz, the sound of rock guitar amps and pedals. Bit crushing degrades the digital resolution for lo-fi grit. Tone controls before and after shape what the distortion emphasizes.',
+            'Distortion drives the signal into hard clipping for overdrive, distortion and fuzz, the sound of rock guitar amps and pedals. Bit crushing degrades the digital resolution for lo-fi grit. A low cut before and a high cut after shape what the distortion emphasizes.',
         display: 'The tone shaping over the input and output spectra.',
         controls: {
             style: 'The kind of distortion. Overdrive is a warm, mid-forward pedal sound; distortion clips firmly with odd harmonics; fuzz clips hard and lopsided for a buzzing tone; crush lowers the bit depth and sample rate for lo-fi grit.',

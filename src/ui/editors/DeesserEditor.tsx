@@ -72,6 +72,8 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                 <ControlGroup title="Detection">
                     <Knob spec={SPECS.deessFrequency} {...bind('frequency')} />
                     <Knob spec={SPECS.deessThresholdDb} {...bind('thresholdDb')} />
+                </ControlGroup>
+                <ControlGroup title="Reduction">
                     <Knob spec={SPECS.rangeDb} {...bind('rangeDb')} />
                     <Knob spec={SPECS.deessReleaseMs} {...bind('releaseMs')} />
                 </ControlGroup>

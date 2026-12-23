@@ -128,7 +128,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                             {...bindToggle('tighten')}
                             title="Remove inaudible rumble below 25 Hz"
                         >
-                            Tighten
+                            Rumble Cut
                         </Toggle>
                         <Toggle
                             info="monoBass"

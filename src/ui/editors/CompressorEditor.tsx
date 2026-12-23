@@ -281,7 +281,7 @@ export function CompressorEditor({ effect, setParams, color }: EditorProps<'comp
                 <ReductionMeter value={reduction} color={color} />
             </div>
             <div className="control-row">
-                <ControlGroup title="Detection">
+                <ControlGroup title="Compression">
                     <Knob spec={SPECS.thresholdDb} {...bind('thresholdDb')} />
                     <Knob spec={SPECS.ratio} {...bind('ratio')} />
                     <Knob spec={SPECS.kneeDb} {...bind('kneeDb')} />

@@ -106,7 +106,7 @@ export const SPEC_INFO: Record<SpecKey, string> = {
     transientReleaseMs:
         'How long each hit is counted as sustain after its attack. Short lengths affect only the near tail; long lengths reach into the room and the decay of notes.',
     transientFocusHz:
-        'Ignores attacks below this frequency, so the shaper reacts only to hits in the range you choose. Raising it keeps a busy bass from triggering the attack, and focuses it on snares or hi-hats.',
+        'Filters the low end out of what the detector listens to, not out of the audio itself, so the shaper ignores low hits. Raising it keeps a kick or busy bass from triggering the attack and the sustain, leaving snares and hi-hats.',
     gateReleaseMs:
         'How fast the gate closes once the hold time is over. Short releases cut the sound off abruptly; long ones let notes fade naturally. Too long and noise stays audible after each sound.',
     hysteresisDb:
@@ -189,12 +189,12 @@ export const SPEC_INFO: Record<SpecKey, string> = {
     pitchFeedback:
         'Feeds the shifted sound back to be shifted again, building cascades of rising or falling pitch. Combined with an octave or fifth, it produces shimmering, ethereal textures.',
     pitchSpread:
-        'Shifts left and right in opposite directions by a small amount, for a wide, detuned stereo image. It turns a mono sound into a broad chorus-like texture.',
+        'Shifts left and right by different amounts, for a wide stereo image. When transposing, it detunes them by up to 25 cents either way, like a chorus; in frequency mode, it turns the shift of the right channel around until it mirrors the left.',
     distDriveDb:
         'How hard the signal is driven into distortion. Low drive gives a warm overdrive; high drive a saturated distortion or fuzz with long sustain. Use the output level to keep the volume under control.',
     bias: 'Shifts the signal off center before it is distorted, making the clipping asymmetrical. This adds even harmonics, a warmer and more tube-like sound, and at extremes a sputtering, gated fuzz.',
     distToneHz:
-        'A low-pass filter after the distortion. Distortion adds many high harmonics, which can sound fizzy; lowering the tone tames them for a smoother, darker sound.',
+        'A low-pass filter after the distortion. Distortion adds many high harmonics, which can sound fizzy; lowering the cut tames them for a smoother, darker sound.',
     distLowCutHz:
         'A high-pass filter before the distortion. Cutting lows first keeps the distortion tight and clear; letting them through gives a big but muddier sound.',
     bits: 'Reduces the bit depth, the number of steps that describe each sample. Fewer bits add a gritty, noisy, lo-fi character, like early samplers and game consoles.',

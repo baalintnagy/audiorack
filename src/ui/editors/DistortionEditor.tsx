@@ -61,7 +61,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
         };
     }, []);
 
-    // The filters: a line for the low cut before the curve, one for the tone after it.
+    // The filters: a line for the low cut before the curve, one for the high cut after it.
     const { handlers: filterPointer, hot: filterHot } = useCanvasDrag((point) => {
         const lines = [
             { id: 'lowCut', spec: SPECS.distLowCutHz, value: p.lowCutHz, key: 'lowCutHz' },
@@ -114,7 +114,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
             (
                 [
                     ['lowCut', p.lowCutHz, 'Low Cut'],
-                    ['tone', p.toneHz, 'Tone'],
+                    ['tone', p.toneHz, 'High Cut'],
                 ] as const
             ).forEach(([id, frequency, label]) => {
                 const x = frequencyToX(frequency, width);

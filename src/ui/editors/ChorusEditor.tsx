@@ -203,7 +203,7 @@ export function ChorusEditor({ effect, setParams, color }: EditorProps<'chorus'>
                     <Knob spec={SPECS.signedFeedback} {...bind('feedback')} />
                 </ControlGroup>
                 <ControlGroup title="Output">
-                    <Knob spec={SPECS.wetHighCut} label="Tone" {...bind('highCutHz')} />
+                    <Knob spec={SPECS.wetHighCut} {...bind('highCutHz')} />
                     <Knob spec={SPECS.blendMix} {...bind('mix')} />
                 </ControlGroup>
             </div>

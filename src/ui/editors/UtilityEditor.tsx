@@ -13,9 +13,19 @@ import { useCanvas } from '../useCanvas';
 import { bindParams, type EditorProps } from './types';
 import { readingsOf, signalOf, SILENT_LEVELS } from '../telemetry';
 
+/** The stage's share of the room it has; the halo of widths above 100% grows into the rest. */
+const STAGE_SHARE = 0.7;
+
 /** Where the sound stage sits in a canvas of the given size. */
 function stage(w: number, height: number) {
-    return { cx: w / 2, cy: height - 16, radius: Math.min(w / 2 - 20, height - 32) };
+    const room = Math.min(w / 2 - 20, height - 32);
+    return { cx: w / 2, cy: height - 16, radius: room * STAGE_SHARE };
+}
+
+/** The radius of the image's edge: the stage's own up to 100% width, and the halo's above. */
+function edgeRadius(width: number, radius: number) {
+    const extra = Math.max(0, width - 100) / (SPECS.width.max - 100);
+    return radius * (1 + extra * (1 / STAGE_SHARE - 1));
 }
 
 /** The arc covered by the image: its center and edges as canvas angles (-π is left). */
@@ -30,7 +40,7 @@ function arc(width: number, pan: number) {
     };
 }
 
-/** Half the width of the stage at a height: how far a guide across it reaches the outer arc. */
+/** Half the width of the stage at a height: how far a guide across it reaches an arc. */
 function reachAt(y: number, cy: number, radius: number) {
     return Math.sqrt(Math.max(0, radius * radius - (cy - y) ** 2));
 }
@@ -45,8 +55,8 @@ interface StageSettings {
 /**
  * The node on the sound stage: across it for the pan, from hard left to hard right, and up from
  * its floor for the width, from mono at the floor to the widest setting at the top of the stage.
- * Its ring sets the gain; its guides run across the stage (up to its outer arc) for the width and
- * down to the floor for the pan.
+ * Its ring sets the gain; its guides run across the stage (up to its outer arc, or the halo around
+ * it) for the width and down to the floor for the pan.
  */
 function stageNode(
     settings: StageSettings,
@@ -57,7 +67,7 @@ function stageNode(
     const { pan, gainDb, width } = settings;
     const { cx, cy, radius } = stage(w, height);
     const y = cy - toNormalized(SPECS.width, width) * radius;
-    const reach = reachAt(y, cy, radius);
+    const reach = reachAt(y, cy, edgeRadius(width, radius));
     return {
         x: cx + (pan / 100) * radius,
         y,
@@ -127,8 +137,11 @@ function StereoField({
             });
             ctx.fillStyle = css('--grid-label');
             ctx.font = uiFont(11);
-            ctx.fillText('L', cx - radius - 12, cy);
-            ctx.fillText('R', cx + radius + 5, cy);
+            // Below the floor, clear of the halo.
+            ctx.textAlign = 'center';
+            ctx.fillText('L', cx - radius, cy + 13);
+            ctx.fillText('R', cx + radius, cy + 13);
+            ctx.textAlign = 'start';
             if (mute) {
                 ctx.fillStyle = css('--text-dim');
                 ctx.textAlign = 'center';
@@ -139,8 +152,13 @@ function StereoField({
             }
             const { from, to } = arc(width, pan);
             if (width > 100) {
+                const edge = edgeRadius(width, radius);
+                // The whole arc, faintly: panned, the halo covers only a part of it.
                 ctx.beginPath();
-                ctx.arc(cx, cy, radius * (1 + (width - 100) / 1000), from, to);
+                ctx.arc(cx, cy, edge, Math.PI, 0);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx, cy, edge, from, to);
                 ctx.strokeStyle = withAlpha(color, (width - 100) / 150);
                 ctx.lineWidth = 6;
                 ctx.stroke();

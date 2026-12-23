@@ -43,10 +43,10 @@ const SITE = { width: 800, height: 600, dressed: false };
 const ROOMY = { width: 1067, height: 800, scale: 0.75 };
 const SITE_SHOTS = [
     { file: 'equalizer.jpg', slot: 'EQ', settle: 4000 },
-    { file: 'compressor.jpg', slot: 'COMP', settle: 11000 },
+    { file: 'compressor.jpg', slot: 'COMP', settle: 11000, ...ROOMY },
     { file: 'limiter.jpg', slot: 'LIM', settle: 6000 },
     { file: 'multiband.jpg', slot: 'MB', settle: 5000 },
-    { file: 'gate.jpg', slot: 'GATE', enable: true, settle: 8000 },
+    { file: 'gate.jpg', slot: 'GATE', enable: true, settle: 8000, ...ROOMY },
     { file: 'filter.jpg', slot: 'FLT', enable: true, settle: 6000 },
     { file: 'deesser.jpg', slot: 'DS', enable: true, settle: 6000 },
     { file: 'utility.jpg', slot: 'UTIL', settle: 5000 },
@@ -57,7 +57,7 @@ const SITE_SHOTS = [
     { file: 'stereo.jpg', slot: 'IMAGE', settle: 5000 },
     { file: 'loudness.jpg', slot: 'LUFS', settle: 35000 },
     { file: 'denoiser.jpg', slot: 'DN', enable: true, noisy: true, settle: 8000 },
-].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }));
+].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...SITE, ...shot }));
 
 // The site rack is full, so newer modules are pictured from a small rack of their own. The
 // leveler needs a while of the demo to show how it rides the level.
@@ -77,7 +77,7 @@ const EFFECTS_SHOTS = [
     { file: 'chorus.jpg', slot: 'CHO', settle: 5000 },
     { file: 'phaser.jpg', slot: 'PHAS', settle: 5000 },
     { file: 'pitch-shifter.jpg', slot: 'PITCH', settle: 5000 },
-    { file: 'distortion.jpg', slot: 'DIST', settle: 5000 },
+    { file: 'distortion.jpg', slot: 'DIST', settle: 5000, ...ROOMY },
     { file: 'vinyl-tape.jpg', slot: 'LOFI', settle: 6000, ...ROOMY },
 ].map(({ file, ...shot }) => ({
     path: join(SITE_IMAGE_DIR, file),

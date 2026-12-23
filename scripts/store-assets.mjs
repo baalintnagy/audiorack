@@ -87,11 +87,11 @@ const EFFECTS_SHOTS = [
 }));
 
 // A band split, from a small rack of its own: a compressor on the lows, the mids dry and a
-// reverb on the highs.
+// reverb on the highs. The page is wide enough for the whole mixer and the note after it.
 const BAND_SPLIT_RACK = readFileSync(join(ROOT, 'site', 'bandsplit-rack.json'), 'utf8');
-const BAND_SPLIT_SHOTS = [{ file: 'band-split.jpg', slot: 'SPLIT', settle: 6000 }].map(
-    ({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }),
-);
+const BAND_SPLIT_SHOTS = [
+    { file: 'band-split.jpg', slot: 'SPLIT', settle: 6000, width: 1120, height: 840, scale: 5 / 7 },
+].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...SITE, ...shot }));
 
 // Renders the demo track with white hiss and a 50 Hz hum into a WAV file and loads it with
 // the audio file button. Runs in the page, where Vite serves the module that renders the track.

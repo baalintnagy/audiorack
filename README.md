@@ -234,18 +234,19 @@ total and up to four groups.
 
 ### Band split
 
-![A band split: a compressor on the lows, the mids dry and a reverb on the highs](site/images/band-split.jpg)
+![A band split: the lows compressed and in mono, the mids dry, the highs widened with reverb](site/images/band-split.jpg)
 
 Add **Band Split** from the **+** menu for a parallel group whose branches each receive one
 frequency band of the input instead of all of it: two to six bands, low to high, each with its own
 serial chain, summed back afterwards. Any parallel group of up to six branches can switch between
-**Same input** and **Frequency bands**. The crossovers are 4th-order Linkwitz-Riley filters with
+**Same input** and **Bands**. The crossovers are 4th-order Linkwitz-Riley filters with
 all-pass compensation, so with empty branches at 0 dB the sum is the input with a flat response.
 Above the mixer, a band display shows the group's input and output spectra with draggable
 crossovers; each band glows with its level, and its node sets the branch's level (up), pan
-(across) and width (wheel). Right-click a band to hear it alone, and again to hear them all.
-Adding a band splits the widest one; removing one hands its range to a
-neighbour. Empty lanes in the chain show their frequency range.
+(across) and width (wheel). Right-click a band to hear it alone, and again to hear them all. The
+mixer below has a strip per band with the same controls as a parallel branch: fader, meter, pan,
+width, mute, solo and polarity. Adding a band splits the widest one; removing one hands its range
+to a neighbour. Empty lanes in the chain show their frequency range.
 
 ### Per-tab racks
 

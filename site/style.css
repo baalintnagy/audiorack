@@ -273,6 +273,12 @@ h1 {
     margin: 0;
 }
 
+/* Several pictures of one feature, one below the other. */
+.feature-shots {
+    display: grid;
+    gap: 32px;
+}
+
 .hero-shot img,
 .feature-shot img,
 .module img {
@@ -343,6 +349,10 @@ h2 {
     margin: 0;
     color: var(--text-dim);
     font-size: 15px;
+}
+
+.card p + p {
+    margin-top: 10px;
 }
 
 .feature {

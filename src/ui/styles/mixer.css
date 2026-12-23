@@ -5,8 +5,16 @@
     padding: 8px;
 }
 
-/* A band split shares its height between the band display and the mixer. */
-/* The mixer keeps the room its faders need; the display takes what is left. */
+/*
+ * A band split shares its height between the band display and the mixer. The mixer stays as tall
+ * as in the side panel, for the same narrow, upright strips, so in a short window the editor
+ * scrolls.
+ */
+.parallel-editor.band-split {
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+
 .parallel-editor .band-split-display {
     flex: 1 1 0;
     min-height: 90px;
@@ -15,7 +23,7 @@
 
 .parallel-editor.band-split .mixer {
     flex: 1.4 1 0;
-    min-height: 190px;
+    min-height: 360px;
 }
 
 /*
@@ -32,7 +40,7 @@
     height: 360px;
 }
 
-/* The mixer strips keep their width and scroll sideways, with the note after them. */
+/* The mixer strips keep their width and scroll sideways, with the branch input switch after them. */
 .mixer {
     display: flex;
     gap: 8px;
@@ -71,8 +79,8 @@
 }
 
 /*
- * A short mixer, such as a band split's under its display in a small window, puts each strip's
- * knobs and buttons beside its fader, so the fader keeps a usable length.
+ * A short mixer, such as a parallel group's in a small window, puts each strip's knobs and
+ * buttons beside its fader, so the fader keeps a usable length.
  */
 @container mixer (max-height: 299px) {
     .strip:not(.sum) {
@@ -221,7 +229,11 @@
     border-color: var(--accent);
 }
 
-/* Beside the strips: the branch input switch at the top, the note at the bottom. */
+/*
+ * Beside the strips: the branch input switch at the top, a parallel group's note at the bottom. It
+ * takes the room left over, down to the switch's width, so the mixer scrolls only when the strips
+ * and the switch do not fit.
+ */
 .parallel-side {
     display: flex;
     flex-direction: column;
@@ -229,8 +241,9 @@
     /* The branch input switch keeps its own width rather than stretching across. */
     align-items: flex-start;
     gap: 8px;
-    flex: none;
-    width: 220px;
+    flex: 1 1 0;
+    min-width: min-content;
+    max-width: 220px;
     padding: 0 4px;
 }
 

@@ -73,7 +73,7 @@ export function AddMenu({
     variant: 'header' | 'lane';
 }) {
     // Branches scroll with the chain, so the menu is positioned against the viewport.
-    const [position, setPosition] = useState<{ left: number; top: number }>();
+    const [position, setPosition] = useState<{ left: number; top: number; maxHeight: string }>();
     const ref = useRef<HTMLDivElement>(null);
     const open = position !== undefined;
     const setOpen = (value: boolean) => {
@@ -83,6 +83,8 @@ export function AddMenu({
                 ? {
                       left: Math.min(rect.left, window.innerWidth - MENU_WIDTH),
                       top: rect.bottom + 6,
+                      // Down to the bottom of the window, wherever the button stands.
+                      maxHeight: `calc(100vh - ${rect.bottom + 16}px)`,
                   }
                 : undefined,
         );

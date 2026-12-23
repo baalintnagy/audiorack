@@ -110,11 +110,14 @@ export function ParallelEditor({
                             color={itemColor(group)}
                         />
                     </div>
-                    <p className="control-note">
-                        {split
-                            ? 'Each branch receives one frequency band, low to high, and the outputs are summed. The crossovers keep the bands in phase, so empty branches at 0 dB give back the input unchanged. Drag effects into the branches in the chain above.'
-                            : 'Every branch receives the same input and the outputs are summed. An empty branch carries the dry signal, so a compressor next to it gives parallel compression. Drag effects into the branches in the chain above; branches are delay-compensated for effects with lookahead.'}
-                    </p>
+                    {!split && (
+                        <p className="control-note">
+                            Every branch receives the same input and the outputs are summed. An
+                            empty branch carries the dry signal, so a compressor next to it gives
+                            parallel compression. Drag effects into the branches in the chain above;
+                            branches are delay-compensated for effects with lookahead.
+                        </p>
+                    )}
                 </div>
             </div>
         </div>

@@ -87,7 +87,7 @@ const EFFECTS_SHOTS = [
 }));
 
 // A band split, from a small rack of its own: a compressor on the lows, the mids dry and a
-// reverb on the highs. The page is wide enough for the whole mixer and the note after it.
+// reverb on the highs. The page is wide enough for the whole mixer.
 const BAND_SPLIT_RACK = readFileSync(join(ROOT, 'site', 'bandsplit-rack.json'), 'utf8');
 const BAND_SPLIT_SHOTS = [
     { file: 'band-split.jpg', slot: 'SPLIT', settle: 6000, width: 1120, height: 840, scale: 5 / 7 },

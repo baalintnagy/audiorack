@@ -90,14 +90,15 @@
     box-shadow: var(--shadow);
 }
 
+/* As tall as the window allows below the header, so it scrolls only when it has to. */
 .preset-list {
     top: 36px;
     left: 0;
+    max-height: calc(100vh - 98px);
 }
 
 .add-menu-list {
     position: fixed;
-    max-height: min(600px, calc(100vh - 70px));
 }
 
 .menu-heading {

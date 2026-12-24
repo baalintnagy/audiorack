@@ -268,11 +268,6 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                     </Stack>
                     <Knob spec={SPECS.persistence} {...bind('persistence')} />
                 </ControlGroup>
-                <div className="control-note">
-                    Scope: vertical traces are mono content, horizontal ones are side content. By
-                    frequency: each band's dot marks where it is panned, and its bar is as wide as
-                    its stereo content; red cancels when summed to mono.
-                </div>
             </div>
         </div>
     );

@@ -38,10 +38,6 @@ export function LimiterEditor({ effect, setParams, color }: EditorProps<'limiter
                     <Knob spec={SPECS.limiterReleaseMs} {...bind('releaseMs')} />
                     <Knob spec={SPECS.lookaheadMs} {...bind('lookaheadMs')} />
                 </ControlGroup>
-                <div className="control-note">
-                    Lookahead delays the audio by {p.lookaheadMs.toFixed(1)} ms so peaks are caught
-                    before they pass. The output never exceeds the ceiling.
-                </div>
             </div>
         </div>
     );

@@ -204,22 +204,39 @@
     flex: 1;
 }
 
-/* An effect's output fader and meter, beside its editor and as tall. */
+/* An effect's output fader and meter, beside its editor; `useFirstRowHeight` sets its height. */
 .strip.output-strip {
-    width: 92px;
+    align-self: flex-start;
+    width: 64px;
     margin: 8px 8px 8px 0;
-    padding-inline: 6px;
-}
-
-/* Wrapped controls can make a stacked panel far taller than a fader needs. */
-.main.stacked .output-strip {
-    max-height: 360px;
-}
-
-/* Leaves a narrow panel's width to the display. */
-html.side-panel .output-strip {
-    width: 80px;
     padding-inline: 2px;
+}
+
+.output-strip .strip-fader {
+    gap: 7px;
+}
+
+.output-strip .fader {
+    width: 27px;
+}
+
+/* The value runs on under the meter, across the strip. */
+.output-strip .fader > :is(.knob-readout, .knob-input) {
+    align-self: flex-start;
+    width: 58px;
+    text-align: center;
+}
+
+.output-strip .fader-cap {
+    width: 20px;
+}
+
+.output-strip .level-meter {
+    width: 24px;
+}
+
+.output-strip .level-meter .meter-canvas {
+    width: 20px;
 }
 
 .strip-add {

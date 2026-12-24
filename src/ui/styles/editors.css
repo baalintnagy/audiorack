@@ -285,8 +285,8 @@
     gap: 6px;
     flex: none;
     padding: 8px;
-    overflow-x: auto;
-    scrollbar-width: none;
+    /* Groups that do not fit scroll sideways, under a scrollbar, while the display stays put. */
+    overflow: auto hidden;
 }
 
 .control-group {

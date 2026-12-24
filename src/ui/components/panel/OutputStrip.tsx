@@ -9,6 +9,7 @@ import { signalOf, SILENT_LEVELS } from '../../telemetry';
 import { useControlColor } from '../effectColor';
 import { Fader } from '../Fader';
 import { LevelMeter } from '../meters/LevelMeter';
+import { useFirstRowHeight } from './useFirstRowHeight';
 
 /** The levels marked beside the fader, in dB. */
 const OUTPUT_MARKS = [24, 12, 6, 0, -6, -12, -24, -48];
@@ -30,7 +31,7 @@ function outputLevel(effect: Effect): { spec: NumberSpec; value: number; marks: 
 
 /**
  * The output fader of an effect with a meter of what comes out of it, at the right of its panel,
- * like a channel of the band split's mixer. Analyzers pass the sound through and have none.
+ * like a channel of the band split's mixer, as tall as the display and first row of controls. Analyzers pass the sound through and have none.
  */
 export function OutputStrip({
     effect,
@@ -40,12 +41,13 @@ export function OutputStrip({
     setParams: (patch: Partial<EffectParamsMap[Effect['type']]>) => void;
 }) {
     const color = useControlColor();
+    const { ref, height } = useFirstRowHeight<HTMLDivElement>();
     if (EFFECT_INFO[effect.type].category === 'analyzer') {
         return null;
     }
     const { spec, value, marks } = outputLevel(effect);
     return (
-        <div className="strip output-strip" style={{ '--strip-color': color }}>
+        <div ref={ref} className="strip output-strip" style={{ '--strip-color': color, height }}>
             <div className="strip-head">
                 <strong>OUT</strong>
             </div>

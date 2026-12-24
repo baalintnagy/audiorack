@@ -55,7 +55,7 @@ html.side-panel .idle-hint {
     text-align: center;
 }
 
-/* Controls wrap too: a row scrolled sideways without a scrollbar would hide them. */
+/* Controls wrap too: the panel is too narrow to scroll them sideways, but scrolls down anyway. */
 html.side-panel .control-row,
 html.side-panel .control-group-body {
     flex-wrap: wrap;

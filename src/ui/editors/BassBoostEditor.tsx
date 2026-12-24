@@ -139,9 +139,6 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                         </Toggle>
                     </Stack>
                 </ControlGroup>
-                <ControlGroup title="Output">
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
-                </ControlGroup>
             </div>
         </div>
     );

@@ -1,18 +1,14 @@
 import type { EqParams } from '../../shared/effects';
 import { BiquadCascade } from '../biquad';
 import { eqBandCoefficients, eqListenCoefficients } from '../eq';
-import { Smoother, dbToGain } from '../util';
 import type { Kernel } from './kernel';
 
 export class EqKernel implements Kernel<EqParams> {
     private filters = new Map<string, BiquadCascade>();
     /** Passes only the band being listened to, in place of the bands; set while listening. */
     private listen: { id: string; filter: BiquadCascade } | undefined;
-    private readonly output: Smoother;
 
-    constructor(private readonly sampleRate: number) {
-        this.output = new Smoother(1, 20, sampleRate);
-    }
+    constructor(private readonly sampleRate: number) {}
 
     setParams(params: EqParams) {
         const next = new Map<string, BiquadCascade>();
@@ -31,7 +27,6 @@ export class EqKernel implements Kernel<EqParams> {
         } else {
             this.listen = undefined;
         }
-        this.output.set(dbToGain(params.outputDb));
     }
 
     process(left: Float32Array, right: Float32Array, frames: number) {
@@ -43,11 +38,6 @@ export class EqKernel implements Kernel<EqParams> {
                 filter.process(left, frames, 0);
                 filter.process(right, frames, 1);
             });
-        }
-        for (let i = 0; i < frames; i++) {
-            const gain = this.output.next();
-            left[i] *= gain;
-            right[i] *= gain;
         }
     }
 

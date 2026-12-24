@@ -18,11 +18,8 @@ export class MultibandKernel implements Kernel<MultibandParams> {
     private bandsLeft: Float32Array[] = [];
     private bandsRight: Float32Array[] = [];
     private states: BandState[] = [];
-    private readonly output: Smoother;
 
-    constructor(private readonly sampleRate: number) {
-        this.output = new Smoother(1, 20, sampleRate);
-    }
+    constructor(private readonly sampleRate: number) {}
 
     setParams(p: MultibandParams) {
         this.splitter.setCrossovers(p.crossovers, this.sampleRate);
@@ -49,7 +46,6 @@ export class MultibandKernel implements Kernel<MultibandParams> {
             state.makeup.set(band.bypass ? 1 : dbToGain(band.makeupDb));
             state.level.set(band.mute || (soloed && !band.solo) ? 0 : 1);
         });
-        this.output.set(dbToGain(p.outputDb));
     }
 
     process(left: Float32Array, right: Float32Array, frames: number) {
@@ -82,9 +78,8 @@ export class MultibandKernel implements Kernel<MultibandParams> {
                 l += bandL;
                 r += bandR;
             }
-            const output = this.output.next();
-            left[i] = l * output;
-            right[i] = r * output;
+            left[i] = l;
+            right[i] = r;
         }
     }
 

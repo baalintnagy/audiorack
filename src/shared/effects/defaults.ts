@@ -100,8 +100,9 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             detection: 'peak',
             sidechainHpHz: 20,
             sidechainLpHz: 20000,
+            outputDb: 0,
         },
-        limiter: { inputDb: 0, ceilingDb: -1, releaseMs: 80, lookaheadMs: 3 },
+        limiter: { inputDb: 0, ceilingDb: -1, releaseMs: 80, lookaheadMs: 3, outputDb: 0 },
         multiband: {
             crossovers: [150, 1500, 6000],
             bands: [
@@ -129,6 +130,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             hysteresisDb: 4,
             sidechainHpHz: 20,
             sidechainLpHz: 20000,
+            outputDb: 0,
         },
         transient: {
             attack: SPECS.transientAttack.default,
@@ -150,6 +152,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             lfoDepth: 0,
             lfoShape: 'sine',
             mix: 100,
+            outputDb: 0,
         },
         deesser: {
             frequency: 6500,
@@ -158,6 +161,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             releaseMs: 60,
             mode: 'split',
             listen: false,
+            outputDb: 0,
         },
         denoiser: {
             reductionDb: 12,
@@ -168,6 +172,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             listen: false,
             learning: false,
             profile: [],
+            outputDb: 0,
         },
         leveler: {
             targetLufs: -18,
@@ -177,6 +182,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             maxBoostDb: 12,
             maxCutDb: 12,
             gateLufs: -50,
+            outputDb: 0,
         },
         utility: {
             gainDb: 0,
@@ -227,6 +233,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             highCutHz: 12000,
             freeze: false,
             mix: 30,
+            outputDb: 0,
         },
         delay: {
             taps: [
@@ -236,6 +243,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             ],
             modulation: 0,
             mix: 30,
+            outputDb: 0,
         },
         chorus: {
             voices: 2,
@@ -246,6 +254,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             spread: 80,
             highCutHz: 12000,
             mix: 50,
+            outputDb: 0,
         },
         phaser: {
             mode: 'phaser',
@@ -258,6 +267,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             delayMs: 1.5,
             lfoShape: 'sine',
             mix: 50,
+            outputDb: 0,
         },
         stereoizer: {
             mode: 'diffuse',
@@ -269,6 +279,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             motionRate: 0.15,
             lowCutHz: 150,
             highCutHz: 12000,
+            outputDb: 0,
         },
         pitch: {
             mode: 'pitch',
@@ -279,6 +290,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             feedback: 0,
             spread: 0,
             mix: 50,
+            outputDb: 0,
         },
         distortion: {
             style: 'overdrive',
@@ -307,6 +319,7 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             age: 30,
             width: 100,
             mix: 100,
+            outputDb: 0,
         },
     };
     return defaults[type];

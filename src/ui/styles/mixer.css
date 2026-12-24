@@ -204,6 +204,24 @@
     flex: 1;
 }
 
+/* An effect's output fader and meter, beside its editor and as tall. */
+.strip.output-strip {
+    width: 92px;
+    margin: 8px 8px 8px 0;
+    padding-inline: 6px;
+}
+
+/* Wrapped controls can make a stacked panel far taller than a fader needs. */
+.main.stacked .output-strip {
+    max-height: 360px;
+}
+
+/* Leaves a narrow panel's width to the display. */
+html.side-panel .output-strip {
+    width: 80px;
+    padding-inline: 2px;
+}
+
 .strip-add {
     display: flex;
     flex-direction: column;

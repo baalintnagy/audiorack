@@ -6,7 +6,7 @@ import {
     type BiquadCoefficients,
 } from '../biquad';
 import { LinkwitzRiley } from '../crossover';
-import { Smoother, dbToGain, ensureCapacity, roundTo } from '../util';
+import { Smoother, ensureCapacity, roundTo } from '../util';
 import type { Kernel } from './kernel';
 
 const HARMONIC_DRIVE = 5;
@@ -36,7 +36,6 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
     private readonly crossover = new LinkwitzRiley();
     private monoBass = false;
     private readonly harmonics: Smoother;
-    private readonly output: Smoother;
     private lowLeft = new Float32Array(128);
     private lowRight = new Float32Array(128);
     /** The loudest harmonic sample mixed in since the meters were last taken. */
@@ -44,7 +43,6 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
 
     constructor(private readonly sampleRate: number) {
         this.harmonics = new Smoother(0, 20, sampleRate);
-        this.output = new Smoother(1, 20, sampleRate);
     }
 
     setParams(p: BassBoostParams) {
@@ -60,7 +58,6 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
         this.crossover.setFrequency(Math.min(p.frequency * 1.5, 250), sr);
         this.monoBass = p.monoBass;
         this.harmonics.set((p.harmonics / 100) * 0.6);
-        this.output.set(dbToGain(p.outputDb));
     }
 
     process(left: Float32Array, right: Float32Array, frames: number) {
@@ -83,13 +80,12 @@ export class BassBoostKernel implements Kernel<BassBoostParams> {
             const shaped = Math.tanh(HARMONIC_DRIVE * (low + 0.3 * low * Math.abs(low)));
             const harmonic = this.harmonicOutput.tick(shaped / HARMONIC_DRIVE, 0) * 3;
             const added = harmonic * this.harmonics.next();
-            const output = this.output.next();
             const level = Math.abs(added);
             if (level > this.peakHarmonics) {
                 this.peakHarmonics = level;
             }
-            left[i] = (this.shelf.tick(l, 0) + added) * output;
-            right[i] = (this.shelf.tick(r, 1) + added) * output;
+            left[i] = this.shelf.tick(l, 0) + added;
+            right[i] = this.shelf.tick(r, 1) + added;
         }
     }
 

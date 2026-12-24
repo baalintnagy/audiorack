@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { RackProcessor } from '../src/dsp/rack';
-import { createEffect, defaultRack, type Effect, type EffectType } from '../src/shared/effects';
+import {
+    EFFECT_INFO,
+    EFFECT_TYPES,
+    createEffect,
+    defaultRack,
+    type Effect,
+    type EffectType,
+} from '../src/shared/effects';
+import { normalizeRack } from '../src/shared/normalize';
 import { SAMPLE_RATE, processStereo, sine } from './helpers';
 
 /** Frames per second the engine sends meters at. */
@@ -49,6 +57,33 @@ describe("effects' own signals", () => {
         const at = (outputDb: number) =>
             play({ ...defaultRack(), outputDb, chain: [effect] }).signals[effect.id].output.peak[0];
         expect(at(-12)).toBeCloseTo(at(12), 4);
+    });
+
+    it('are set in level by the output fader, for every effect but the analyzers', () => {
+        // What comes out of `type` with its fader at `level`, once the fader has settled.
+        const outputAt = (type: EffectType, level: number) => {
+            const key = type === 'utility' ? 'gainDb' : 'outputDb';
+            const rack = normalizeRack({
+                ...defaultRack(),
+                chain: [{ type, params: { [key]: level } }],
+            });
+            return play(rack).signals[rack.chain[0].id].output.rms[0];
+        };
+        EFFECT_TYPES.filter((type) => EFFECT_INFO[type].category !== 'analyzer')
+            // Noise, clicks and dropouts come at random.
+            .filter((type) => type !== 'vinyl')
+            .forEach((type) => {
+                const lowered = 20 * Math.log10(outputAt(type, -12) / outputAt(type, 0));
+                expect(lowered, type).toBeCloseTo(-12, 1);
+            });
+    });
+
+    it('takes the dry part of a mix along with the output fader', () => {
+        const distortion = createEffect('distortion');
+        distortion.params.mix = 0;
+        distortion.params.outputDb = -48;
+        const { output } = play({ ...defaultRack(), chain: [distortion] }).signals[distortion.id];
+        expect(output.peak[0]).toBeLessThan(0.01);
     });
 
     it('include the spectra that the display of the effect draws', () => {

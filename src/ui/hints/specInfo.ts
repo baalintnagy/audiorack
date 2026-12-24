@@ -9,7 +9,10 @@ export const SPEC_INFO: Record<SpecKey, string> = {
         'The center of the selected band, from the deep bass at 20 Hz to the top of hearing at 20 kHz. Sweep it with some gain to find where a sound lives: boom sits low, honk in the middle, hiss and air at the top. Once found, boost or cut it there.',
     gainDb: 'How much the selected band raises or lowers its frequencies. Small cuts of a few dB usually sound more natural than big boosts. Cut what bothers you first, then boost what is missing.',
     q: 'How wide the selected band is. A low Q touches a broad, gentle region, good for tonal shaping; a high Q is a narrow notch, good for removing a single ringing tone or hum.',
-    outputDb: 'Sets the output level after the effect.',
+    outputDb:
+        'The level of what comes out of the effect, beside a meter of it. Match it to the level without the effect, by bypassing it now and then, to judge the sound rather than the loudness.',
+    satLevelDb:
+        'The level of the selected band after its saturation, to balance it against the others.',
     thresholdDb:
         'The level above which the compressor starts to turn the signal down. The lower it is, the more of the audio gets compressed. Watch the gain reduction meter: a few dB on peaks evens things out, a lot squashes them.',
     ratio: 'How strongly the signal is turned down above the threshold. At 2:1 every 2 dB over the threshold comes out as 1 dB; at 20:1 the compressor acts almost like a limiter. Gentle ratios glue, high ratios control.',

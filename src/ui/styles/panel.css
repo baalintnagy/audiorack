@@ -156,7 +156,9 @@
 }
 
 .effect-bypassed .editor,
-.rack-bypassed .editor {
+.effect-bypassed .output-strip,
+.rack-bypassed .editor,
+.rack-bypassed .output-strip {
     filter: saturate(0.25) brightness(0.8);
 }
 

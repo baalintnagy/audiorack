@@ -311,8 +311,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                                 color={tint}
                             />
                             <Knob
-                                spec={SPECS.outputDb}
-                                label="Level"
+                                spec={SPECS.satLevelDb}
                                 value={band.levelDb}
                                 onChange={(levelDb) => updateBand(bandIndex, { levelDb })}
                                 color={tint}
@@ -356,10 +355,7 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
                             options={oversamplingOptions()}
                         />
                     </Stack>
-                    <div className="saturator-pair">
-                        <Knob spec={SPECS.mix} {...bind('mix')} />
-                        <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
-                    </div>
+                    <Knob spec={SPECS.mix} {...bind('mix')} />
                 </ControlGroup>
             </div>
         </div>

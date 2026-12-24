@@ -69,14 +69,19 @@ export interface EqBand {
     color?: string;
 }
 
-export interface EqParams {
-    bands: EqBand[];
+/** What every effect has that changes the sound, but for the Utility, which is a gain itself. */
+export interface OutputParams {
+    /** Level of what comes out of the effect, dry sound included. */
     outputDb: number;
+}
+
+export interface EqParams extends OutputParams {
+    bands: EqBand[];
     /** The band being listened to on its own, by id; empty for the whole EQ. */
     listen: string;
 }
 
-export interface CompressorParams {
+export interface CompressorParams extends OutputParams {
     thresholdDb: number;
     ratio: number;
     kneeDb: number;
@@ -92,7 +97,7 @@ export interface CompressorParams {
     sidechainLpHz: number;
 }
 
-export interface LimiterParams {
+export interface LimiterParams extends OutputParams {
     inputDb: number;
     ceilingDb: number;
     releaseMs: number;
@@ -112,11 +117,10 @@ export interface MultibandBand {
     color?: string;
 }
 
-export interface MultibandParams {
+export interface MultibandParams extends OutputParams {
     crossovers: number[];
     bands: MultibandBand[];
     kneeDb: number;
-    outputDb: number;
 }
 
 export type SaturationStyle = 'tube' | 'tape' | 'soft' | 'hard' | 'fold' | 'rectify';
@@ -152,16 +156,15 @@ export interface SaturatorBand {
     color?: string;
 }
 
-export interface SaturatorParams {
+export interface SaturatorParams extends OutputParams {
     /** Zero to three ascending crossover frequencies, for one to four bands. */
     crossovers: number[];
     bands: SaturatorBand[];
     oversampling: OversamplingFactor;
     mix: number;
-    outputDb: number;
 }
 
-export interface GateParams {
+export interface GateParams extends OutputParams {
     thresholdDb: number;
     /** How far the closed gate attenuates. */
     rangeDb: number;
@@ -177,7 +180,7 @@ export interface GateParams {
 }
 
 /** Boosts or tames the start and the tail of each hit; see the transient kernel. */
-export interface TransientParams {
+export interface TransientParams extends OutputParams {
     /** How far the start of each hit is raised (positive) or softened (negative), in percent. */
     attack: number;
     /** The same for the tail that follows it. */
@@ -188,7 +191,6 @@ export interface TransientParams {
     releaseMs: number;
     /** High-pass on the detector, so only the brighter hits, such as snares, are shaped. */
     focusHz: number;
-    outputDb: number;
     mix: number;
     /** Soft-clips the output, so boosted attacks do not overshoot full scale. */
     clip: boolean;
@@ -198,7 +200,7 @@ export type FilterMode = 'lowpass' | 'highpass' | 'bandpass' | 'notch';
 
 export const FILTER_MODES: FilterMode[] = ['lowpass', 'highpass', 'bandpass', 'notch'];
 
-export interface FilterParams {
+export interface FilterParams extends OutputParams {
     mode: FilterMode;
     cutoff: number;
     q: number;
@@ -210,7 +212,7 @@ export interface FilterParams {
     mix: number;
 }
 
-export interface DeesserParams {
+export interface DeesserParams extends OutputParams {
     frequency: number;
     thresholdDb: number;
     rangeDb: number;
@@ -222,7 +224,7 @@ export interface DeesserParams {
 /** Number of log-spaced bands in a learned noise profile. */
 export const NOISE_PROFILE_BANDS = 128;
 
-export interface DenoiserParams {
+export interface DenoiserParams extends OutputParams {
     /** Largest attenuation applied to noise. */
     reductionDb: number;
     /** How far above the noise floor a bin has to be to pass untouched. */
@@ -248,7 +250,7 @@ export interface DenoiserParams {
 }
 
 /** Rides the gain towards a loudness target; see the leveler kernel. */
-export interface LevelerParams {
+export interface LevelerParams extends OutputParams {
     targetLufs: number;
     /**
      * Fast: reacts within milliseconds, like a compressor that also lifts; otherwise it rides
@@ -274,13 +276,12 @@ export interface UtilityParams {
     mute: boolean;
 }
 
-export interface BassBoostParams {
+export interface BassBoostParams extends OutputParams {
     boostDb: number;
     frequency: number;
     harmonics: number;
     tighten: boolean;
     monoBass: boolean;
-    outputDb: number;
 }
 
 export interface SpectrumParams {
@@ -314,7 +315,7 @@ export interface LoudnessParams {
     resets: number;
 }
 
-export interface ReverbParams {
+export interface ReverbParams extends OutputParams {
     /** Time before the reverb starts, in milliseconds. */
     predelayMs: number;
     /** Size of the room: scales the reflections and the delay lines of the tail. */
@@ -360,7 +361,7 @@ export interface DelayTap {
 
 export const DELAY_TAPS = 3;
 
-export interface DelayParams {
+export interface DelayParams extends OutputParams {
     /** Exactly {@link DELAY_TAPS} taps. */
     taps: DelayTap[];
     /** Tape-like drift of the delay times, scaled per tap by its `drift`. */
@@ -370,7 +371,7 @@ export interface DelayParams {
 
 export const CHORUS_VOICES = [1, 2, 3, 4] as const;
 
-export interface ChorusParams {
+export interface ChorusParams extends OutputParams {
     voices: (typeof CHORUS_VOICES)[number];
     rate: number;
     depth: number;
@@ -383,7 +384,7 @@ export interface ChorusParams {
 
 export const PHASER_STAGES = [2, 4, 6, 8, 12] as const;
 
-export interface PhaserParams {
+export interface PhaserParams extends OutputParams {
     mode: 'phaser' | 'flanger';
     rate: number;
     /** How far the LFO sweeps: up to two octaves either way. */
@@ -404,7 +405,7 @@ export interface PhaserParams {
 export const STEREOIZER_MODES = ['diffuse', 'delay', 'bands'] as const;
 export const STEREOIZER_BANDS = [4, 6, 8, 12] as const;
 
-export interface StereoizerParams {
+export interface StereoizerParams extends OutputParams {
     /**
      * What the side signal is made of: the mid with its phase smeared, the mid delayed, or bands
      * of the mid that lean left and right in turn.
@@ -426,7 +427,7 @@ export interface StereoizerParams {
     highCutHz: number;
 }
 
-export interface PitchParams {
+export interface PitchParams extends OutputParams {
     /**
      * `pitch` transposes, keeping harmonics in tune; `frequency` moves every partial by the same
      * number of hertz, which makes sounds inharmonic, metallic or, near zero, phasing.
@@ -447,7 +448,7 @@ export type DistortionStyle = 'overdrive' | 'distortion' | 'fuzz' | 'crush';
 
 export const DISTORTION_STYLES: DistortionStyle[] = ['overdrive', 'distortion', 'fuzz', 'crush'];
 
-export interface DistortionParams {
+export interface DistortionParams extends OutputParams {
     style: DistortionStyle;
     driveDb: number;
     /** Offsets the signal into the curve: asymmetric clipping and even harmonics. */
@@ -462,10 +463,9 @@ export interface DistortionParams {
     downsample: number;
     oversampling: OversamplingFactor;
     mix: number;
-    outputDb: number;
 }
 
-export interface VinylParams {
+export interface VinylParams extends OutputParams {
     mode: 'vinyl' | 'tape';
     /** Slow pitch drift, as from an off-center record or a stretched tape. */
     wow: number;

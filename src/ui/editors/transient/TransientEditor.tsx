@@ -38,7 +38,6 @@ export function TransientEditor({ effect, setParams, color }: EditorProps<'trans
                 </ControlGroup>
                 <ControlGroup title="Output">
                     <Knob spec={SPECS.mix} {...bind('mix')} />
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                     <Toggle
                         info="clip"
                         {...bindToggle('clip')}

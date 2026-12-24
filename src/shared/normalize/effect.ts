@@ -95,7 +95,7 @@ function normalizeSaturatorBand(raw: unknown): SaturatorBand {
             dynamics: number('satDynamics'),
             tone: number('satTone'),
             mix: number('mix'),
-            levelDb: number('outputDb'),
+            levelDb: number('satLevelDb'),
             solo: flag(false),
             mute: flag(false),
             bypass: flag(false),
@@ -178,12 +178,14 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         detection: choice(['peak', 'rms'] as const, COMPRESSOR.detection),
         sidechainHpHz: number('sidechainHpHz'),
         sidechainLpHz: number('sidechainLpHz'),
+        outputDb: number('outputDb'),
     }),
     limiter: readFields({
         inputDb: number('inputDb'),
         ceilingDb: number('ceilingDb'),
         releaseMs: number('limiterReleaseMs'),
         lookaheadMs: number('lookaheadMs'),
+        outputDb: number('outputDb'),
     }),
     multiband: (raw) => {
         const base = defaultParams('multiband');
@@ -226,6 +228,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         hysteresisDb: number('hysteresisDb'),
         sidechainHpHz: number('sidechainHpHz'),
         sidechainLpHz: number('sidechainLpHz'),
+        outputDb: number('outputDb'),
     }),
     filter: readFields({
         mode: choice(FILTER_MODES, 'lowpass'),
@@ -237,6 +240,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         lfoDepth: number('lfoDepth'),
         lfoShape: choice(['sine', 'triangle'] as const, 'sine'),
         mix: number('mix'),
+        outputDb: number('outputDb'),
     }),
     deesser: readFields({
         frequency: number('deessFrequency'),
@@ -245,6 +249,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         releaseMs: number('deessReleaseMs'),
         mode: choice(['split', 'wide'] as const, 'split'),
         listen: flag(false),
+        outputDb: number('outputDb'),
     }),
     denoiser: readFields({
         reductionDb: number('denoiseReductionDb'),
@@ -255,6 +260,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         listen: flag(false),
         learning: flag(false),
         profile: noiseProfile,
+        outputDb: number('outputDb'),
     }),
     transient: readFields({
         attack: number('transientAttack'),
@@ -274,6 +280,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         maxBoostDb: number('maxBoostDb'),
         maxCutDb: number('maxCutDb'),
         gateLufs: number('levelerGateLufs'),
+        outputDb: number('outputDb'),
     }),
     utility: readFields({
         gainDb: number('utilityGainDb'),
@@ -328,6 +335,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         highCutHz: number('wetHighCut'),
         freeze: flag(false),
         mix: number('wetMix'),
+        outputDb: number('outputDb'),
     }),
     delay: (raw) => {
         const base = defaultParams('delay');
@@ -342,6 +350,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
             ),
             modulation: num(raw.modulation, 'delayModulation'),
             mix: num(raw.mix, 'wetMix'),
+            outputDb: num(raw.outputDb, 'outputDb'),
         };
     },
     chorus: readFields({
@@ -353,6 +362,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         spread: number('spread'),
         highCutHz: number('wetHighCut'),
         mix: number('blendMix'),
+        outputDb: number('outputDb'),
     }),
     phaser: readFields({
         mode: choice(['phaser', 'flanger'] as const, 'phaser'),
@@ -365,6 +375,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         delayMs: number('flangerDelayMs'),
         lfoShape: choice(['sine', 'triangle'] as const, 'sine'),
         mix: number('blendMix'),
+        outputDb: number('outputDb'),
     }),
     stereoizer: readFields({
         mode: choice(STEREOIZER_MODES, 'diffuse'),
@@ -376,6 +387,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         motionRate: number('stereoizerMotionRate'),
         lowCutHz: number('stereoizerLowCut'),
         highCutHz: number('wetHighCut'),
+        outputDb: number('outputDb'),
     }),
     pitch: readFields({
         mode: choice(['pitch', 'frequency'] as const, 'pitch'),
@@ -386,6 +398,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         feedback: number('pitchFeedback'),
         spread: number('pitchSpread'),
         mix: number('blendMix'),
+        outputDb: number('outputDb'),
     }),
     distortion: readFields({
         style: choice(DISTORTION_STYLES, 'overdrive'),
@@ -414,6 +427,7 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         age: number('age'),
         width: number('width'),
         mix: number('mix'),
+        outputDb: number('outputDb'),
     }),
 };
 

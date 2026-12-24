@@ -104,7 +104,7 @@ export class DistortionKernel implements Kernel<DistortionParams> {
         this.tone.setCoefficients(toneCoefficients(p.toneHz, this.sampleRate));
         const drive = dbToGain(p.driveDb);
         this.drive.set(drive);
-        this.makeup.set(distortionMakeup(drive) * dbToGain(p.outputDb));
+        this.makeup.set(distortionMakeup(drive));
         this.mix.set(p.mix / 100);
         this.params = p;
     }

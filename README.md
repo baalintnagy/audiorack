@@ -37,7 +37,7 @@ Shape the tone, level and dynamics of the sound, or clean it up.
 | ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Equalizer    | Up to 12 bands (bell, shelves, 12–48 dB/oct cuts, notch, band pass) edited directly on the live pre/post spectrum; listen to any band alone.                                                                         |
 | Compressor   | Feed-forward soft-knee compressor with peak/RMS detection, detector low and high cut, auto makeup and parallel mix.                                                                                                  |
-| Limiter      | Lookahead brickwall limiter; the output never exceeds the ceiling.                                                                                                                                                   |
+| Limiter      | Lookahead brickwall limiter; the output never exceeds the ceiling, before its output fader.                                                                                                                          |
 | Leveler      | Rides the gain to a BS.1770 loudness target, slowly or fast like an AGC, within boost and cut limits; holds below a gate.                                                                                            |
 | Multiband    | 2–4 band compressor on phase-compensated Linkwitz-Riley crossovers, with solo/mute/bypass per band.                                                                                                                  |
 | Saturator    | 1–4 band saturation (tube, tape, soft, hard, fold, rectify) with drive, dynamics, tone, mix and level per band; 1×/2×/4× oversampling.                                                                               |
@@ -174,7 +174,9 @@ history shows the last minute against a target (−14, −16, −23 or −24 LUF
 The chain can be reordered by dragging slots, each effect can be bypassed (with a short crossfade),
 and the whole rack can be bypassed for comparison. Each slot, and each parallel group or band
 split, has a small meter of its own output level (−60 to 0 dBFS) in its color; a bypassed item's
-meter stays empty, and all meters drop to zero when processing stops. Every display
+meter stays empty, and all meters drop to zero when processing stops. Every
+effect except the analyzers has an output fader at the right of its panel, with a meter of what
+comes out of it (the Utility's is its gain). Every display
 shows its effect's own signal, so the rack's input and output gain do not change them. Factory
 presets are included; your own presets can be saved, exported and imported as JSON, and put in any
 order by dragging them in the preset menu (or with Alt+↑/↓). Saving over a preset keeps its place.

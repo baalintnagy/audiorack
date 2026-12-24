@@ -251,11 +251,7 @@ describe('saturator', () => {
         expect(crest(100)).toBeLessThan(crest(-100) - 0.05);
     });
 
-    it('applies the global mix and output gain', () => {
-        const input = sine(1000, 0.25, 1e-3);
-        const quiet = saturator({ outputDb: -12, bands: bands(1, { driveDb: 0 }) });
-        const [output] = run(quiet, input);
-        expect(db(rms(output, 6000) / rms(input, 6000))).toBeCloseTo(-12, 1);
+    it('applies the global mix', () => {
         const dry = saturator({ mix: 0, bands: bands(1, { style: 'hard', driveDb: 36 }) });
         const [clean] = run(dry, sine(300, 0.25, 0.8));
         const settled = clean.subarray(6000);

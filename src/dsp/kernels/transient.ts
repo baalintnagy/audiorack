@@ -1,6 +1,6 @@
 import type { TransientParams } from '../../shared/effects';
 import { BUTTERWORTH_Q, Biquad, biquadCoefficients } from '../biquad';
-import { dbToGain, roundTo, timeCoefficient } from '../util';
+import { Smoother, dbToGain, roundTo, timeCoefficient } from '../util';
 import type { Kernel } from './kernel';
 
 /** Attack time of the fast envelopes, which follow the start of a hit at once. */
@@ -130,7 +130,7 @@ export class TransientKernel implements Kernel<TransientParams> {
     private readonly focus = new Biquad();
     private focusEnabled = false;
     private mix = 1;
-    private output = 1;
+    private readonly output: Smoother;
     private clip = false;
     private peakInput = 0;
     private peakOutput = 0;
@@ -140,6 +140,7 @@ export class TransientKernel implements Kernel<TransientParams> {
 
     constructor(private readonly sampleRate: number) {
         this.detector = new TransientDetector(sampleRate);
+        this.output = new Smoother(1, 20, sampleRate);
     }
 
     setParams(p: TransientParams) {
@@ -149,14 +150,13 @@ export class TransientKernel implements Kernel<TransientParams> {
             biquadCoefficients('highpass', p.focusHz, BUTTERWORTH_Q, 0, this.sampleRate),
         );
         this.mix = p.mix / 100;
-        this.output = dbToGain(p.outputDb);
+        this.output.set(dbToGain(p.outputDb));
         this.clip = p.clip;
     }
 
     process(left: Float32Array, right: Float32Array, frames: number) {
         const detector = this.detector;
         const mix = this.mix;
-        const output = this.output;
         for (let i = 0; i < frames; i++) {
             const l = left[i];
             const r = right[i];
@@ -164,6 +164,7 @@ export class TransientKernel implements Kernel<TransientParams> {
                 ? Math.max(Math.abs(this.focus.tick(l, 0)), Math.abs(this.focus.tick(r, 1)))
                 : Math.max(Math.abs(l), Math.abs(r));
             const gain = 1 + (dbToGain(detector.gainDb(level)) - 1) * mix;
+            const output = this.output.next();
             let outL = l * gain * output;
             let outR = r * gain * output;
             if (this.clip) {

@@ -105,13 +105,11 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
     private release = 0;
     private dcCoefficient = 0;
     private mix: Smoother;
-    private readonly output: Smoother;
     private readonly fade: Smoother;
 
     constructor(private readonly sampleRate: number) {
         this.rate = sampleRate;
         this.mix = new Smoother(1, 20, sampleRate);
-        this.output = new Smoother(1, 20, sampleRate);
         this.fade = new Smoother(1, RESTART_FADE_MS, sampleRate);
         this.alignment.setDelay(this.latency);
     }
@@ -152,7 +150,6 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
             this.configureBand(state, p.bands[index], bandCenter(p.crossovers, index), soloed),
         );
         this.mix.set(p.mix / 100);
-        this.output.set(dbToGain(p.outputDb));
         this.params = p;
     }
 
@@ -235,7 +232,7 @@ export class SaturatorKernel implements Kernel<SaturatorParams> {
         this.oversampler.down(sumRight, right, frames, 1);
         this.alignment.process(left, right, frames);
         for (let i = 0; i < frames; i++) {
-            const gain = this.output.next() * this.fade.next();
+            const gain = this.fade.next();
             left[i] *= gain;
             right[i] *= gain;
         }

@@ -12,6 +12,7 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Hands-on displays: drag curves, lines and nodes right on the displays. A node sets two settings as you move it and a third with its ring, like the threshold, ratio and knee of the compressor.
 • Your colors: give every effect in the chain an accent color of its own, and every band, tap and branch a color of its own.
 • Global bypass for instant before/after comparison, plus input and output gain with level meters.
+• An output fader with a level meter on every effect, so each one feeds the next at the right level.
 • Copy a whole stack, side panel pins, processing and view included, and paste it into another tab.
 
 ★ TWELVE PROCESSORS

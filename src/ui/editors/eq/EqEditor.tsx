@@ -37,7 +37,7 @@ const TYPE_LABELS: Record<EqBandType, string> = {
 };
 
 export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
-    const { bands, outputDb, listen } = effect.params;
+    const { bands, listen } = effect.params;
     const [selectedId, setSelectedId] = useState<string | undefined>(bands[0]?.id);
     const [range, setRange] = useState(18);
     const [showPre, setShowPre] = useState(true);
@@ -358,13 +358,6 @@ export function EqEditor({ effect, setParams }: EditorProps<'eq'>) {
                 ) : (
                     <div className="control-placeholder">Select a band to edit it</div>
                 )}
-                <ControlGroup title="Output">
-                    <Knob
-                        spec={SPECS.outputDb}
-                        value={outputDb}
-                        onChange={(value) => setParams({ outputDb: value })}
-                    />
-                </ControlGroup>
             </div>
         </div>
     );

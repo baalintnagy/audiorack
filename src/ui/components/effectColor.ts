@@ -7,7 +7,7 @@ import { createContext, useContext } from 'react';
 export const EffectColorContext = createContext<string | undefined>(undefined);
 
 /** The color a control shows: its own, else that of the effect it belongs to. */
-export function useControlColor(own: string | undefined): string | undefined {
+export function useControlColor(own?: string): string | undefined {
     const effect = useContext(EffectColorContext);
     return own ?? effect;
 }

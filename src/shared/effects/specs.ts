@@ -15,7 +15,7 @@ export const SPECS = {
     frequency: { label: 'Freq', min: 20, max: 20000, default: 1000, unit: 'Hz', scale: 'log' },
     gainDb: { label: 'Gain', min: -30, max: 30, default: 0, unit: 'dB', decimals: 1 },
     q: { label: 'Q', min: 0.1, max: 18, default: 1, unit: '', scale: 'log', decimals: 2 },
-    outputDb: { label: 'Output', min: -24, max: 24, default: 0, unit: 'dB', decimals: 1 },
+    outputDb: { label: 'Output', min: -48, max: 24, default: 0, unit: 'dB', decimals: 1 },
     thresholdDb: { label: 'Threshold', min: -60, max: 0, default: -18, unit: 'dB', decimals: 1 },
     ratio: { label: 'Ratio', min: 1, max: 20, default: 4, unit: ':1', scale: 'log', decimals: 1 },
     kneeDb: { label: 'Knee', min: 0, max: 24, default: 6, unit: 'dB', decimals: 1 },
@@ -65,6 +65,7 @@ export const SPECS = {
         unit: 'ms',
         decimals: 1,
     },
+    satLevelDb: { label: 'Level', min: -24, max: 24, default: 0, unit: 'dB', decimals: 1 },
     crossover: { label: 'Crossover', min: 40, max: 16000, default: 1000, unit: 'Hz', scale: 'log' },
     cutoff: { label: 'Cutoff', min: 20, max: 20000, default: 2000, unit: 'Hz', scale: 'log' },
     filterQ: {

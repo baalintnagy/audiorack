@@ -2,7 +2,6 @@ import { UTILITY_FIELDS, utilityGains } from '../../dsp/kernels/utility';
 import { SPECS } from '../../shared/effects';
 import { ControlGroup, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
-import { LevelMeter } from '../components/meters/LevelMeter';
 import { LoudnessBar } from '../components/meters/LoudnessBar';
 import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../display/node';
@@ -11,7 +10,7 @@ import { formatValue, fromNormalized, toNormalized } from '../format';
 import { css, uiFont, withAlpha } from '../graph';
 import { useCanvas } from '../useCanvas';
 import { bindParams, type EditorProps } from './types';
-import { readingsOf, signalOf, SILENT_LEVELS } from '../telemetry';
+import { readingsOf } from '../telemetry';
 
 /** The stage's share of the room it has; the halo of widths above 100% grows into the rest. */
 const STAGE_SHARE = 0.7;
@@ -242,16 +241,11 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                         />
                     </div>
                 </div>
-                <LevelMeter
-                    label="OUT"
-                    source={(telemetry) => signalOf(telemetry, effect.id)?.output ?? SILENT_LEVELS}
-                />
             </div>
             <div className="control-row">
-                <ControlGroup title="Stereo & gain">
+                <ControlGroup title="Stereo">
                     <Knob spec={SPECS.pan} {...bind('pan')} />
                     <Knob spec={SPECS.width} {...bind('width')} />
-                    <Knob spec={SPECS.utilityGainDb} {...bind('gainDb')} />
                 </ControlGroup>
                 <ControlGroup title="Mute & polarity">
                     <Stack>

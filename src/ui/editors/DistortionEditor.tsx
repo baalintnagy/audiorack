@@ -177,7 +177,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
             ctx.stroke();
             ctx.setLineDash([]);
             const drive = Math.pow(10, p.driveDb / 20);
-            const makeup = distortionMakeup(drive) * Math.pow(10, p.outputDb / 20);
+            const makeup = distortionMakeup(drive);
             const levels = Math.pow(2, p.bits - 1);
             const curve = (input: number) => {
                 const shaped = distort(p.style, input, drive, p.bias) * makeup;
@@ -274,7 +274,6 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
                         />
                     </Stack>
                     <Knob spec={SPECS.mix} {...bind('mix')} />
-                    <Knob spec={SPECS.outputDb} {...bind('outputDb')} />
                 </ControlGroup>
             </div>
         </div>

@@ -52,7 +52,7 @@
                 "@context": "https://schema.org",
                 "@type": "SoftwareApplication",
                 "name": "AudioRack",
-                "description": "A Chrome extension that routes any tab's audio through a configurable chain of EQ, compressors, saturator, limiter, leveler, gate, transient shaper, denoiser, filter, de-esser, bass booster, reverb, delay, chorus, phaser, pitch shifter, distortion, vinyl and tape effects and analyzers, in series or in parallel.",
+                "description": "A Chrome extension that routes any tab's audio through a configurable chain of EQ, compressors, saturator, limiter, leveler, gate, transient shaper, denoiser, filter, de-esser, bass booster, reverb, delay, chorus, phaser, stereoizer, pitch shifter, distortion, vinyl and tape effects and analyzers, in series or in parallel.",
                 "url": "https://baalintnagy.github.io/audiorack/",
                 "applicationCategory": "MultimediaApplication",
                 "applicationSubCategory": "Browser extension",
@@ -75,7 +75,7 @@
                     "Leveler that rides the volume towards a loudness target",
                     "Noise gate, spectral denoiser and de-esser",
                     "Multiband saturator, resonant filter and bass booster",
-                    "Reverb, filter delay, chorus, phaser and flanger, pitch and frequency shifter, distortion, vinyl and tape",
+                    "Reverb, filter delay, chorus, phaser and flanger, stereoizer, pitch and frequency shifter, distortion, vinyl and tape",
                     "Spectrum, spectrogram, stereo image and EBU R128 loudness meters",
                     "Series, parallel and band-split routing, with a separate rack per tab",
                     "Side panel and pop-out window"
@@ -378,7 +378,7 @@
             <section id="effects" class="section">
                 <h2>Space, movement and character</h2>
                 <p class="section-lead">
-                    Eight effects, in their own group of the add menu: room, echoes, modulation,
+                    Nine effects, in their own group of the add menu: room, echoes, modulation,
                     filter sweeps, pitch, drive and lo-fi. Each shows its own sound live, and its
                     displays are controls like the others.
                 </p>
@@ -448,6 +448,23 @@
                             flanger, with feedback and the left and right sweeps apart. The live
                             response moves over the output spectrum as it sweeps. Drag the node for
                             the center and feedback, its ring for the depth.
+                        </p>
+                    </article>
+                    <article class="module" style="--tint: #8fa8ff">
+                        <h3>Stereoizer</h3>
+                        <img
+                            src="images/stereoizer.jpg"
+                            width="800"
+                            height="600"
+                            loading="lazy"
+                            alt="Stereoizer with the gain of each channel and the stereo image by frequency"
+                        />
+                        <p>
+                            Makes stereo from mono recordings, by smearing the phase, with a short
+                            delay, or by leaning frequency bands left and right in turn. Low and
+                            high cuts keep the bass and the fizz in the center, and played in mono,
+                            the sound stays as it was. Drag the node for the low cut and amount, its
+                            ring for the high cut.
                         </p>
                     </article>
                     <article class="module" style="--tint: #3fe0c5">

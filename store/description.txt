@@ -28,11 +28,12 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Utility: pan, stereo width, gain, mute and per-channel polarity, with a loudness bar.
 • Bass Booster: a low boost plus generated harmonics, so bass comes through even on small speakers.
 
-★ EIGHT EFFECTS
+★ NINE EFFECTS
 • Reverb: an algorithmic room from booth to hall, with predelay, early reflections, a tail whose lows, mids and highs decay at their own rates, and freeze.
 • Filter Delay: three echoes, each with its own time, feedback, pan, level, drift and a band-pass filter on every repeat, and ping-pong for any of them.
 • Chorus: one to four voices spread across the stereo field, with feedback and a high cut.
 • Phaser / Flanger: 2 to 12 swept all-pass stages or a flanger, with feedback and a stereo sweep, on a live response display.
+• Stereoizer: makes mono recordings stereo by smearing the phase, with a short delay or by leaning frequency bands left and right, and still sounds the same when played in mono.
 • Filter: resonant low pass, high pass, band pass or notch, with drive and a sweeping LFO whose trail and phase you can watch.
 • Pitch Shifter: transpose by semitones and cents, or shift every frequency by a fixed number of hertz.
 • Distortion: overdrive, distortion, fuzz or bit crusher, with bias, low and high cut and oversampling.

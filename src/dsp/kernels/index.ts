@@ -19,6 +19,7 @@ import { PhaserKernel } from './phaser';
 import { PitchKernel } from './pitch';
 import { ReverbKernel } from './reverb';
 import { SaturatorKernel } from './saturator';
+import { StereoizerKernel } from './stereoizer';
 import { TransientKernel } from './transient';
 import { UtilityKernel } from './utility';
 import { VinylKernel } from './vinyl';
@@ -49,6 +50,7 @@ const KERNELS: KernelFactories = {
     delay: DelayKernel,
     chorus: ChorusKernel,
     phaser: PhaserKernel,
+    stereoizer: StereoizerKernel,
     pitch: PitchKernel,
     distortion: DistortionKernel,
     vinyl: VinylKernel,

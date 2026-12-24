@@ -259,6 +259,15 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             lfoShape: 'sine',
             mix: 50,
         },
+        stereoizer: {
+            mode: 'diffuse',
+            amount: 50,
+            diffusion: 80,
+            delayMs: 12,
+            bands: 8,
+            lowCutHz: 150,
+            highCutHz: 12000,
+        },
         pitch: {
             mode: 'pitch',
             semitones: 12,

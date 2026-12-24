@@ -256,6 +256,23 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
             stages: 'How many all-pass stages the phaser uses. Every two stages add one notch: more notches give a richer, more pronounced sweep.',
         },
     },
+    stereoizer: {
+        overview:
+            'The stereoizer invents a stereo image for mono sound, such as old recordings, phone videos and single microphones. It makes a side signal from what both channels share, adds it to the left and subtracts it from the right, so it cancels when the sound is played in mono. Stereo that is already there is kept.',
+        display:
+            'What the left (solid) and right (dashed) channels gain at each frequency from a mono sound. The gap between them lights up where the invented side is sounding, and its spectrum rises in color over that of the sound. The dashed lines set the low cut, the high cut and the amount, which is the most a channel can gain.',
+        controls: {
+            mode: 'How the side signal is made. Diffuse smears the phase for an even, airy width. Delay uses a short delay, the classic Haas trick, for a roomier sound. Bands leans neighboring frequency bands left and right in turn, for the most obvious spread.',
+            bandsDisplay:
+                'The stereo image of the result by frequency. Each dot marks where a band sits between left and right, and its bar is as wide as its stereo content. Red bands hold more side than mid: turn the amount down if they sound hollow.',
+            stereoizerBands:
+                'How many frequency bands take turns leaning left and right. Few bands pull whole instruments apart; many give a finer, more even spread.',
+            diffusion:
+                'How densely the phase is smeared. Low diffusion is close to a plain delay; high diffusion spreads the sound more evenly, with a hint of a small room.',
+            wetHighCut:
+                'Keeps the highest frequencies of the sound in the center, which tames fizzy, phasey highs.',
+        },
+    },
     pitch: {
         overview:
             'The pitch shifter transposes the sound up or down, or shifts every frequency by a fixed amount. Transposing keeps harmonics in tune: use it for harmonies, octave effects or tuning. Frequency shifting breaks harmonic relationships for metallic and robotic sounds.',

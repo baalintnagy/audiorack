@@ -81,16 +81,20 @@ export function drawGrid(
 const SPECTRUM_FLOOR = -82;
 const SPECTRUM_CEILING = 8;
 
-/** Draws a log-spaced spectrum (from telemetry) as a filled area. */
-/** Where a spectrum's level `value` in bin `index` is drawn on a display `height` high. */
-function spectrumY(value: number, index: number, height: number): number {
+/** How high a spectrum's level `value` in bin `index` is drawn, as a share of the display. */
+export function spectrumShare(value: number, index: number): number {
     // Tilt by +4.5 dB/octave so music reads roughly flat, as analyzers commonly do.
     const tilted = value + 4.5 * Math.log2(SPECTRUM_FREQUENCIES[index] / 1000);
-    const level = (tilted - SPECTRUM_FLOOR) / (SPECTRUM_CEILING - SPECTRUM_FLOOR);
-    return height - clamp(level, 0, 1) * height;
+    return clamp((tilted - SPECTRUM_FLOOR) / (SPECTRUM_CEILING - SPECTRUM_FLOOR), 0, 1);
 }
 
-function drawSpectrum(
+/** Where a spectrum's level `value` in bin `index` is drawn on a display `height` high. */
+function spectrumY(value: number, index: number, height: number): number {
+    return height - spectrumShare(value, index) * height;
+}
+
+/** Draws a log-spaced spectrum (from telemetry) as a filled area. */
+export function drawSpectrum(
     ctx: CanvasRenderingContext2D,
     spectrum: number[] | undefined,
     width: number,

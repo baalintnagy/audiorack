@@ -22,6 +22,7 @@ export type EffectType =
     | 'delay'
     | 'chorus'
     | 'phaser'
+    | 'stereoizer'
     | 'pitch'
     | 'distortion'
     | 'vinyl';
@@ -400,6 +401,28 @@ export interface PhaserParams {
     mix: number;
 }
 
+export const STEREOIZER_MODES = ['diffuse', 'delay', 'bands'] as const;
+export const STEREOIZER_BANDS = [4, 6, 8, 12] as const;
+
+export interface StereoizerParams {
+    /**
+     * What the side signal is made of: the mid with its phase smeared, the mid delayed, or bands
+     * of the mid that lean left and right in turn.
+     */
+    mode: (typeof STEREOIZER_MODES)[number];
+    /** Level of the generated side against the mid. */
+    amount: number;
+    /** Diffuse: how densely the all-passes smear the phase. */
+    diffusion: number;
+    /** Delay: how far the side lags behind the mid. */
+    delayMs: number;
+    /** Bands: how many bands take turns. */
+    bands: (typeof STEREOIZER_BANDS)[number];
+    /** Low cut of the generated side, keeping the bass in the center. */
+    lowCutHz: number;
+    highCutHz: number;
+}
+
 export interface PitchParams {
     /**
      * `pitch` transposes, keeping harmonics in tune; `frequency` moves every partial by the same
@@ -490,6 +513,7 @@ export interface EffectParamsMap {
     delay: DelayParams;
     chorus: ChorusParams;
     phaser: PhaserParams;
+    stereoizer: StereoizerParams;
     pitch: PitchParams;
     distortion: DistortionParams;
     vinyl: VinylParams;

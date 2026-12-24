@@ -22,6 +22,7 @@ import { SaturatorEditor } from './SaturatorEditor';
 import { SpectrogramEditor } from './SpectrogramEditor';
 import { SpectrumEditor } from './SpectrumEditor';
 import { StereoEditor } from './stereo/StereoEditor';
+import { StereoizerEditor } from './stereo/StereoizerEditor';
 import { TransientEditor } from './transient/TransientEditor';
 import { UtilityEditor } from './UtilityEditor';
 import { VinylEditor } from './vinyl/VinylEditor';
@@ -90,6 +91,8 @@ function editorOf(
             return <ChorusEditor effect={effect} setParams={setParams} color={color} />;
         case 'phaser':
             return <PhaserEditor effect={effect} setParams={setParams} color={color} />;
+        case 'stereoizer':
+            return <StereoizerEditor effect={effect} setParams={setParams} color={color} />;
         case 'pitch':
             return <PitchEditor effect={effect} setParams={setParams} color={color} />;
         case 'distortion':

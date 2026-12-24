@@ -94,6 +94,19 @@
             }
         },
         {
+            "type": "stereoizer",
+            "bypass": true,
+            "params": {
+                "mode": "bands",
+                "amount": 70,
+                "diffusion": 80,
+                "delayMs": 12,
+                "bands": 8,
+                "lowCutHz": 150,
+                "highCutHz": 12000
+            }
+        },
+        {
             "type": "pitch",
             "bypass": true,
             "params": {

@@ -24,8 +24,8 @@ export interface MeterTask {
     run(): void;
 }
 
-/** Effects whose readings take FFTs: the analyzers that draw spectra or a stereo image. */
-const HEAVY_READINGS = new Set<EffectType>(['spectrum', 'spectrogram', 'stereo']);
+/** Effects whose own readings take FFTs: those that draw spectra or a stereo image. */
+const HEAVY_READINGS = new Set<EffectType>(['spectrum', 'spectrogram', 'stereo', 'stereoizer']);
 
 /** A node of the processing tree: an effect, a serial chain or a parallel group. */
 export interface Stage {

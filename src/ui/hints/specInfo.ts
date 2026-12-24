@@ -179,6 +179,12 @@ export const SPEC_INFO: Record<SpecKey, string> = {
         'The center frequency around which the notches sweep. Low settings work on the body of a sound; high settings on its brightness and air.',
     flangerDelayMs:
         'The base delay of the flanger. Shorter delays move the comb filter higher, giving a thin, jet-like sweep; longer ones move it lower, for a deeper, hollow sound.',
+    stereoizerAmount:
+        'How loud the invented side signal is. A little opens up a mono recording; a lot sounds very wide, but hollow on headphones and up to twice as loud in places. The mono sum stays the same at any amount.',
+    stereoizerDelayMs:
+        'How far the side signal lags behind. Short times color the sound more; longer ones feel more spacious, until clicks and drum hits begin to double above about 25 ms.',
+    stereoizerLowCut:
+        'Keeps everything below this frequency in the center. Wide bass sounds weak and unfocused, so 100 to 300 Hz is a good place to start.',
     semitones:
         'How many semitones to transpose, up or down by up to two octaves. 12 semitones is an octave, 7 a fifth. Small shifts mixed under the dry signal thicken; large ones create harmony or special effects.',
     cents: 'Fine tuning in cents, hundredths of a semitone. A few cents mixed with the dry signal give a chorus-like doubling; it also corrects a slightly out-of-tune recording.',

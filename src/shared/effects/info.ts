@@ -157,6 +157,13 @@ export const EFFECT_INFO: Record<EffectType, EffectInfo> = {
         color: '#f08bff',
         category: 'effect',
     },
+    stereoizer: {
+        label: 'Stereoizer',
+        short: 'WIDE',
+        description: 'Makes stereo from mono sound, without changing the mono sum',
+        color: '#8fa8ff',
+        category: 'effect',
+    },
     filter: {
         label: 'Filter',
         short: 'FLT',

@@ -76,6 +76,7 @@ const EFFECTS_SHOTS = [
     { file: 'filter-delay.jpg', slot: 'DLY', settle: 6000 },
     { file: 'chorus.jpg', slot: 'CHO', settle: 5000 },
     { file: 'phaser.jpg', slot: 'PHAS', settle: 5000 },
+    { file: 'stereoizer.jpg', slot: 'WIDE', settle: 5000 },
     { file: 'pitch-shifter.jpg', slot: 'PITCH', settle: 5000 },
     { file: 'distortion.jpg', slot: 'DIST', settle: 5000, ...ROOMY },
     { file: 'vinyl-tape.jpg', slot: 'LOFI', settle: 6000, ...ROOMY },

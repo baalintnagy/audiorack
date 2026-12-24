@@ -19,6 +19,8 @@ const SPECTRA: Partial<Record<EffectType, 'post' | 'both'>> = {
     saturator: 'both',
     delay: 'post',
     phaser: 'post',
+    // Its mono sum, which the generated side is made from and leaves as it was.
+    stereoizer: 'post',
     pitch: 'both',
     distortion: 'both',
     vinyl: 'both',

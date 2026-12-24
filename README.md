@@ -102,6 +102,7 @@ Add space, movement or character.
 | Chorus           | One to four voices swept by an LFO, spread across the stereo field, with feedback and a high cut. The voices glow with its output.                                                                                                                                                                                                 |
 | Phaser / Flanger | Swept all-pass notches (2–12 stages) or a swept comb filter, with feedback, stereo LFO offset and a live response display.                                                                                                                                                                                                         |
 | Filter           | Resonant LP/HP/BP/notch filter with drive and a sine/triangle LFO on the cutoff. Its sweep leaves a trail, an LFO scope shows the phase, and the cutoff glows with the sound left there.                                                                                                                                           |
+| Stereoizer       | Makes stereo from mono sound with a generated side signal that cancels in mono: diffuse (all-passes), a short delay (Haas) or frequency bands leaning left and right in turn, with a low and high cut on the side. Shows what each channel gains, lit where the side sounds, and the image by frequency.                           |
 | Pitch Shifter    | Transposes by semitones and cents (granular), or shifts every frequency by a fixed number of hertz (Hilbert transformer); feedback for spirals, stereo detune.                                                                                                                                                                     |
 | Distortion       | Overdrive, distortion, fuzz or a bit crusher with bias, a low cut before and a high cut after the curve; 1×/2×/4× oversampling.                                                                                                                                                                                                    |
 | Vinyl & Tape     | Wow, flutter and the deep bends of a warped record or a stretched tape, each with its own depth and rate, saturation, worn bandwidth, hiss and rumble, clicks and pops on vinyl or dropouts (depth and rate) and a head bump on tape. Clicks spark at the needle, dropouts darken the tape head, and a fan shows the stereo width. |
@@ -130,12 +131,12 @@ Add space, movement or character.
     <tr>
         <td align="center">Vinyl &amp; Tape</td>
         <td align="center">Filter</td>
-        <td></td>
+        <td align="center">Stereoizer</td>
     </tr>
     <tr>
         <td><img src="site/images/vinyl-tape.jpg" alt="Vinyl and Tape"></td>
         <td><img src="site/images/filter.jpg" alt="Filter"></td>
-        <td></td>
+        <td><img src="site/images/stereoizer.jpg" alt="Stereoizer"></td>
     </tr>
 </table>
 
@@ -376,6 +377,8 @@ loaded from the popup; factory presets and presets without pins clear them.
     - Leveler: the target and gate lines of the loudness history.
     - Loudness: the target line.
     - Reverb: the predelay line of the envelope.
+    - Stereoizer: the Low Cut and High Cut lines of the side signal, and the line across for the
+      amount.
     - Distortion: the Low Cut and High Cut lines; its curve plot drags the drive, and the wheel
       over it sets the bias.
 

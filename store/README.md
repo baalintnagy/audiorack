@@ -56,7 +56,7 @@ change.
 > AudioRack processes the audio of a browser tab that the user chooses through a configurable
 > chain of audio effects (equalizer, compressors, saturator, limiter, leveler, gate, transient
 > shaper, filter, de-esser, denoiser, bass booster, a gain, pan and width utility, reverb, delay,
-> chorus, phaser, pitch shifter, distortion and a vinyl and tape effect) and shows audio
+> chorus, phaser, stereoizer, pitch shifter, distortion and a vinyl and tape effect) and shows audio
 > analyzers and a loudness meter for that sound.
 
 **Permission justifications**

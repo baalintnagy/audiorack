@@ -1,6 +1,7 @@
 import type { ReverbParams } from '../../shared/effects';
 import { Biquad, BUTTERWORTH_Q, biquadCoefficients } from '../biquad';
 import { DelayLine } from '../delay';
+import { Diffuser } from '../diffuser';
 import { Phasor } from '../phasor';
 import { gainToDb, roundTo, Smoother } from '../util';
 import type { Kernel } from './kernel';
@@ -99,27 +100,6 @@ export function reverbDecayAt(
     const im = (mid - high) * highIm + (low - mid) * lowIm;
     const gain = Math.min(0.999999, Math.hypot(re, im));
     return (-3 * seconds) / Math.log10(gain);
-}
-
-/** Schroeder all-pass with an integer delay. */
-class Diffuser {
-    private readonly line: DelayLine;
-    delay = 1;
-
-    constructor(maxDelay: number) {
-        this.line = new DelayLine(maxDelay);
-    }
-
-    tick(x: number, g: number): number {
-        const delayed = this.line.readInteger(this.delay);
-        const w = x + g * delayed;
-        this.line.write(w);
-        return delayed - g * w;
-    }
-
-    reset() {
-        this.line.reset();
-    }
 }
 
 /**

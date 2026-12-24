@@ -393,7 +393,7 @@ export function defaultRack(): RackState {
         chain: [
             tunedEffect(
                 'bassboost',
-                { boostDb: 4.3, frequency: 130, harmonics: 60, monoBass: false, tighten: true },
+                { boostDb: 4, frequency: 130, harmonics: 50, monoBass: false, tighten: true },
                 '#ed3535',
             ),
             tunedEffect('eq', {
@@ -404,15 +404,15 @@ export function defaultRack(): RackState {
                     defaultEqBand({ type: 'highshelf', frequency: 8000, q: 0.71 }),
                 ],
             }),
-            tunedEffect('compressor', { makeupDb: 3.2 }),
+            tunedEffect('compressor', { detection: 'rms', makeupDb: 2.4 }),
             tunedEffect('limiter', { ceilingDb: -1.5, lookaheadMs: 2 }, '#ffb347'),
             createEffect('utility'),
+            tunedEffect('stereo', {}, '#62f08a'),
             tunedEffect(
                 'spectrogram',
-                { fftSize: 8192, tilt: 3.4, floorDb: -93, ceilingDb: -34 },
+                { fftSize: 8192, tilt: 2.1, floorDb: -85, ceilingDb: -25 },
                 '#9fe870',
             ),
-            tunedEffect('stereo', {}, '#62f08a'),
             tunedEffect('loudness', {}, '#62f08a'),
         ],
     };

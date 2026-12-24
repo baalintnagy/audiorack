@@ -70,8 +70,8 @@ describe('factory presets', () => {
             'compressor',
             'limiter',
             'utility',
-            'spectrogram',
             'stereo',
+            'spectrogram',
             'loudness',
         ]);
         expect(FACTORY_PRESETS[0]).toMatchObject({ name: 'Default', create: defaultRack });

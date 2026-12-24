@@ -16,6 +16,7 @@ import { IconButton } from '../Controls';
 import { ContinuousIcon, FreezeIcon, ResetIcon } from '../icons';
 import type { PanelPlacement } from './placement';
 import { PanelToggle } from './PanelToggle';
+import { OutputButton } from './OutputButton';
 import { PanelHeader } from './PanelHeader';
 
 /**
@@ -94,6 +95,13 @@ export function EffectPanel({
                 >
                     <ResetIcon />
                 </IconButton>
+                {EFFECT_INFO[effect.type].category !== 'analyzer' && (
+                    <OutputButton
+                        key={effect.id}
+                        effect={effect}
+                        setParams={(patch) => actions.setParams(effect.id, patch)}
+                    />
+                )}
             </PanelHeader>
             <TelemetryContext.Provider value={telemetry}>
                 <HistoryGapsContext.Provider value={effect.continuous !== true}>

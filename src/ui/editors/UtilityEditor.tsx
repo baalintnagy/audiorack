@@ -243,9 +243,10 @@ export function UtilityEditor({ effect, setParams, color }: EditorProps<'utility
                 </div>
             </div>
             <div className="control-row">
-                <ControlGroup title="Stereo">
+                <ControlGroup title="Stereo & gain">
                     <Knob spec={SPECS.pan} {...bind('pan')} />
                     <Knob spec={SPECS.width} {...bind('width')} />
+                    <Knob spec={SPECS.utilityGainDb} {...bind('gainDb')} />
                 </ControlGroup>
                 <ControlGroup title="Mute & polarity">
                     <Stack>

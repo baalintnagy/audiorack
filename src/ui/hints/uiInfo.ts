@@ -38,6 +38,8 @@ export const UI_INFO: Record<string, string> = {
     continuous:
         'Chooses what the history displays do with time they did not see, such as while the page was hidden. With gaps, they show that time as empty; continuous, they run on without a break, as if they had watched all along.',
     freeze: 'Holds what the analyzer shows, so you can study a moment in detail. The analyzer keeps measuring meanwhile, and unfreezing shows the current readings again.',
+    outputLevel:
+        'Opens a fader for the level of what comes out of this effect, beside a meter of it. The button stays lit while the level is changed from its default.',
     resetSettings:
         'Puts every setting of this effect back to its default. Useful as a clean starting point when you have lost your way.',
     flatten:

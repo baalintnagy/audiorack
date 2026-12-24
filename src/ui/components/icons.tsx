@@ -423,6 +423,22 @@ export function ResetIcon() {
     );
 }
 
+/** A fader beside the bar of a level meter: an effect's output level. */
+export function OutputLevelIcon() {
+    return (
+        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path
+                d="M5 2v12M12 14V5"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.6"
+                strokeLinecap="round"
+            />
+            <rect x="2.2" y="5" width="5.6" height="4" rx="1" fill="currentColor" />
+        </svg>
+    );
+}
+
 /** Parallel lanes joined into a single line, for turning a parallel group into a series chain. */
 export function FlattenIcon() {
     return (

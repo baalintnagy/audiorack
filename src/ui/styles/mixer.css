@@ -204,38 +204,40 @@
     flex: 1;
 }
 
-/* An effect's output fader and meter, beside its editor; `useFirstRowHeight` sets its height. */
-.strip.output-strip {
-    align-self: flex-start;
-    width: 64px;
-    margin: 8px 8px 8px 0;
+/* An effect's output fader and meter, opened from its header; the button sets where and its size. */
+.output-popup {
+    position: fixed;
+    z-index: 20;
     padding-inline: 2px;
+    border-color: var(--border-strong);
+    border-top-color: var(--strip-color);
+    box-shadow: var(--shadow);
 }
 
-.output-strip .strip-fader {
+.output-popup .strip-fader {
     gap: 7px;
 }
 
-.output-strip .fader {
+.output-popup .fader {
     width: 27px;
 }
 
 /* The value runs on under the meter, across the strip. */
-.output-strip .fader > :is(.knob-readout, .knob-input) {
+.output-popup .fader > :is(.knob-readout, .knob-input) {
     align-self: flex-start;
     width: 58px;
     text-align: center;
 }
 
-.output-strip .fader-cap {
+.output-popup .fader-cap {
     width: 20px;
 }
 
-.output-strip .level-meter {
+.output-popup .level-meter {
     width: 24px;
 }
 
-.output-strip .level-meter .meter-canvas {
+.output-popup .level-meter .meter-canvas {
     width: 20px;
 }
 

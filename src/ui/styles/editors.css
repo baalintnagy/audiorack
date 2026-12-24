@@ -1,17 +1,9 @@
 /* Editors */
 
-/* An effect's editor with its output fader on the right. */
-.editor-row {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-}
-
 .editor {
     display: flex;
     flex-direction: column;
     flex: 1;
-    min-width: 0;
     min-height: 0;
 }
 

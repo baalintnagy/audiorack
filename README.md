@@ -175,8 +175,8 @@ The chain can be reordered by dragging slots, each effect can be bypassed (with 
 and the whole rack can be bypassed for comparison. Each slot, and each parallel group or band
 split, has a small meter of its own output level (−60 to 0 dBFS) in its color; a bypassed item's
 meter stays empty, and all meters drop to zero when processing stops. Every
-effect except the analyzers has an output fader at the right of its panel, with a meter of what
-comes out of it (the Utility's is its gain). Every display
+effect except the analyzers has an output fader with a meter of what comes out of it, opened from
+its header (the Utility's is its gain). Every display
 shows its effect's own signal, so the rack's input and output gain do not change them. Factory
 presets are included; your own presets can be saved, exported and imported as JSON, and put in any
 order by dragging them in the preset menu (or with Alt+↑/↓). Saving over a preset keeps its place.
@@ -201,6 +201,7 @@ band chip has a hint of its own. An opened hint stays until you press elsewhere 
 | **+**         | Header, EQ bands, mixer         | Adds an effect, an EQ band or a parallel branch.                                                                         |
 | Snowflake     | Analyzer header, Denoiser       | Freezes what an analyzer shows (it keeps measuring) or the noise floor. Histories fill in the frozen stretch on thawing. |
 | Reset knob    | Effect header, Loudness         | Resets the effect's settings, or starts the loudness readings over.                                                      |
+| Fader         | Effect header                   | Opens the effect's output fader and level meter; lit while the level is changed.                                         |
 | Merging lanes | Parallel group header           | Flattens the group into its effects in series.                                                                           |
 | Bin           | Denoiser                        | Forgets the learned noise profile.                                                                                       |
 | ● / ■         | Denoiser                        | Starts and stops learning the noise profile.                                                                             |

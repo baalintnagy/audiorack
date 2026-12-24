@@ -1,6 +1,5 @@
 import type { Effect, EffectParamsMap } from '../../shared/effects';
 import { EffectColorContext } from '../components/effectColor';
-import { OutputStrip } from '../components/panel/OutputStrip';
 import { itemColor } from '../../shared/effects';
 import { BassBoostEditor } from './BassBoostEditor';
 import { ChorusEditor } from './ChorusEditor';
@@ -28,7 +27,7 @@ import { TransientEditor } from './transient/TransientEditor';
 import { UtilityEditor } from './UtilityEditor';
 import { VinylEditor } from './vinyl/VinylEditor';
 
-/** The editor of `effect` and its output fader, whose controls take the effect's color. */
+/** The editor of `effect`, whose controls take the effect's color. */
 export function EffectEditor({
     effect,
     setParams,
@@ -39,10 +38,7 @@ export function EffectEditor({
     const color = itemColor(effect);
     return (
         <EffectColorContext.Provider value={color}>
-            <div className="editor-row">
-                {editorOf(effect, setParams, color)}
-                <OutputStrip effect={effect} setParams={setParams} />
-            </div>
+            {editorOf(effect, setParams, color)}
         </EffectColorContext.Provider>
     );
 }

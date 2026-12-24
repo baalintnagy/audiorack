@@ -190,12 +190,6 @@ html.side-panel .control-group-body {
 
 /* Too narrow for a column beside the rack: the master section goes below it. */
 @media (max-width: 560px) {
-    /* Leaves the Utility's sound stage room beside its readout and output fader. */
-    html.side-panel .utility-readout {
-        width: 104px;
-        padding: 6px;
-    }
-
     html.side-panel .body {
         grid-template-columns: minmax(0, 1fr);
         grid-template-rows: minmax(0, 1fr) auto;

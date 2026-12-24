@@ -82,7 +82,7 @@ const SPECTRUM_FLOOR = -82;
 const SPECTRUM_CEILING = 8;
 
 /** How high a spectrum's level `value` in bin `index` is drawn, as a share of the display. */
-export function spectrumShare(value: number, index: number): number {
+function spectrumShare(value: number, index: number): number {
     // Tilt by +4.5 dB/octave so music reads roughly flat, as analyzers commonly do.
     const tilted = value + 4.5 * Math.log2(SPECTRUM_FREQUENCIES[index] / 1000);
     return clamp((tilted - SPECTRUM_FLOOR) / (SPECTRUM_CEILING - SPECTRUM_FLOOR), 0, 1);

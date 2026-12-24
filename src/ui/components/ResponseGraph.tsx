@@ -22,6 +22,7 @@ import {
     xToFrequency,
     yToDb,
 } from '../graph';
+import type { SignalReading } from '../../shared/messages';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas, type CanvasFrame } from '../useCanvas';
 import { clamp } from '../../dsp/util';
@@ -77,6 +78,22 @@ function controlNode(
  * the curve, the part of the sound that the curve lets through, for a filter beside the signal.
  */
 type CurveGlow = 'change' | 'output' | 'part';
+
+/** The spectrum that lights the area of a curve with the given response, in dB. */
+function glowLevels(
+    glow: CurveGlow,
+    signal: SignalReading | undefined,
+    response: Float32Array,
+): number[] | undefined {
+    switch (glow) {
+        case 'change':
+            return changedLevels(signal);
+        case 'output':
+            return signal?.post;
+        case 'part':
+            return throughCurve(signal?.pre ?? signal?.post, response);
+    }
+}
 
 /**
  * Frequency-response display over the live spectra of the effect's own output and, for effects
@@ -158,18 +175,12 @@ export function ResponseGraph({
                         ),
                 ),
             );
-            const lit =
-                glow === 'change'
-                    ? changedLevels(signal)
-                    : glow === 'output'
-                      ? signal?.post
-                      : throughCurve(signal?.pre ?? signal?.post, response);
             strokeCurve(ctx, frequencies, response, width, toY, {
                 stroke: color,
                 lineWidth: 2.5,
                 fill: spectrumGlow(
                     ctx,
-                    lit,
+                    glowLevels(glow, signal, response),
                     width,
                     color,
                     glow === 'change' ? undefined : UNDER_CURVE,

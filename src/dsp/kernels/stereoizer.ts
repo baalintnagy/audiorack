@@ -51,7 +51,7 @@ function diffusionCoefficient(diffusion: number): number {
  * The LFO, from -1 to 1, after a number of cycles: two sines whose rates have no common period,
  * so the image wanders without a cycle the ear could follow.
  */
-export function stereoizerDrift(cycles: number): number {
+function stereoizerDrift(cycles: number): number {
     const slower = (Math.sqrt(5) - 1) / 2;
     return 0.6 * Math.sin(2 * Math.PI * cycles) + 0.4 * Math.sin(2 * Math.PI * cycles * slower);
 }

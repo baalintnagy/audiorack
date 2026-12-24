@@ -139,9 +139,9 @@ class Drift {
 export const VINYL_FIELDS = { cents: 0, dropout: 1, clicks: 2, pops: 3 };
 
 /**
- * Vinyl and tape: wow, flutter and warp bend the pitch through a moving delay, the signal saturates,
- * the band narrows with age, and the medium adds its noise: hiss and rumble with clicks and pops
- * on vinyl, hiss and dropouts on tape.
+ * Vinyl and tape: wow, flutter and warp bend the pitch through a moving delay, the signal
+ * saturates, the band narrows with age, and the medium adds its noise: hiss and rumble with
+ * clicks and pops on vinyl, hiss and dropouts on tape.
  */
 export class VinylKernel implements Kernel<VinylParams> {
     /** The center delay in whole samples: the chain compensates it around bypass and branches. */

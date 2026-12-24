@@ -81,7 +81,14 @@ export function BandSplitDisplay({
                 };
             });
             const signal = signalOf(telemetry, group.id);
-            drawBandGlow(ctx, edges, height, signal?.post, lights, selected, tint);
+            drawBandGlow(ctx, {
+                edges,
+                height,
+                spectrum: signal?.post,
+                bands: lights,
+                selected,
+                tint,
+            });
             drawGrid(ctx, width, height);
             drawSignalSpectra(ctx, signal, width, height);
             drawBandNames(

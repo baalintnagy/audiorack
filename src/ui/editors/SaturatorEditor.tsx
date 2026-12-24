@@ -122,18 +122,17 @@ export function SaturatorEditor({ effect, setParams, color }: EditorProps<'satur
             const meters = readingsOf(telemetry, effect.id) ?? [];
             const readings = meters.slice(0, count);
             const signal = signalOf(telemetry, effect.id);
-            drawBandGlow(
-                ctx,
+            drawBandGlow(ctx, {
                 edges,
                 height,
-                signal?.post,
-                p.bands.map((item, index) => ({
+                spectrum: signal?.post,
+                bands: p.bands.map((item, index) => ({
                     level: dbToGain(meters[count + index] ?? -Infinity),
                     silenced: item.mute || (soloed && !item.solo),
                 })),
-                bandIndex,
-                bandColor,
-            );
+                selected: bandIndex,
+                tint: bandColor,
+            });
             drawGrid(ctx, w, height);
             drawSignalSpectra(ctx, signal, w, height);
             // Without readings, as when processing stops, the heat empties at once.

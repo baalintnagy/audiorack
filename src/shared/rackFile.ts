@@ -6,7 +6,7 @@ import { normalizeRack } from './normalize';
 import { presetPanelOrder, presetPins } from './storage';
 
 /** The ending of a rack file's name. */
-export const RACK_FILE_EXTENSION = '.audiorack.json';
+const RACK_FILE_EXTENSION = '.audiorack.json';
 
 /** The panel pins and custom order kept with a rack; empty lists are left out of a file. */
 export interface RackFileLayout {

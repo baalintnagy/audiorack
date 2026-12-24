@@ -103,11 +103,6 @@ export function reverbDecayAt(
 }
 
 /**
- * Algorithmic reverb: a predelay, early reflections, and a tail from an eight-line feedback
- * delay network with a Householder matrix. Each line has a three-band loop filter, so the lows,
- * mids and highs decay over their own times, and moves slowly against metallic ringing.
- */
-/**
  * How loud the reverb's lows (below the crossover), mids and highs (above the damping) ring, for
  * its display: two one-pole splits of its output.
  */
@@ -141,6 +136,11 @@ class BandWatch {
     }
 }
 
+/**
+ * Algorithmic reverb: a predelay, early reflections, and a tail from an eight-line feedback
+ * delay network with a Householder matrix. Each line has a three-band loop filter, so the lows,
+ * mids and highs decay over their own times, and moves slowly against metallic ringing.
+ */
 export class ReverbKernel implements Kernel<ReverbParams> {
     private readonly predelayLeft: DelayLine;
     private readonly predelayRight: DelayLine;

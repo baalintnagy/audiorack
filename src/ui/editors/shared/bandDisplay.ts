@@ -48,6 +48,18 @@ interface BandLight {
     silenced: boolean;
 }
 
+/** The bands to light on a band display `height` high. */
+interface BandGlow {
+    /** Where the bands meet, from the left edge of the display to its right. */
+    edges: number[];
+    height: number;
+    /** The spectrum coming out of the effect, if measured. */
+    spectrum: number[] | undefined;
+    bands: BandLight[];
+    selected: number;
+    tint: (index: number) => string;
+}
+
 /**
  * Lights each band of a band display by its level, and within it each frequency by `spectrum`,
  * what comes out: the selected band a little more, a silenced one barely. The band split, the
@@ -55,12 +67,7 @@ interface BandLight {
  */
 export function drawBandGlow(
     ctx: CanvasRenderingContext2D,
-    edges: number[],
-    height: number,
-    spectrum: number[] | undefined,
-    bands: BandLight[],
-    selected: number,
-    tint: (index: number) => string,
+    { edges, height, spectrum, bands, selected, tint }: BandGlow,
 ) {
     bands.forEach(({ level, silenced }, index) => {
         ctx.fillStyle = silenced

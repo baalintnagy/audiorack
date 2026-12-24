@@ -184,7 +184,8 @@ export class SpectrumPair {
             im[i] = (second.left[b] + second.right[b]) * 0.5 * this.window[i];
         }
         this.fft.forward(re, im);
-        // Separate the two real spectra: A = (Z[k] + conj Z[n-k]) / 2, B = (Z[k] - conj Z[n-k]) / 2i.
+        // Separate the two real spectra:
+        // A = (Z[k] + conj Z[n-k]) / 2, B = (Z[k] - conj Z[n-k]) / 2i.
         const scale = powerScale(n) / 4;
         for (let k = 0; k < n / 2; k++) {
             const mirror = (n - k) & (n - 1);

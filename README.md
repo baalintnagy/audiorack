@@ -178,8 +178,8 @@ meter stays empty, and all meters drop to zero when processing stops. Every
 effect except the analyzers has an output fader with a meter of what comes out of it, opened from
 its header (the Utility's is its gain). Every display
 shows its effect's own signal, so the rack's input and output gain do not change them. On displays
-over frequency, the colored area of a curve or band lights up at the frequencies that sound. Factory
-presets are included; your own presets can be saved, exported and imported as JSON, and put in any
+over frequency, the colored area of a curve or band lights up at the frequencies that sound.
+Factory presets are included; your own presets can be saved, exported and imported as JSON, and put in any
 order by dragging them in the preset menu (or with Alt+↑/↓). Saving over a preset keeps its place.
 The menu opens with a search field that narrows the presets by name and description as you type;
 Enter loads the first match.
@@ -250,9 +250,9 @@ serial chain, summed back afterwards. Any parallel group of up to six branches c
 all-pass compensation, so with empty branches at 0 dB the sum is the input with a flat response.
 Above the mixer, a band display shows the group's input and output spectra with draggable
 crossovers; each band glows with its level at the frequencies that sound, and its node sets
-the branch's level (up), pan (across) and width (wheel). Right-click a band to hear it alone, and again to
-hear them all. The mixer below has a strip per band with the same controls as a parallel branch: fader, meter, pan,
-width, mute, solo and polarity. Adding a band splits the widest one; removing one hands its range
+the branch's level (up), pan (across) and width (wheel). Right-click a band to hear it alone,
+and again to hear them all. The mixer below has a strip per band with the same controls as a
+parallel branch: fader, meter, pan, width, mute, solo and polarity. Adding a band splits the widest one; removing one hands its range
 to a neighbour. Empty lanes in the chain show their frequency range.
 
 ### Per-tab racks

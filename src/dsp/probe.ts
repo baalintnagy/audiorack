@@ -84,8 +84,8 @@ function probeSpectra(kind: SpectraKind, sampleRate: number): ProbeSpectra | und
 }
 
 /**
- * Watches one effect's or group's own signal, on its way in and on its way out: levels always, and the
- * spectra its display draws. See {@link SignalReading}.
+ * Watches one effect's or group's own signal, on its way in and on its way out: levels always,
+ * and the spectra its display draws. See {@link SignalReading}.
  */
 export class SignalProbe {
     private readonly input = new LevelMeter();

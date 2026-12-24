@@ -42,7 +42,7 @@ const SITE = { width: 800, height: 600, dressed: false };
 // or display need the room of a common window.
 const ROOMY = { width: 1067, height: 800, scale: 0.75 };
 const SITE_SHOTS = [
-    { file: 'equalizer.jpg', slot: 'EQ', settle: 4000 },
+    { file: 'equalizer.jpg', slot: 'EQ', settle: 4000, ...ROOMY },
     { file: 'compressor.jpg', slot: 'COMP', settle: 11000, ...ROOMY },
     { file: 'limiter.jpg', slot: 'LIM', settle: 6000 },
     { file: 'multiband.jpg', slot: 'MB', settle: 5000 },
@@ -63,10 +63,10 @@ const SITE_SHOTS = [
 // leveler needs a while of the demo to show how it rides the level.
 const EXTRA_RACK = readFileSync(join(ROOT, 'site', 'extra-rack.json'), 'utf8');
 const EXTRA_SHOTS = [
-    { file: 'saturator.jpg', slot: 'SAT', settle: 6000 },
+    { file: 'saturator.jpg', slot: 'SAT', settle: 6000, ...ROOMY },
     { file: 'leveler.jpg', slot: 'LVL', settle: 25000 },
     { file: 'transient.jpg', slot: 'TRANS', settle: 9000 },
-].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...shot, ...SITE }));
+].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...SITE, ...shot }));
 
 // The effects group, from a rack of their own in which each is bypassed except while its own
 // picture is taken, so each display shows that effect alone on the demo track.
@@ -378,14 +378,20 @@ async function captureSidePanel(page, origin, { path, width, height, scale }) {
     await page.waitFor(`${PANEL_DOCUMENT}?.querySelector(".capture") !== null`);
     await page.evaluate(`${PANEL_DOCUMENT}.querySelector(".capture").click(); true`);
     await page.waitFor(`${PANEL_DOCUMENT}.querySelector(".capture.on") !== null`, 30000);
+    // Every item starts pinned; unpin them all, so only the scene's own pins stay.
+    await page.waitFor(`(() => {
+        const pinned = ${PANEL_DOCUMENT}.querySelector('.panel [data-info="pin"].on');
+        pinned?.click();
+        return pinned === null;
+    })()`);
     for (const slot of SIDE_PANEL.pins) {
         if (!(await page.evaluate(selectSlot(slot, PANEL_DOCUMENT)))) {
             throw new Error(`No ${slot} slot in the default rack.`);
         }
         await sleep(300);
         // The picked panel is the only one until the first pin, then the highlighted one.
-        await page.evaluate(`(${PANEL_DOCUMENT}.querySelector('.panel.selected .pin-button') ??
-            ${PANEL_DOCUMENT}.querySelector('.panel .pin-button')).click(); true`);
+        await page.evaluate(`(${PANEL_DOCUMENT}.querySelector('.panel.selected [data-info="pin"]') ??
+            ${PANEL_DOCUMENT}.querySelector('.panel [data-info="pin"]')).click(); true`);
         await sleep(300);
     }
     await page.evaluate(selectSlot(SIDE_PANEL.slot, PANEL_DOCUMENT));

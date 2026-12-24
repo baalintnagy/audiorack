@@ -118,8 +118,11 @@ through [`site/screenshot-rack.json`](../site/screenshot-rack.json), which holds
 analyzer and a parallel group, and saves one 800×600 picture of each module to `site/images/`,
 undressed, as the demo looks on the site. The gate, filter, de-esser and denoiser are bypassed in
 that rack and switched on for their own pictures; for the denoiser the page plays the demo track
-with added hiss and hum. That rack is full, so the saturator's, the leveler's and the transient shaper's pictures come
-from a small rack of their own, [`site/extra-rack.json`](../site/extra-rack.json), played last.
+with added hiss and hum. That rack is full, so the other modules have racks of their own:
+[`site/extra-rack.json`](../site/extra-rack.json) for the saturator, the leveler and the transient
+shaper, [`site/effects-rack.json`](../site/effects-rack.json) for the effects, each switched on
+only for its own picture, and [`site/bandsplit-rack.json`](../site/bandsplit-rack.json) for the
+band split.
 The side panel screenshot is staged by
 [`promo/side-panel.html`](promo/side-panel.html): a sample video page with the rack docked in a
 panel next to it, the equalizer and the spectrogram pinned and the equalizer picked. The panel is

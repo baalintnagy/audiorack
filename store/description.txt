@@ -12,8 +12,10 @@ Turn down videos that are too loud, bring up quiet dialogue, clean hiss and hum 
 • Hands-on displays: drag curves, lines and nodes right on the displays. A node sets two settings as you move it and a third with its ring, like the threshold, ratio and knee of the compressor.
 • Your colors: give every effect in the chain an accent color of its own, and every band, tap and branch a color of its own.
 • Global bypass for instant before/after comparison, plus input and output gain with level meters.
-• An output fader with a level meter on every effect, so each one feeds the next at the right level.
+• An output fader with a level meter on every effect, one click away in its header, so each one feeds the next at the right level.
+• Living displays: curves and bands light up at the frequencies that sound, so you see at a glance what an effect is working on.
 • Copy a whole stack, side panel pins, processing and view included, and paste it into another tab.
+• Find any effect by typing a few letters. Hints explain every control, and one button turns them off.
 
 ★ TWELVE PROCESSORS
 • Equalizer: up to 12 bands (bell, shelves, notch, band pass and 12–48 dB/oct cuts), dragged right on top of a live spectrum, with a ring on each point for its width; right-click a point to hear its band alone.

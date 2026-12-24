@@ -78,6 +78,8 @@
                     "Reverb, filter delay, chorus, phaser and flanger, stereoizer, pitch and frequency shifter, distortion, vinyl and tape",
                     "Spectrum, spectrogram, stereo image and EBU R128 loudness meters",
                     "Series, parallel and band-split routing, with a separate rack per tab",
+                    "Output fader with a level meter on every effect",
+                    "Displays lit at the frequencies that sound",
                     "Side panel and pop-out window"
                 ]
             }
@@ -160,9 +162,11 @@
                 <p class="section-lead">
                     Add processors and effects, drag them into the order you want, or side by side
                     in parallel branches, and bypass any of them with a click. Bypassing crossfades,
-                    so there are no clicks or pops. The displays are controls too: drag a node to
-                    set two settings at once, its ring for a third and its dotted guides for one
-                    each, or drag a threshold line, and give each one an accent color of your own.
+                    so there are no clicks or pops, and every one has an output fader with a level
+                    meter in its header. Curves and bands light up at the frequencies that sound.
+                    The displays are controls too: drag a node to set two settings at once, its ring
+                    for a third and its dotted guides for one each, or drag a threshold line, and
+                    give each one an accent color of your own.
                 </p>
                 <div class="modules">
                     <article class="module" style="--tint: #4fb3ff">
@@ -247,7 +251,8 @@
                             compresses each one on its own, so a booming bass no longer pushes down
                             the voice. Drag the crossovers in the display, and each band's node up
                             for its threshold, sideways for its ratio and its ring for makeup gain;
-                            solo, mute or bypass any band, or right-click it to hear it alone.
+                            solo, mute or bypass any band, or right-click it to hear it alone. Each
+                            band glows at the frequencies that sound in it.
                         </p>
                     </article>
                     <article class="module" style="--tint: #ff7a59">
@@ -446,8 +451,9 @@
                         <p>
                             Swept all-pass notches with 2 to 12 stages, or the jet sweep of a
                             flanger, with feedback and the left and right sweeps apart. The live
-                            response moves over the output spectrum as it sweeps. Drag the node for
-                            the center and feedback, its ring for the depth.
+                            response moves over the output spectrum as it sweeps, and its notches
+                            light up where they cut into the sound. Drag the node for the center and
+                            feedback, its ring for the depth.
                         </p>
                     </article>
                     <article class="module" style="--tint: #8fa8ff">
@@ -668,6 +674,7 @@
                 </p>
                 <div class="modules">
                     <article class="module" style="--tint: #6f8cff">
+                        <h3>Spectrum</h3>
                         <img
                             src="images/spectrum.jpg"
                             width="800"

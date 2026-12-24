@@ -179,10 +179,10 @@ effect except the analyzers has an output fader with a meter of what comes out o
 its header (the Utility's is its gain). Every display
 shows its effect's own signal, so the rack's input and output gain do not change them. On displays
 over frequency, the colored area of a curve or band lights up at the frequencies that sound.
-Factory presets are included; your own presets can be saved, exported and imported as JSON, and put in any
-order by dragging them in the preset menu (or with Alt+↑/↓). Saving over a preset keeps its place.
-The menu opens with a search field that narrows the presets by name and description as you type;
-Enter loads the first match.
+Factory presets are included; your own presets can be saved, exported and imported as JSON, and
+put in any order by dragging them in the preset menu (or with Alt+↑/↓). Saving over a preset
+keeps its place. The menu opens with a search field that narrows the presets by name and
+description as you type; Enter loads the first match.
 
 The header has two rows. The first holds the **Process tab** button with the tab's title, the
 **This tab / All tabs** switch and the window buttons (dock in the side panel, open in a larger
@@ -202,7 +202,7 @@ band chip has a hint of its own. An opened hint stays until you press elsewhere 
 | **+**         | Header, EQ bands, mixer         | Adds an effect, an EQ band or a parallel branch.                                                                         |
 | Snowflake     | Analyzer header, Denoiser       | Freezes what an analyzer shows (it keeps measuring) or the noise floor. Histories fill in the frozen stretch on thawing. |
 | Reset knob    | Effect header, Loudness         | Resets the effect's settings, or starts the loudness readings over.                                                      |
-| Fader         | Effect header                   | Opens the effect's output fader and level meter; lit while the level is changed.                                         |
+| Fader         | Effect header                   | Opens the effect's output fader and level meter; filled while the level is changed.                                      |
 | Merging lanes | Parallel group header           | Flattens the group into its effects in series.                                                                           |
 | Bin           | Denoiser                        | Forgets the learned noise profile.                                                                                       |
 | ● / ■         | Denoiser                        | Starts and stops learning the noise profile.                                                                             |
@@ -252,8 +252,9 @@ Above the mixer, a band display shows the group's input and output spectra with 
 crossovers; each band glows with its level at the frequencies that sound, and its node sets
 the branch's level (up), pan (across) and width (wheel). Right-click a band to hear it alone,
 and again to hear them all. The mixer below has a strip per band with the same controls as a
-parallel branch: fader, meter, pan, width, mute, solo and polarity. Adding a band splits the widest one; removing one hands its range
-to a neighbour. Empty lanes in the chain show their frequency range.
+parallel branch: fader, meter, pan, width, mute, solo and polarity. Adding a band splits the
+widest one; removing one hands its range to a neighbour. Empty lanes in the chain show their
+frequency range.
 
 ### Per-tab racks
 
@@ -453,10 +454,12 @@ Other scripts: `npm test` (Vitest DSP and state tests), `npm run check` (TypeScr
 `site/` holds the GitHub Pages site: a landing page, the privacy policy (rendered from
 `PRIVACY.md` at build time) and screenshots. Every picture, one per module plus the side panel,
 is captured with the store screenshots by `npm run store:assets` from
-[`site/screenshot-rack.json`](site/screenshot-rack.json), and the modules that no longer fit it from
-[`site/extra-rack.json`](site/extra-rack.json) and
-[`site/effects-rack.json`](site/effects-rack.json) (see [`store/`](store/README.md)). `npm run site` builds it into `site-dist/`,
-including the in-browser demo (`vite build --mode demo`, the rack UI with relative URLs).
+[`site/screenshot-rack.json`](site/screenshot-rack.json), and the modules that no longer fit it
+from [`site/extra-rack.json`](site/extra-rack.json),
+[`site/effects-rack.json`](site/effects-rack.json) and
+[`site/bandsplit-rack.json`](site/bandsplit-rack.json) (see [`store/`](store/README.md)).
+`npm run site` builds it into `site-dist/`, including the in-browser demo
+(`vite build --mode demo`, the rack UI with relative URLs).
 `npm run site:preview` serves the result locally.
 
 `.github/workflows/pages.yml` deploys it on pushes to `main` that touch the site, the app

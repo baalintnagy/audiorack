@@ -73,6 +73,11 @@
     color: #4fb3ff;
 }
 
+/* It glows blue under the pointer even while off and gray, unlike the other gray buttons. */
+.ghost.hints-switch:hover:not(:disabled) {
+    box-shadow: 0 0 25px color-mix(in srgb, #4fb3ff 94%, transparent);
+}
+
 /*
  * Styled like the add-effect button: blue while the story is closed, the accent color once it is
  * open.

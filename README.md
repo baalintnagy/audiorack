@@ -26,7 +26,8 @@ group and band can wear a [color of your own](#accent-colors), saved with the ra
 
 ## Modules
 
-The add menu groups them in studio terms: processors, effects and analyzers.
+The add menu groups them in studio terms: processors, effects and analyzers. It opens with a
+search field that narrows the list by name and description as you type; Enter adds the first match.
 
 ### Processors
 

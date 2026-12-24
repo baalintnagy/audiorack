@@ -6,7 +6,6 @@ import {
     MAX_PRESET_NAME,
     moveListItem,
     nextPresetName,
-    presetMatches,
     upsertPreset,
 } from '../src/shared/presets';
 
@@ -59,26 +58,6 @@ describe('preset order', () => {
             'Three',
             'Four',
         ]);
-    });
-});
-
-describe('preset search', () => {
-    it('matches every word typed, in any order, in the name or the description', () => {
-        expect(presetMatches('voice', 'Voice Clarity', 'Presence for speech')).toBe(true);
-        expect(presetMatches('speech clar', 'Voice Clarity', 'Presence for speech')).toBe(true);
-        expect(presetMatches('voice bass', 'Voice Clarity', 'Presence for speech')).toBe(false);
-    });
-
-    it('ignores case, accents and punctuation', () => {
-        expect(presetMatches('CAFE', 'Café night')).toBe(true);
-        expect(presetMatches('élan', 'Elan')).toBe(true);
-        expect(presetMatches('lofi radio', 'Lo-Fi Radio')).toBe(true);
-        expect(presetMatches('lo-fi', 'Lo-Fi Radio')).toBe(true);
-    });
-
-    it('matches everything when nothing is typed', () => {
-        expect(presetMatches('', 'Anything')).toBe(true);
-        expect(presetMatches('   ', 'Anything')).toBe(true);
     });
 });
 

@@ -187,8 +187,7 @@
     box-shadow: 0 0 8px currentColor;
 }
 
-/* Pinned to the bottom of the menu, so the name field is in view however long the list is. */
-/* The search field stays at the top of the preset menu while it scrolls. */
+/* The search field stays at the top of its menu while it scrolls. */
 .menu-search {
     position: sticky;
     top: -6px;
@@ -214,6 +213,7 @@
     color: var(--text-faint);
 }
 
+/* Pinned to the bottom of the menu, so the name field is in view however long the list is. */
 .menu-save {
     position: sticky;
     bottom: -6px;

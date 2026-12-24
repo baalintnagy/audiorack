@@ -141,6 +141,21 @@ describe('HintLayer', () => {
         expect(hint()?.textContent).toContain('Solo');
     });
 
+    it('keeps the hint of a button away while its menu is open', () => {
+        render(
+            '<button id="b" title="Presets" aria-haspopup="menu" aria-expanded="true">x</button>',
+        );
+        const button = document.getElementById('b')!;
+        hover(button);
+        wait(SHOW_DELAY_MS);
+        expect(hint()).toBeNull();
+        button.setAttribute('aria-expanded', 'false');
+        hover(container);
+        hover(button);
+        wait(SHOW_DELAY_MS);
+        expect(hint()?.textContent).toContain('Presets');
+    });
+
     it('shows no hints while the pointer sweeps over controls', () => {
         render('<button id="a" title="Bypass">a</button><button id="b" title="Solo">b</button>');
         for (let pass = 0; pass < 4; pass++) {

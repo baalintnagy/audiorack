@@ -56,6 +56,11 @@ function isHintsSwitch(target: Element): boolean {
     return target.closest('[data-info="hints"]') !== null;
 }
 
+/** Whether `target` has its menu open, which its hint would cover, search field first. */
+function hasOpenMenu(target: Element): boolean {
+    return target.matches('[aria-haspopup][aria-expanded="true"]');
+}
+
 /** Text for an element with a story but no title: its accessible name, or its words if a button. */
 function fallbackText(target: Element): string {
     const label = target.getAttribute('aria-label');
@@ -153,6 +158,9 @@ export function HintLayer() {
             showTimer = window.setTimeout(() => {
                 // Read when the wait ends: the press that turns hints off also starts one.
                 if (!pointed || !(enabledRef.current || isHintsSwitch(pointed))) {
+                    return;
+                }
+                if (hasOpenMenu(pointed)) {
                     return;
                 }
                 window.clearTimeout(hideTimer);

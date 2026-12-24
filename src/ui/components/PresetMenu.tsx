@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { countEffects, displayOrder } from '../../shared/chain';
 import type { RackState } from '../../shared/effects';
 import {
@@ -6,9 +6,9 @@ import {
     MAX_PRESET_NAME,
     moveListItem,
     nextPresetName,
-    presetMatches,
     upsertPreset,
 } from '../../shared/presets';
+import { matchesSearch } from '../../shared/search';
 import { rackFileName, rackFileText, readRackFile } from '../../shared/rackFile';
 import {
     loadUserPresets,
@@ -21,7 +21,7 @@ import { useDismiss } from '../useDismiss';
 import { useReorder } from '../useReorder';
 import { IconButton } from './Controls';
 import { FileArrowIcon, GripIcon, SaveIcon } from './icons';
-import { clamp } from '../../dsp/util';
+import { MenuSearch } from './MenuSearch';
 
 /** How the side panel shows a rack: the items pinned open and its custom panel order. */
 export interface PanelLayout {
@@ -32,10 +32,9 @@ export interface PanelLayout {
 /** Drag data type of a preset being reordered in the menu. */
 const PRESET_DRAG_TYPE = 'application/x-audiorack-preset';
 
-/** Height limits of the open menu, and the room it leaves below it in the window. */
-const MENU_MAX_HEIGHT = 430;
+/** The least height of the open menu, and the room it leaves below it, as the add menu does. */
 const MENU_MIN_HEIGHT = 160;
-const MENU_MARGIN = 8;
+const MENU_MARGIN = 10;
 
 /**
  * Factory presets, user presets and files. Factory presets pin all their items in the side panel
@@ -67,8 +66,8 @@ export function PresetMenu({
     const searchInput = useRef<HTMLInputElement>(null);
     const nameShown = naming !== undefined;
 
-    // Keep the menu within the window: in a short popup or side panel it scrolls instead of
-    // running past the bottom edge, where the name field would be out of reach.
+    // The menu may reach down to the bottom of the window, and scrolls beyond that instead of
+    // running past the edge, where the name field would be out of reach.
     useLayoutEffect(() => {
         const element = menu.current;
         if (!open || !element) {
@@ -76,7 +75,7 @@ export function PresetMenu({
         }
         const fit = () => {
             const room = window.innerHeight - element.getBoundingClientRect().top - MENU_MARGIN;
-            element.style.maxHeight = `${clamp(room, MENU_MIN_HEIGHT, MENU_MAX_HEIGHT)}px`;
+            element.style.maxHeight = `${Math.max(room, MENU_MIN_HEIGHT)}px`;
         };
         fit();
         window.addEventListener('resize', fit);
@@ -179,29 +178,18 @@ export function PresetMenu({
     // which is off while searching.
     const searching = query.trim() !== '';
     const factory = FACTORY_PRESETS.filter((preset) =>
-        presetMatches(query, preset.name, preset.description),
+        matchesSearch(query, preset.name, preset.description),
     );
     const yours = userPresets
         .map((preset, index) => ({ preset, index }))
-        .filter(({ preset }) => presetMatches(query, preset.name));
+        .filter(({ preset }) => matchesSearch(query, preset.name));
 
-    /** Enter loads the first match; the down arrow moves into the list. */
-    const onSearchKey = (event: KeyboardEvent<HTMLInputElement>) => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            const [first] = factory;
-            if (first) {
-                loadFactory(first);
-            } else if (yours[0]) {
-                loadUser(yours[0].preset);
-            }
-        } else if (event.key === 'ArrowDown') {
-            event.preventDefault();
-            menu.current?.querySelector<HTMLButtonElement>('[role="menuitem"]')?.focus();
-        } else if (event.key === 'Escape' && query) {
-            // The first Escape clears the search; the next one closes the menu.
-            event.stopPropagation();
-            setQuery('');
+    const loadFirst = () => {
+        const [first] = factory;
+        if (first) {
+            loadFactory(first);
+        } else if (yours[0]) {
+            loadUser(yours[0].preset);
         }
     };
 
@@ -274,17 +262,13 @@ export function PresetMenu({
             {error && <span className="preset-error">{error}</span>}
             {open && (
                 <div className="menu preset-list" role="menu" ref={menu}>
-                    <div className="menu-search">
-                        <input
-                            ref={searchInput}
-                            type="search"
-                            placeholder="Search presets"
-                            aria-label="Search presets"
-                            value={query}
-                            onChange={(event) => setQuery(event.target.value)}
-                            onKeyDown={onSearchKey}
-                        />
-                    </div>
+                    <MenuSearch
+                        ref={searchInput}
+                        label="Search presets"
+                        query={query}
+                        onQuery={setQuery}
+                        onPickFirst={loadFirst}
+                    />
                     {factory.length > 0 && <div className="menu-heading">Factory</div>}
                     {factory.map((preset) => (
                         <button

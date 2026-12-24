@@ -229,7 +229,7 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                         ref={scope}
                         className="stereo-scope"
                     />
-                    <FrequencyImage id={effect.id} />
+                    <FrequencyImage id={effect.id} color={color} />
                 </div>
                 <canvas
                     data-info="meters"
@@ -270,8 +270,8 @@ export function StereoEditor({ effect, setParams, color }: EditorProps<'stereo'>
                 </ControlGroup>
                 <div className="control-note">
                     Scope: vertical traces are mono content, horizontal ones are side content. By
-                    frequency: each band sits where it is panned and is as wide as its stereo
-                    content; green is in phase, red cancels when summed to mono.
+                    frequency: each band's dot marks where it is panned, and its bar is as wide as
+                    its stereo content; red cancels when summed to mono.
                 </div>
             </div>
         </div>

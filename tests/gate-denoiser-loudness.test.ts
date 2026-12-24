@@ -6,7 +6,7 @@ import { GATE_FIELDS } from '../src/dsp/kernels/gate';
 import { LOUDNESS_FIELDS } from '../src/dsp/kernels/loudness';
 import { UTILITY_FIELDS } from '../src/dsp/kernels/utility';
 import { TruePeakMeter } from '../src/dsp/loudness';
-import { logFrequencies } from '../src/shared/spectrum';
+import { MAX_FREQUENCY, MIN_FREQUENCY } from '../src/shared/spectrum';
 import {
     NOISE_PROFILE_BANDS,
     defaultParams,
@@ -271,9 +271,10 @@ describe('stereo image by frequency', () => {
         processStereo(left, right, (l, r, frames) => kernel.process(l, r, frames));
         const readings = kernel.takeMeters?.() ?? [];
         expect(readings).toHaveLength(STEREO_FIELDS.bands + STEREO_BANDS * STEREO_BAND_FIELDS.size);
-        const frequencies = logFrequencies(STEREO_BANDS);
         return (frequency: number) => {
-            const band = frequencies.findIndex((value) => value >= frequency);
+            const share =
+                Math.log(frequency / MIN_FREQUENCY) / Math.log(MAX_FREQUENCY / MIN_FREQUENCY);
+            const band = Math.floor(share * STEREO_BANDS);
             const start = STEREO_FIELDS.bands + band * STEREO_BAND_FIELDS.size;
             return readings.slice(start, start + STEREO_BAND_FIELDS.size);
         };
@@ -288,7 +289,6 @@ describe('stereo image by frequency', () => {
         const center = band(100);
         expect(center[STEREO_BAND_FIELDS.position]).toBeCloseTo(0, 1);
         expect(center[STEREO_BAND_FIELDS.correlation]).toBeCloseTo(1, 1);
-        expect(center[STEREO_BAND_FIELDS.width]).toBeCloseTo(0, 1);
         expect(band(4000)[STEREO_BAND_FIELDS.position]).toBeLessThan(-0.95);
     });
 

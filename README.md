@@ -143,12 +143,12 @@ Add space, movement or character.
 Analyzers are pass-through modules: insert them anywhere in the chain to see the signal at
 that point (for example one before and one after the EQ).
 
-| Analyzer     | What it shows                                                                                                                                                 |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Spectrum     | 2k–8k point FFT of mono, left, right, mid or side on a linear, log or semitone (keyboard) scale, with tilt, smoothing, peak hold, freeze and a hover readout. |
-| Spectrogram  | Scrolling time-frequency image with adjustable floor/ceiling, tilt, Magma, Ice or Mono palettes and freeze.                                                   |
-| Stereo Image | Goniometer with persistence and auto zoom next to the image by frequency; correlation, balance and width; freeze.                                             |
-| Loudness     | EBU R128 meter: momentary, short-term, gated integrated loudness, loudness range, 4× oversampled true peak and freeze.                                        |
+| Analyzer     | What it shows                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Spectrum     | 2k–8k point FFT of mono, left, right, mid or side on a linear, log or semitone (keyboard) scale, with tilt, smoothing, peak hold, freeze and a hover readout.                  |
+| Spectrogram  | Scrolling time-frequency image with adjustable floor/ceiling, tilt, Magma, Ice or Mono palettes and freeze.                                                                    |
+| Stereo Image | Goniometer with persistence and auto zoom next to the image by frequency, with the position, width and phase of 30 third-octave bands; correlation, balance and width; freeze. |
+| Loudness     | EBU R128 meter: momentary, short-term, gated integrated loudness, loudness range, 4× oversampled true peak and freeze.                                                         |
 
 <table>
     <tr>

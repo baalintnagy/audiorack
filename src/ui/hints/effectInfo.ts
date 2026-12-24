@@ -194,7 +194,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
             autoGain:
                 'Scales quiet signals up to fill the scope, so the shape of the image is visible at any level.',
             bandsDisplay:
-                'How wide the image is in each frequency range. Bass is usually narrow and centered; reverbs and pads widen the highs.',
+                'Where each frequency range sits and how wide it is: the dot marks its position, the bar its width, and red means parts cancel in mono. Bass is usually narrow and centered; reverbs and pads widen the highs.',
             meters: 'Correlation and balance. Correlation near +1 is mono-compatible; near 0 is wide; below 0 means parts cancel in mono. Balance shows which side is louder.',
         },
     },

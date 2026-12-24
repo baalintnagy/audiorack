@@ -4,7 +4,14 @@ import type {
     SpectrumParams,
     StereoParams,
 } from '../../shared/effects';
-import { SPECTRUM_BINS, logFrequencies, powerToLogSpectrum } from '../../shared/spectrum';
+import {
+    MAX_FREQUENCY,
+    MIN_FREQUENCY,
+    SILENCE_DB,
+    SPECTRUM_BINS,
+    logFrequencies,
+    powerToLogSpectrum,
+} from '../../shared/spectrum';
 import { FFT, hannWindow } from '../fft';
 import type { Kernel } from './kernel';
 import { clamp, roundTo } from '../util';
@@ -227,21 +234,27 @@ export const STEREO_FIELDS = {
     bands: 4 + STEREO_POINTS * 2,
 };
 
-/** Log-spaced bands of the image by frequency. */
-export const STEREO_BANDS = 48;
-/** Readings per band: level (dB), position (-1 left .. 1 right), width (S/M), correlation. */
-export const STEREO_BAND_FIELDS = { level: 0, position: 1, width: 2, correlation: 3, size: 4 };
+/** Third-octave bands of the image by frequency, from 20 Hz to 20 kHz. */
+export const STEREO_BANDS = 30;
+/** Readings per band: level (dB), position (-1 left .. 1 right) and correlation. */
+export const STEREO_BAND_FIELDS = { level: 0, position: 1, correlation: 2, size: 3 };
 const STEREO_FFT = 4096;
 /** Bins per band at least, so the lowest bands do not rest on a single bin. */
 const STEREO_MIN_BINS = 3;
 /**
  * Time constant of the per-band averages. One FFT frame holds only a few bins in the low bands,
  * far too few to estimate correlation, so the band energies are averaged over several frames.
+ * It is the only smoothing of the image: displays draw the readings as they come.
  */
-const STEREO_AVERAGE_SECONDS = 0.4;
+const STEREO_AVERAGE_SECONDS = 0.25;
 
 function round(value: number) {
     return roundTo(value, 4);
+}
+
+/** Equal-power pan position of two channel energies: -1 left, 0 center, 1 right. */
+function panPosition(left: number, right: number) {
+    return Math.atan2(Math.sqrt(right), Math.sqrt(left)) / (Math.PI / 4) - 1;
 }
 
 /**
@@ -266,24 +279,21 @@ export class StereoKernel implements Kernel<StereoParams> {
 
     constructor(sampleRate: number) {
         this.averageSamples = STEREO_AVERAGE_SECONDS * sampleRate;
-        const frequencies = logFrequencies(STEREO_BANDS);
+        const edge = (index: number) =>
+            MIN_FREQUENCY * Math.pow(MAX_FREQUENCY / MIN_FREQUENCY, index / STEREO_BANDS);
         const binWidth = sampleRate / STEREO_FFT;
         const last = STEREO_FFT / 2 - 1;
-        this.bandBins = Array.from(frequencies, (frequency, index) => {
-            const lower = index > 0 ? Math.sqrt(frequency * frequencies[index - 1]) : frequency;
-            const upper =
-                index < STEREO_BANDS - 1
-                    ? Math.sqrt(frequency * frequencies[index + 1])
-                    : frequency;
-            const from = clamp(Math.round(lower / binWidth), 1, last);
-            const to = clamp(Math.round(upper / binWidth) - 1, from, last);
+        this.bandBins = Array.from({ length: STEREO_BANDS }, (_, index) => {
+            const from = clamp(Math.round(edge(index) / binWidth), 1, last);
+            const to = clamp(Math.round(edge(index + 1) / binWidth) - 1, from, last);
             if (to - from + 1 >= STEREO_MIN_BINS) {
                 return [from, to];
             }
             // Too narrow: widen around the band's own bin.
+            const center = edge(index + 0.5);
             const start = Math.min(
                 last - STEREO_MIN_BINS + 1,
-                Math.max(1, Math.round(frequency / binWidth) - (STEREO_MIN_BINS >> 1)),
+                Math.max(1, Math.round(center / binWidth) - (STEREO_MIN_BINS >> 1)),
             );
             return [start, start + STEREO_MIN_BINS - 1];
         });
@@ -391,19 +401,15 @@ export class StereoKernel implements Kernel<StereoParams> {
             const averageLr = averages[slot + 2];
             const averageTotal = averageL + averageR;
             if (total / count < 1e-14 || averageTotal / count < 1e-14) {
-                readings.push(-140, 0, 0, 0);
+                readings.push(SILENCE_DB, 0, 0);
                 continue;
             }
-            // Rounding can push either one just below zero for mono or anti-phase content.
-            const mid = Math.max(0, averageTotal + 2 * averageLr);
-            const side = Math.max(0, averageTotal - 2 * averageLr);
             const correlation = averageLr / Math.sqrt(Math.max(averageL * averageR, 1e-30));
             readings.push(
                 Math.round(
-                    Math.max(-140, 10 * Math.log10(total / 2 / count) + this.levelOffset) * 10,
+                    Math.max(SILENCE_DB, 10 * Math.log10(total / 2) + this.levelOffset) * 10,
                 ) / 10,
-                round((averageR - averageL) / averageTotal),
-                round(Math.min(10, Math.sqrt(side / Math.max(mid, 1e-20)))),
+                round(panPosition(averageL, averageR)),
                 round(clamp(correlation, -1, 1)),
             );
         }

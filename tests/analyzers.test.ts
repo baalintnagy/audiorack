@@ -199,7 +199,7 @@ describe('stereo analyzer', () => {
             const start = STEREO_FIELDS.bands + band * STEREO_BAND_FIELDS.size;
             return {
                 position: readings[start + STEREO_BAND_FIELDS.position],
-                width: readings[start + STEREO_BAND_FIELDS.width],
+                level: readings[start + STEREO_BAND_FIELDS.level],
                 correlation: readings[start + STEREO_BAND_FIELDS.correlation],
             };
         });
@@ -209,28 +209,59 @@ describe('stereo analyzer', () => {
         const signal = noise(1, 0.3);
         bandReadings(signal, signal).forEach((band) => {
             expect(band.correlation).toBeCloseTo(1, 3);
-            expect(band.width).toBeCloseTo(0, 2);
             expect(band.position).toBeCloseTo(0, 3);
         });
         const inverted = signal.map((value) => -value);
         bandReadings(signal, inverted).forEach((band) => {
             expect(band.correlation).toBeCloseTo(-1, 3);
-            expect(band.width).toBe(10);
         });
     });
 
     it('averages the low bands instead of reading noise from a single frame', () => {
-        // Shared noise plus a little independent noise per channel: the same correlation and
-        // S/M width in every band, centered.
+        // Shared noise plus a little independent noise per channel: the same correlation in
+        // every band, centered.
         const common = noise(2, 0.3, 5);
         const left = noise(2, 0.3, 1).map((value, i) => common[i] + 0.45 * value);
         const right = noise(2, 0.3, 2).map((value, i) => common[i] + 0.45 * value);
         const correlation = 1 / (1 + 0.45 ** 2);
-        const width = Math.sqrt((2 * 0.45 ** 2) / (4 + 2 * 0.45 ** 2));
         bandReadings(left, right).forEach((band) => {
             expect(Math.abs(band.correlation - correlation)).toBeLessThan(0.15);
-            expect(Math.abs(band.width - width)).toBeLessThan(0.15);
             expect(Math.abs(band.position)).toBeLessThan(0.2);
+        });
+    });
+
+    it('places each band by equal-power panning', () => {
+        const signal = noise(1, 0.3);
+        const silence = new Float32Array(signal.length);
+        // A channel at tan(22.5°) of the other's level sits halfway to the louder side.
+        const quieter = signal.map((value) => value * Math.tan(Math.PI / 8));
+        const positionsOf = (left: Float32Array, right: Float32Array) =>
+            bandReadings(left, right).map((band) => band.position);
+
+        positionsOf(signal, silence).forEach((value) => expect(value).toBeCloseTo(-1, 3));
+        positionsOf(silence, signal).forEach((value) => expect(value).toBeCloseTo(1, 3));
+        positionsOf(quieter, signal).forEach((value) => expect(value).toBeCloseTo(0.5, 2));
+    });
+
+    it('reads the level of a whole band', () => {
+        const signal = sine(1100, 1, 1);
+        const levels = bandReadings(signal, signal).map((band) => band.level);
+
+        // The window spreads a sine over neighboring bins, which adds up to 1.8 dB.
+        expect(Math.max(...levels)).toBeGreaterThan(0);
+        expect(Math.max(...levels)).toBeLessThan(2);
+        expect(levels.indexOf(Math.max(...levels))).toBe(
+            Math.floor((STEREO_BANDS * Math.log(1100 / 20)) / Math.log(1000)),
+        );
+    });
+
+    it('follows a sudden change of the image within 0.7 s', () => {
+        const signal = noise(2, 0.3);
+        const change = signal.length - Math.round(0.7 * SAMPLE_RATE);
+        const right = signal.map((value, i) => (i < change ? value : -value));
+
+        bandReadings(signal, right).forEach((band) => {
+            expect(band.correlation).toBeLessThan(-0.75);
         });
     });
 });

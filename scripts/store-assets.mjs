@@ -39,7 +39,7 @@ const STORE_SHOTS = [
 const SITE_RACK = readFileSync(join(ROOT, 'site', 'screenshot-rack.json'), 'utf8');
 const SITE = { width: 800, height: 600, dressed: false };
 // A site picture of a page a third wider, shrunk to the same size: for panels whose controls
-// need the room of a common window to fit in one row.
+// or display need the room of a common window.
 const ROOMY = { width: 1067, height: 800, scale: 0.75 };
 const SITE_SHOTS = [
     { file: 'equalizer.jpg', slot: 'EQ', settle: 4000 },
@@ -54,7 +54,7 @@ const SITE_SHOTS = [
     { file: 'parallel.jpg', slot: 'PAR', settle: 6000 },
     { file: 'spectrum.jpg', slot: 'SPEC', settle: 4000 },
     { file: 'spectrogram.jpg', slot: 'SGRAM', settle: 20000 },
-    { file: 'stereo.jpg', slot: 'IMAGE', settle: 5000 },
+    { file: 'stereo.jpg', slot: 'IMAGE', settle: 5000, ...ROOMY },
     { file: 'loudness.jpg', slot: 'LUFS', settle: 35000 },
     { file: 'denoiser.jpg', slot: 'DN', enable: true, noisy: true, settle: 8000 },
 ].map(({ file, ...shot }) => ({ path: join(SITE_IMAGE_DIR, file), ...SITE, ...shot }));

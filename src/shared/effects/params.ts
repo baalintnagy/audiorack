@@ -418,6 +418,9 @@ export interface StereoizerParams {
     delayMs: number;
     /** Bands: how many bands take turns. */
     bands: (typeof STEREOIZER_BANDS)[number];
+    /** How far a slow LFO moves the delays or the bands, so the image drifts. */
+    motion: number;
+    motionRate: number;
     /** Low cut of the generated side, keeping the bass in the center. */
     lowCutHz: number;
     highCutHz: number;

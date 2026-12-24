@@ -260,7 +260,7 @@ export const EFFECT_TEXTS: Record<EffectType, EffectTexts> = {
         overview:
             'The stereoizer invents a stereo image for mono sound, such as old recordings, phone videos and single microphones. It makes a side signal from what both channels share, adds it to the left and subtracts it from the right, so it cancels when the sound is played in mono. Stereo that is already there is kept.',
         display:
-            'What the left (solid) and right (dashed) channels gain at each frequency from a mono sound. The gap between them lights up where the invented side is sounding, and its spectrum rises in color over that of the sound. The dashed lines set the low cut, the high cut and the amount, which is the most a channel can gain.',
+            'What the left (solid) and right (dashed) channels gain at each frequency from a mono sound. The gap between them lights up where the invented side is sounding, and its spectrum rises in color over that of the sound. The dashed lines set the low cut, the high cut and the amount, which is the most a channel can gain. With movement, the curves drift as the sound does.',
         controls: {
             mode: 'How the side signal is made. Diffuse smears the phase for an even, airy width. Delay uses a short delay, the classic Haas trick, for a roomier sound. Bands leans neighboring frequency bands left and right in turn, for the most obvious spread.',
             bandsDisplay:

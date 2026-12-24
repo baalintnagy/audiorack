@@ -183,6 +183,10 @@ export const SPEC_INFO: Record<SpecKey, string> = {
         'How loud the invented side signal is. A little opens up a mono recording; a lot sounds very wide, but hollow on headphones and up to twice as loud in places. The mono sum stays the same at any amount.',
     stereoizerDelayMs:
         'How far the side signal lags behind. Short times color the sound more; longer ones feel more spacious, until clicks and drum hits begin to double above about 25 ms.',
+    stereoizerMotion:
+        'How far the image drifts on its own. It slides the bands up and down the spectrum, or moves the delays of the other modes, so nothing stays stuck on one side. A little keeps a widened recording alive; a lot swirls. Zero holds it still.',
+    stereoizerMotionRate:
+        'How fast the image drifts. Slow rates, below about 0.3 Hz, are felt more than heard; faster ones sway audibly and add a touch of chorus. The movement never quite repeats.',
     stereoizerLowCut:
         'Keeps everything below this frequency in the center. Wide bass sounds weak and unfocused, so 100 to 300 Hz is a good place to start.',
     semitones:

@@ -352,6 +352,16 @@ export const SPECS = {
         scale: 'log',
         decimals: 1,
     },
+    stereoizerMotion: { label: 'Depth', min: 0, max: 100, default: 0, unit: '%' },
+    stereoizerMotionRate: {
+        label: 'Rate',
+        min: 0.02,
+        max: 2,
+        default: 0.15,
+        unit: 'Hz',
+        scale: 'log',
+        decimals: 2,
+    },
     stereoizerLowCut: {
         label: 'Low Cut',
         min: 20,

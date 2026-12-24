@@ -265,6 +265,8 @@ export function defaultParams<T extends EffectType>(type: T): EffectParamsMap[T]
             diffusion: 80,
             delayMs: 12,
             bands: 8,
+            motion: 0,
+            motionRate: 0.15,
             lowCutHz: 150,
             highCutHz: 12000,
         },

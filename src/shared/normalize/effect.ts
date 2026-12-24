@@ -372,6 +372,8 @@ const normalizers: { [T in EffectType]: (raw: Loose) => EffectParamsMap[T] } = {
         diffusion: number('diffusion'),
         delayMs: number('stereoizerDelayMs'),
         bands: choice(STEREOIZER_BANDS, 8),
+        motion: number('stereoizerMotion'),
+        motionRate: number('stereoizerMotionRate'),
         lowCutHz: number('stereoizerLowCut'),
         highCutHz: number('wetHighCut'),
     }),

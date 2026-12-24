@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { stereoizerGains } from '../../../dsp/kernels/stereoizer';
+import { stereoizerCurves, STEREOIZER_MOVEMENT } from '../../../dsp/kernels/stereoizer';
 import {
     SPECS,
     STEREOIZER_BANDS,
@@ -27,7 +27,7 @@ import {
 } from '../../graph';
 import { signalOf, useTelemetryStore } from '../../telemetry';
 import { useCanvas } from '../../useCanvas';
-import { drawAxisLabel, drawCaption } from '../shared/effectDisplay';
+import { drawAxisLabel, drawCaption, readingOf } from '../shared/effectDisplay';
 import { bindParams, type EditorProps } from '../types';
 import { FrequencyImage } from './StereoFrequencyImage';
 
@@ -106,7 +106,10 @@ export function StereoizerEditor({ effect, setParams, color }: EditorProps<'ster
     const p = effect.params;
     const { bind } = bindParams(p, setParams);
     const { sampleRate } = useTelemetryStore();
-    const gains = useMemo(() => stereoizerGains(p, CURVE_FREQUENCIES, sampleRate), [p, sampleRate]);
+    const curvesAt = useMemo(
+        () => stereoizerCurves(p, CURVE_FREQUENCIES, sampleRate),
+        [p, sampleRate],
+    );
 
     const { handlers: pointer, hot } = useCanvasDrag((point) =>
         stereoizerLineHandle(point, p, setParams),
@@ -114,6 +117,8 @@ export function StereoizerEditor({ effect, setParams, color }: EditorProps<'ster
 
     const ref = useCanvas(
         ({ ctx, width, height, telemetry }) => {
+            // Where the LFO has moved the image now; still while nothing is processed.
+            const gains = curvesAt(readingOf(telemetry, effect.id, STEREOIZER_MOVEMENT) ?? 0);
             const toY = (db: number) => dbToY(Math.max(db, -RANGE_DB), height, RANGE_DB);
             const toX = (index: number) => frequencyToX(CURVE_FREQUENCIES[index], width);
             drawGrid(ctx, width, height, { dbRange: RANGE_DB, dbStep: RANGE_DB / 3 });
@@ -181,7 +186,7 @@ export function StereoizerEditor({ effect, setParams, color }: EditorProps<'ster
             drawCaption(ctx, modeCaption(p), 10, 16, color);
             drawAxisLabel(ctx, 'left solid, right dashed', 10, 30);
         },
-        [p, gains, color, hot, effect.id],
+        [p, curvesAt, color, hot, effect.id],
     );
 
     return (
@@ -240,6 +245,14 @@ export function StereoizerEditor({ effect, setParams, color }: EditorProps<'ster
                             />
                         </Stack>
                     )}
+                </ControlGroup>
+                <ControlGroup title="Movement">
+                    <Knob spec={SPECS.stereoizerMotion} {...bind('motion')} />
+                    <Knob
+                        spec={SPECS.stereoizerMotionRate}
+                        {...bind('motionRate')}
+                        disabled={p.motion === 0}
+                    />
                 </ControlGroup>
                 <ControlGroup title="Width">
                     <Knob spec={SPECS.stereoizerAmount} {...bind('amount')} size={58} />

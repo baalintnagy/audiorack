@@ -1,9 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
 import { STEREO_BANDS, STEREO_BAND_FIELDS, STEREO_FIELDS } from '../src/dsp/kernels/analyzers';
 import {
+    STEREOIZER_MOVEMENT,
     StereoizerKernel,
     stereoizerBandCenters,
-    stereoizerGains,
+    stereoizerCurves,
     stereoizerSide,
 } from '../src/dsp/kernels/stereoizer';
 import {
@@ -64,6 +65,34 @@ describe.each(STEREOIZER_MODES)('stereoizer in %s mode', (mode) => {
         expect(right).toEqual(input);
     });
 
+    it('moves the image without a click, and leaves the mono sum alone', () => {
+        const input = sine(500, 4, 0.5);
+        const settings = { mode, amount: 100, motion: 100, motionRate: 2 };
+        const { output, kernel } = run(settings, input);
+        const [left, right] = output;
+        expect(peak(difference(sum(left, right), sum(input, input)))).toBeLessThan(1e-6);
+        // The steepest step of the tone itself is 0.033; a channel can double it.
+        [left, right].forEach((channel) => {
+            expect(peak(difference(channel.subarray(1), channel.subarray(0, -1)))).toBeLessThan(
+                0.08,
+            );
+        });
+        // The tone leans one way and then the other, which a still image never does.
+        const lean = Array.from({ length: 30 }, (_, index) => {
+            const from = 9600 + index * 4800;
+            return db(
+                rms(left.subarray(from, from + 4800)) / rms(right.subarray(from, from + 4800)),
+            );
+        });
+        expect(Math.max(...lean) - Math.min(...lean)).toBeGreaterThan(6);
+        expect(Math.abs(kernel.takeMeters()[STEREOIZER_MOVEMENT])).toBeLessThanOrEqual(1);
+    });
+
+    it('holds the image still without movement', () => {
+        const { kernel } = run({ mode, motionRate: 2 }, noise(0.5, 0.4));
+        expect(kernel.takeMeters()[STEREOIZER_MOVEMENT]).toBeCloseTo(0, 10);
+    });
+
     it('keeps the bass centered', () => {
         const [left, right] = run({ mode, amount: 100, lowCutHz: 300 }, sine(40, 1)).output;
         expect(db(rms(difference(left, right), 24000) / rms(left, 24000))).toBeLessThan(-25);
@@ -73,7 +102,7 @@ describe.each(STEREOIZER_MODES)('stereoizer in %s mode', (mode) => {
         const patch = { mode, amount: 80 };
         [200, 700, 1300, 5000].forEach((frequency) => {
             const [left, right] = run(patch, sine(frequency, 1)).output;
-            const [re, im] = stereoizerSide(params(patch), SAMPLE_RATE)(frequency);
+            const [re, im] = stereoizerSide(params(patch), SAMPLE_RATE)(frequency)(0);
             const tone = rms(sine(frequency, 1), 24000);
             expect(rms(left, 24000) / tone).toBeCloseTo(Math.hypot(1 + re, im), 2);
             expect(rms(right, 24000) / tone).toBeCloseTo(Math.hypot(1 - re, im), 2);
@@ -89,11 +118,11 @@ describe('stereoizer', () => {
                 SAMPLE_RATE,
             );
             stereoizerBandCenters(bands).forEach((center, index) => {
-                const [re] = side(center);
+                const [re] = side(center)(0);
                 expect(Math.sign(re)).toBe(index % 2 === 0 ? 1 : -1);
             });
             for (let frequency = 20; frequency < 20000; frequency *= 1.02) {
-                expect(Math.hypot(...side(frequency))).toBeLessThan(1.05);
+                expect(Math.hypot(...side(frequency)(0))).toBeLessThan(1.05);
             }
         });
     });
@@ -129,7 +158,7 @@ describe('stereoizer', () => {
     it('reads the image of its output by frequency', () => {
         const { kernel } = run({ mode: 'bands', bands: 4, amount: 100 }, noise(1, 0.4));
         const readings = kernel.takeMeters();
-        expect(readings).toHaveLength(STEREO_FIELDS.bands + STEREO_BANDS * STEREO_BAND_FIELDS.size);
+        expect(readings).toHaveLength(STEREOIZER_MOVEMENT + 1);
         const positions = Array.from(
             { length: STEREO_BANDS },
             (_, band) =>
@@ -141,6 +170,15 @@ describe('stereoizer', () => {
         );
         expect(Math.min(...positions)).toBeLessThan(-0.3);
         expect(Math.max(...positions)).toBeGreaterThan(0.3);
+    });
+
+    it('slides the bands along the spectrum as they move', () => {
+        const side = stereoizerSide(params({ mode: 'bands', bands: 8 }), SAMPLE_RATE);
+        const centers = stereoizerBandCenters(8);
+        // Three quarters of the way to the next band up, that band's place has changed sides.
+        expect(side(centers[4])(0)[0]).toBeGreaterThan(0);
+        expect(side(centers[4])(1)[0]).toBeLessThan(0);
+        expect(side(centers[4])(-1)[0]).toBeLessThan(0);
     });
 
     it('normalizes stored settings', () => {
@@ -194,11 +232,11 @@ describe('stereoizer display lines', () => {
 
     it('never draws a channel above the amount', () => {
         STEREOIZER_MODES.forEach((mode) => {
-            const { left, right, side } = stereoizerGains(
+            const { left, right, side } = stereoizerCurves(
                 params({ mode, amount: 100, lowCutHz: 20, highCutHz: 20000 }),
                 logFrequencies(383),
                 SAMPLE_RATE,
-            );
+            )(0.4);
             const ceiling = db(2) + 0.01;
             expect(Math.max(...left, ...right)).toBeLessThan(ceiling);
             expect(Math.max(...side)).toBeLessThan(0.01);

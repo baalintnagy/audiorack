@@ -42,7 +42,10 @@ export function formatBandRange(crossovers: number[], index: number): string {
 
 export function formatValue(spec: NumberSpec, value: number): string {
     if (spec.unit === 'Hz') {
-        return formatFrequency(value);
+        // Slow rates need all their decimals: 0.15 and 0.11 Hz are far apart.
+        return Math.abs(value) < 1 && spec.decimals
+            ? `${value.toFixed(spec.decimals)} Hz`
+            : formatFrequency(value);
     }
     if (spec.unit === ':1') {
         return value >= 19.95 ? '∞:1' : `${value.toFixed(1)}:1`;

@@ -137,17 +137,17 @@ export function biquadMagnitude(
     return Math.sqrt((numRe * numRe + numIm * numIm) / (denRe * denRe + denIm * denIm));
 }
 
-/** Complex response of a section at the given frequency, as its real and imaginary parts. */
+/**
+ * Complex response of a section, as its real and imaginary parts, from the cosine and sine of the
+ * angular frequency, which many sections read at one frequency can share.
+ */
 export function biquadResponse(
     c: BiquadCoefficients,
-    frequency: number,
-    sampleRate: number,
+    cos1: number,
+    sin1: number,
 ): [re: number, im: number] {
-    const w = (2 * Math.PI * frequency) / sampleRate;
-    const cos1 = Math.cos(w);
-    const sin1 = Math.sin(w);
-    const cos2 = Math.cos(2 * w);
-    const sin2 = Math.sin(2 * w);
+    const cos2 = 2 * cos1 * cos1 - 1;
+    const sin2 = 2 * sin1 * cos1;
     const numRe = c.b0 + c.b1 * cos1 + c.b2 * cos2;
     const numIm = -(c.b1 * sin1 + c.b2 * sin2);
     const denRe = 1 + c.a1 * cos1 + c.a2 * cos2;

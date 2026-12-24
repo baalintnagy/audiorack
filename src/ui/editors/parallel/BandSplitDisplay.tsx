@@ -80,9 +80,10 @@ export function BandSplitDisplay({
                     silenced: branch.mute || (soloed && !branch.solo),
                 };
             });
-            drawBandGlow(ctx, edges, height, lights, selected, tint);
+            const signal = signalOf(telemetry, group.id);
+            drawBandGlow(ctx, edges, height, signal?.post, lights, selected, tint);
             drawGrid(ctx, width, height);
-            drawSignalSpectra(ctx, signalOf(telemetry, group.id), width, height);
+            drawSignalSpectra(ctx, signal, width, height);
             drawBandNames(
                 ctx,
                 edges,

@@ -192,7 +192,7 @@ export function fillRaisedSpectrum(
     signal: { pre?: number[]; post?: number[] } | undefined,
     width: number,
     height: number,
-    fill: string,
+    fill: string | CanvasGradient,
     offset = 0,
 ) {
     const { pre, post } = signal ?? {};
@@ -221,6 +221,75 @@ export function fillRaisedSpectrum(
     ctx.fillStyle = fill;
     ctx.fill();
     ctx.restore();
+}
+
+/** Spectrum bins from one color stop of a glow to the next. */
+const GLOW_STEP = 4;
+
+/** How a glow is lit: its alpha where nothing sounds, and how much the sound adds at most. */
+export interface GlowStrength {
+    base?: number;
+    reach?: number;
+}
+
+/**
+ * A gradient across a display, lit in `color` at each of `stops`: how far across it sits and
+ * how strongly it is lit, both from 0 to 1.
+ */
+export function glowGradient(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    stops: readonly (readonly [at: number, share: number])[],
+    color: string,
+    { base = 0.12, reach = 0.6 }: GlowStrength = {},
+): CanvasGradient {
+    const gradient = ctx.createLinearGradient(0, 0, width, 0);
+    stops.forEach(([at, share]) =>
+        gradient.addColorStop(clamp(at, 0, 1), withAlpha(color, base + reach * share)),
+    );
+    return gradient;
+}
+
+/**
+ * A fill for the area of a curve over frequency, lit at each frequency as strongly as `levels`,
+ * a spectrum from telemetry, sounds there. Evenly dim without one.
+ */
+export function spectrumGlow(
+    ctx: CanvasRenderingContext2D,
+    levels: readonly number[] | undefined,
+    width: number,
+    color: string,
+    strength: GlowStrength = {},
+): string | CanvasGradient {
+    if (!levels || levels.length === 0) {
+        return withAlpha(color, strength.base ?? 0.12);
+    }
+    const last = levels.length - 1;
+    const stops: [number, number][] = [];
+    for (let bin = 0; bin <= last; bin += GLOW_STEP) {
+        stops.push([bin / last, spectrumShare(levels[bin], bin)]);
+    }
+    return glowGradient(ctx, width, stops, color, strength);
+}
+
+/** The louder of an effect's input and output at each frequency: what it takes away or adds. */
+export function changedLevels(
+    signal: { pre?: number[]; post?: number[] } | undefined,
+): number[] | undefined {
+    const { pre, post } = signal ?? {};
+    return pre && post ? post.map((level, bin) => Math.max(level, pre[bin])) : (post ?? pre);
+}
+
+/**
+ * A spectrum raised by a curve's gain at each frequency, in dB. The curve's points spread evenly
+ * over the log-frequency axis, as those of `pixelFrequencies` and `logFrequencies` do.
+ */
+export function throughCurve(
+    levels: readonly number[] | undefined,
+    curve: ArrayLike<number>,
+): number[] | undefined {
+    const scale = levels ? (curve.length - 1) / (levels.length - 1) : 0;
+    return levels?.map((level, bin) => level + curve[Math.round(bin * scale)]);
 }
 
 /** How far above the input an output must rise to count as raised, past analyzer jitter. */
@@ -253,7 +322,13 @@ export function strokeCurve(
     values: Float32Array,
     width: number,
     toY: (value: number) => number,
-    style: { stroke: string; lineWidth?: number; fill?: string; baseline?: number; glow?: boolean },
+    style: {
+        stroke: string;
+        lineWidth?: number;
+        fill?: string | CanvasGradient;
+        baseline?: number;
+        glow?: boolean;
+    },
 ) {
     ctx.save();
     ctx.beginPath();

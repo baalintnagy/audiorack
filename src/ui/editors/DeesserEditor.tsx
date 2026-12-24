@@ -22,6 +22,7 @@ export function DeesserEditor({ effect, setParams, color }: EditorProps<'deesser
                     effectId={effect.id}
                     color={color}
                     range={24}
+                    glow="part"
                     deps={[p]}
                     title="Sibilant frequency range and gain reduction"
                     sections={(sampleRate) => [

@@ -18,8 +18,9 @@ import {
     drawSignalSpectra,
     drawSpectrum,
     frequencyToX,
-    spectrumShare,
+    spectrumGlow,
     strokeCurve,
+    throughCurve,
     tracePath,
     withAlpha,
     xToFrequency,
@@ -35,8 +36,6 @@ import { FrequencyImage } from './StereoFrequencyImage';
 const RANGE_DB = 9;
 /** Where the channels' gains are worked out: at every bin of the spectrum and halfway between. */
 const CURVE_FREQUENCIES = logFrequencies(SPECTRUM_BINS * 2 - 1);
-/** Spectrum bins from one color stop of the glow between the channels to the next. */
-const GLOW_STEP = 4;
 /** Room a cut's label needs to the right of its line; closer to the edge it moves to the left. */
 const LABEL_ROOM = 56;
 
@@ -127,22 +126,17 @@ export function StereoizerEditor({ effect, setParams, color }: EditorProps<'ster
             // amount and thins out past the cuts.
             const signal = signalOf(telemetry, effect.id);
             drawSignalSpectra(ctx, signal, width, height);
-            const side = signal?.post?.map((level, bin) => level + gains.side[bin * 2]);
+            const side = throughCurve(signal?.post, gains.side);
             drawSpectrum(ctx, side, width, height, withAlpha(color, 0.2), withAlpha(color, 0.7));
 
             // The gap between the channels lights up where that side is sounding.
-            const glow = ctx.createLinearGradient(0, 0, width, 0);
-            for (let bin = 0; bin < SPECTRUM_BINS; bin += GLOW_STEP) {
-                const share = side ? spectrumShare(side[bin], bin) : 0;
-                glow.addColorStop(bin / (SPECTRUM_BINS - 1), withAlpha(color, 0.12 + 0.6 * share));
-            }
             ctx.beginPath();
             tracePath(ctx, CURVE_FREQUENCIES.length, toX, (index) => toY(gains.left[index]));
             for (let index = CURVE_FREQUENCIES.length - 1; index >= 0; index--) {
                 ctx.lineTo(toX(index), toY(gains.right[index]));
             }
             ctx.closePath();
-            ctx.fillStyle = glow;
+            ctx.fillStyle = spectrumGlow(ctx, side, width, color);
             ctx.fill();
 
             // The left channel solid, the right dashed, as in the other stereo displays.

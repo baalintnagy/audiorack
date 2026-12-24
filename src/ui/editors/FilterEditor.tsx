@@ -128,6 +128,7 @@ export function FilterEditor({ effect, setParams, color }: EditorProps<'filter'>
                     effectId={effect.id}
                     color={color}
                     range={30}
+                    glow="output"
                     sections={(sampleRate) => filterCoefficients(p, live.current, sampleRate)}
                     deps={[p]}
                     title="Filter response across the frequency spectrum"

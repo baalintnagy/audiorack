@@ -13,12 +13,14 @@ import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle, specValue, wheelStep } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
 import {
+    changedLevels,
     css,
     dbToY,
     drawGrid,
     drawSignalSpectra,
     frequencyToX,
     pixelFrequencies,
+    spectrumGlow,
     strokeCurve,
     withAlpha,
     xToFrequency,
@@ -89,7 +91,8 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
             const sampleRate = telemetry?.sampleRate ?? store.sampleRate;
             const toY = (db: number) => dbToY(db, height, RANGE);
             drawGrid(ctx, width, height, { dbRange: RANGE, dbStep: RANGE / 4 });
-            drawSignalSpectra(ctx, signalOf(telemetry, effect.id), width, height);
+            const signal = signalOf(telemetry, effect.id);
+            drawSignalSpectra(ctx, signal, width, height);
             const sections = [
                 ...preFilterCoefficients(p, sampleRate),
                 ...toneCoefficients(p.toneHz, sampleRate),
@@ -107,7 +110,7 @@ export function DistortionEditor({ effect, setParams, color }: EditorProps<'dist
             strokeCurve(ctx, frequencies, response, width, toY, {
                 stroke: color,
                 lineWidth: 2.5,
-                fill: withAlpha(color, 0.12),
+                fill: spectrumGlow(ctx, changedLevels(signal), width, color),
                 baseline: toY(0),
                 glow: true,
             });

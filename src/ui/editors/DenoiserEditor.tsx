@@ -10,7 +10,16 @@ import { ReductionMeter } from '../components/meters/ReductionMeter';
 import { drawHandleLine } from '../display/draw';
 import { LINE_GRAB, settingHandle } from '../display/handles';
 import { useCanvasDrag } from '../display/pointer';
-import { css, drawGrid, frequencyToX, tracePath, uiFont, withAlpha, xToFrequency } from '../graph';
+import {
+    css,
+    drawGrid,
+    frequencyToX,
+    glowGradient,
+    tracePath,
+    uiFont,
+    withAlpha,
+    xToFrequency,
+} from '../graph';
 import { readingsOf, settle, useTelemetry } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { bindParams, type EditorProps } from './types';
@@ -170,14 +179,19 @@ function NoiseDisplay({
                 xs.map((x, i): [number, number] => [x, y(c.noise[i] + thresholdDb)]),
                 { color, base: withAlpha(color, 0.6), hot: hot === 'pass', dash: [] },
             );
-            // Reduction, hanging from the top.
+            // Reduction, hanging from the top, lit where there is sound to reduce.
             const hang = (gainDb: number) => reductionY(gainDb, height);
             ctx.beginPath();
             ctx.moveTo(0, 0);
             xs.forEach((x, i) => ctx.lineTo(x, hang(c.gain[i])));
             ctx.lineTo(width, 0);
             ctx.closePath();
-            ctx.fillStyle = withAlpha(color, 0.25);
+            ctx.fillStyle = glowGradient(
+                ctx,
+                width,
+                xs.map((x, i) => [x / width, 1 - y(c.input[i]) / height]),
+                color,
+            );
             ctx.fill();
             ctx.beginPath();
             tracePath(

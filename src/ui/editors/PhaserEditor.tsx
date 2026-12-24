@@ -12,11 +12,14 @@ import {
     drawSignalSpectra,
     frequencyToX,
     pixelFrequencies,
+    spectrumGlow,
     strokeCurve,
+    throughCurve,
     withAlpha,
     xToFrequency,
     yToDb,
 } from '../graph';
+import { clamp } from '../../dsp/util';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawCaption, readingOf } from './shared/effectDisplay';
@@ -101,7 +104,8 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
             const sampleRate = telemetry?.sampleRate ?? store.sampleRate;
             const toY = (db: number) => dbToY(db, height, RANGE);
             drawGrid(ctx, width, height, { dbRange: RANGE, dbStep: RANGE / 4 });
-            drawSignalSpectra(ctx, signalOf(telemetry, effect.id), width, height);
+            const signal = signalOf(telemetry, effect.id);
+            drawSignalSpectra(ctx, signal, width, height);
             // The range the sweep covers.
             const low = frequencyToX(
                 flanger ? 500 / phaserSweep(p, -1) : phaserSweep(p, -1),
@@ -122,10 +126,16 @@ export function PhaserEditor({ effect, setParams, color }: EditorProps<'phaser'>
                 lineWidth: 1.2,
             });
             const left = readingOf(telemetry, effect.id, 0) ?? 0;
-            strokeCurve(ctx, frequencies, curve(left), width, toY, {
+            const leftCurve = curve(left);
+            // Only the output is measured, so what the notches take is added back to light them.
+            const uncut = throughCurve(
+                signal?.post,
+                leftCurve.map((db) => clamp(-db, 0, RANGE)),
+            );
+            strokeCurve(ctx, frequencies, leftCurve, width, toY, {
                 stroke: color,
                 lineWidth: 2.5,
-                fill: withAlpha(color, 0.12),
+                fill: spectrumGlow(ctx, uncut, width, color),
                 baseline: toY(0),
                 glow: true,
             });

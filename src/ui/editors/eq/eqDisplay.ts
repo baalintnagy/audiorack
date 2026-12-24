@@ -6,11 +6,13 @@ import { drawRing, ringTurn } from '../../display/draw';
 import { nodePart } from '../../display/handles';
 import { drawControlGuides, type ControlNode } from '../../display/node';
 import {
+    changedLevels,
     css,
     dbToY,
     drawGrid,
     drawSignalSpectra,
     frequencyToX,
+    spectrumGlow,
     strokeCurve,
     uiFont,
     withAlpha,
@@ -80,6 +82,8 @@ export function drawEqDisplay(
     const toY = (db: number) => dbToY(db, height, range);
     drawGrid(ctx, width, height, { dbRange: range, dbStep: range <= 6 ? 2 : range / 3 });
     drawSignalSpectra(ctx, signal, width, height, showPre);
+    // Each band's area lights up where the sound it cuts or boosts is.
+    const changed = changedLevels(signal);
     bands.forEach((band) => {
         if (!band.enabled) {
             return;
@@ -90,7 +94,13 @@ export function drawEqDisplay(
         strokeCurve(ctx, frequencies, response, width, toY, {
             stroke: withAlpha(tint, isSelected ? 0.9 : 0.35),
             lineWidth: 1,
-            fill: withAlpha(tint, isSelected ? 0.22 : 0.08),
+            fill: spectrumGlow(
+                ctx,
+                changed,
+                width,
+                tint,
+                isSelected ? { base: 0.12, reach: 0.6 } : { base: 0.06, reach: 0.4 },
+            ),
             baseline: toY(0),
         });
     });
@@ -111,7 +121,7 @@ export function drawEqDisplay(
         strokeCurve(ctx, frequencies, heard, width, toY, {
             stroke: tint,
             lineWidth: 2.2,
-            fill: withAlpha(tint, 0.18),
+            fill: spectrumGlow(ctx, signal?.post, width, tint, { base: 0.08, reach: 0.45 }),
             baseline: height,
             glow: true,
         });

@@ -202,6 +202,7 @@ export function DelayEditor({ effect, setParams }: EditorProps<'delay'>) {
                         effectId={effect.id}
                         color={tint}
                         range={24}
+                        glow="part"
                         deps={[tap, tint]}
                         info="tapFilter"
                         title="Frequency response of the selected echo’s band-pass filter"

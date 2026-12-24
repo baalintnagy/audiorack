@@ -17,6 +17,7 @@ import {
     css,
     drawGrid,
     frequencyToX,
+    glowGradient,
     lighten,
     pixelFrequencies,
     strokeCurve,
@@ -119,38 +120,32 @@ export function ReverbEditor({ effect, setParams, color }: EditorProps<'reverb'>
             const decays = Float32Array.from(frequencies, (frequency) =>
                 Math.min(DECAY_MAX, reverbDecayAt(p, frequency, sampleRate)),
             );
-            // The reverb ringing now: each band lights the curve's area by its share.
+            // The reverb ringing now: each band lights the curve's area by its share, blending
+            // into the next.
+            const damped = frequencyToX(Math.max(p.dampingHz, 400), width);
             const bands = [
-                [0, bass, REVERB_READINGS.low],
-                [bass, frequencyToX(Math.max(p.dampingHz, 400), width), REVERB_READINGS.mid],
-                [frequencyToX(Math.max(p.dampingHz, 400), width), width, REVERB_READINGS.high],
+                [bass / 2, REVERB_READINGS.low],
+                [(bass + damped) / 2, REVERB_READINGS.mid],
+                [(damped + width) / 2, REVERB_READINGS.high],
             ] as const;
-            ctx.save();
-            ctx.beginPath();
-            ctx.moveTo(0, height);
-            decays.forEach((decay, index) =>
-                ctx.lineTo((index / (decays.length - 1)) * width, y.toPixel(decay)),
-            );
-            ctx.lineTo(width, height);
-            ctx.closePath();
-            ctx.clip();
             const levels = bands.map(
-                ([, , reading]) => readingOf(telemetry, effect.id, reading) ?? -Infinity,
+                ([, reading]) => readingOf(telemetry, effect.id, reading) ?? -Infinity,
             );
             const loudest = Math.max(...levels);
             const presence = clamp((loudest - GLOW_FLOOR_DB) / 30, 0, 1);
-            bands.forEach(([left, right], index) => {
-                const share = Math.max(0, 1 - (loudest - levels[index]) / GLOW_RANGE_DB);
-                if (share > 0 && presence > 0) {
-                    ctx.fillStyle = withAlpha(color, 0.32 * share * presence);
-                    ctx.fillRect(left, 0, right - left, height);
-                }
-            });
-            ctx.restore();
+            const glow = bands.map(([x], index): [number, number] => [
+                x / width,
+                presence > 0
+                    ? presence * Math.max(0, 1 - (loudest - levels[index]) / GLOW_RANGE_DB)
+                    : 0,
+            ]);
             strokeCurve(ctx, frequencies, decays, width, y.toPixel, {
                 stroke: p.freeze ? css('--text-dim') : color,
                 lineWidth: 2.5,
-                fill: withAlpha(color, p.freeze ? 0.05 : 0.14),
+                fill: glowGradient(ctx, width, glow, color, {
+                    base: p.freeze ? 0.05 : 0.12,
+                    reach: 0.45,
+                }),
                 baseline: height,
                 glow: !p.freeze,
             });

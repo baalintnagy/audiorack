@@ -10,19 +10,24 @@ import {
 import { useCanvasDrag } from '../display/pointer';
 import { EFFECT_DISPLAY } from '../hints/info';
 import {
+    changedLevels,
     dbToY,
     drawGrid,
     drawSignalSpectra,
     frequencyToX,
     pixelFrequencies,
+    spectrumGlow,
     strokeCurve,
-    withAlpha,
+    throughCurve,
     xToFrequency,
     yToDb,
 } from '../graph';
 import { signalOf, useTelemetryStore } from '../telemetry';
 import { useCanvas, type CanvasFrame } from '../useCanvas';
 import { clamp } from '../../dsp/util';
+
+/** The area under a curve is large, so it is lit more softly than the gap to 0 dB. */
+const UNDER_CURVE = { base: 0.05, reach: 0.4 };
 
 /**
  * A node on the response graph. Dragging sets its frequency and level; its `ring` controls a
@@ -67,6 +72,13 @@ function controlNode(
 }
 
 /**
+ * What the curve's area shows, lit where the sound is: `change`, between the curve and 0 dB,
+ * what the effect takes away or adds; `output`, under the curve, what comes out; `part`, under
+ * the curve, the part of the sound that the curve lets through, for a filter beside the signal.
+ */
+type CurveGlow = 'change' | 'output' | 'part';
+
+/**
  * Frequency-response display over the live spectra of the effect's own output and, for effects
  * that report it, its input, with an optional handle.
  */
@@ -75,6 +87,7 @@ export function ResponseGraph({
     sections,
     color,
     range = 24,
+    glow = 'change',
     node,
     underlay,
     overlay,
@@ -87,6 +100,7 @@ export function ResponseGraph({
     sections: (sampleRate: number) => BiquadCoefficients[];
     color: string;
     range?: number;
+    glow?: CurveGlow;
     node?: GraphNode;
     /** Draws over the spectra, under the response curve. */
     underlay?: (frame: CanvasFrame) => void;
@@ -130,7 +144,8 @@ export function ResponseGraph({
             const sampleRate = telemetry?.sampleRate ?? store.sampleRate;
             const toY = (db: number) => dbToY(db, height, range);
             drawGrid(ctx, width, height, { dbRange: range, dbStep: range / 4 });
-            drawSignalSpectra(ctx, signalOf(telemetry, effectId), width, height);
+            const signal = signalOf(telemetry, effectId);
+            drawSignalSpectra(ctx, signal, width, height);
             underlay?.(frame);
             const frequencies = frequenciesFor(width);
             const coefficients = sections(sampleRate);
@@ -143,11 +158,23 @@ export function ResponseGraph({
                         ),
                 ),
             );
+            const lit =
+                glow === 'change'
+                    ? changedLevels(signal)
+                    : glow === 'output'
+                      ? signal?.post
+                      : throughCurve(signal?.pre ?? signal?.post, response);
             strokeCurve(ctx, frequencies, response, width, toY, {
                 stroke: color,
                 lineWidth: 2.5,
-                fill: withAlpha(color, 0.14),
-                baseline: toY(0),
+                fill: spectrumGlow(
+                    ctx,
+                    lit,
+                    width,
+                    color,
+                    glow === 'change' ? undefined : UNDER_CURVE,
+                ),
+                baseline: glow === 'change' ? toY(0) : height,
                 glow: true,
             });
             overlay?.(frame);
@@ -155,7 +182,7 @@ export function ResponseGraph({
                 drawControlNode(ctx, controlNode(node, width, height, range), color, hot);
             }
         },
-        [range, color, hot, ...deps],
+        [range, color, hot, glow, ...deps],
     );
 
     return (

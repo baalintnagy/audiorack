@@ -4,7 +4,7 @@ import { SPECS } from '../../shared/effects';
 import { ControlGroup, Stack, Toggle } from '../components/Controls';
 import { Knob } from '../components/Knob';
 import { ResponseGraph } from '../components/ResponseGraph';
-import { dbToY, fillRaisedSpectrum, frequencyToX, withAlpha } from '../graph';
+import { dbToY, fillRaisedSpectrum, frequencyToX, spectrumGlow, withAlpha } from '../graph';
 import { readingsOf, signalOf } from '../telemetry';
 import { bindParams, type EditorProps } from './types';
 import { clamp } from '../../dsp/util';
@@ -57,7 +57,7 @@ export function BassBoostEditor({ effect, setParams, color }: EditorProps<'bassb
                             signalOf(telemetry, effect.id),
                             width,
                             height,
-                            withAlpha(color, 0.35),
+                            spectrumGlow(ctx, signalOf(telemetry, effect.id)?.post, width, color),
                             p.outputDb,
                         )
                     }

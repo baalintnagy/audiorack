@@ -4,7 +4,7 @@ import { specValue } from '../../display/handles';
 import { drawControlNode, nodeHandle, ringWheel, type ControlNode } from '../../display/node';
 import type { CanvasPoint, DragHandle } from '../../display/pointer';
 import { formatFrequency, fromNormalized, toNormalized } from '../../format';
-import { css, frequencyToX, uiFont, withAlpha, xToFrequency } from '../../graph';
+import { css, frequencyToX, spectrumGlow, uiFont, withAlpha, xToFrequency } from '../../graph';
 import { levelShare } from './effectDisplay';
 import { clamp } from '../../../dsp/util';
 
@@ -49,21 +49,26 @@ interface BandLight {
 }
 
 /**
- * Lights each band of a band display by its level: the selected one a little more, a silenced
- * one barely. The band split, the multiband and the saturator all show their bands so.
+ * Lights each band of a band display by its level, and within it each frequency by `spectrum`,
+ * what comes out: the selected band a little more, a silenced one barely. The band split, the
+ * multiband and the saturator all show their bands so.
  */
 export function drawBandGlow(
     ctx: CanvasRenderingContext2D,
     edges: number[],
     height: number,
+    spectrum: number[] | undefined,
     bands: BandLight[],
     selected: number,
     tint: (index: number) => string,
 ) {
     bands.forEach(({ level, silenced }, index) => {
-        const glow = 0.05 + 0.22 * levelShare(level, GLOW_FLOOR_DB);
-        const alpha = silenced ? 0.03 : index === selected ? glow + 0.08 : glow;
-        ctx.fillStyle = withAlpha(tint(index), alpha);
+        ctx.fillStyle = silenced
+            ? withAlpha(tint(index), 0.03)
+            : spectrumGlow(ctx, spectrum, edges[edges.length - 1], tint(index), {
+                  base: index === selected ? 0.12 : 0.04,
+                  reach: 0.5 * levelShare(level, GLOW_FLOOR_DB),
+              });
         ctx.fillRect(edges[index], 0, edges[index + 1] - edges[index], height);
     });
 }

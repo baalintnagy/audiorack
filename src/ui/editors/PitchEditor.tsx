@@ -6,7 +6,16 @@ import { specValue } from '../display/handles';
 import { drawControlNode, nodeHandle, type ControlNode } from '../display/node';
 import { useCanvasDrag } from '../display/pointer';
 import { formatFrequency } from '../format';
-import { css, drawGrid, drawSignalSpectra, frequencyToX, withAlpha, xToFrequency } from '../graph';
+import {
+    css,
+    drawGrid,
+    drawSignalSpectra,
+    fillRaisedSpectrum,
+    frequencyToX,
+    spectrumGlow,
+    withAlpha,
+    xToFrequency,
+} from '../graph';
 import { signalOf } from '../telemetry';
 import { useCanvas } from '../useCanvas';
 import { drawAxisLabel, drawCaption, linearScale, signed } from './shared/effectDisplay';
@@ -84,7 +93,17 @@ export function PitchEditor({ effect, setParams, color }: EditorProps<'pitch'>) 
     const ref = useCanvas(
         ({ ctx, width, height, telemetry }) => {
             drawGrid(ctx, width, height);
-            drawSignalSpectra(ctx, signalOf(telemetry, effect.id), width, height);
+            const signal = signalOf(telemetry, effect.id);
+            drawSignalSpectra(ctx, signal, width, height);
+            // Lit where the shifted sound rises above what went in.
+            fillRaisedSpectrum(
+                ctx,
+                signal,
+                width,
+                height,
+                spectrumGlow(ctx, signal?.post, width, color),
+                p.outputDb,
+            );
             // Each harmonic above, joined to where it lands below: in pitch mode the ladder keeps
             // its spacing; in frequency mode the partials bunch up or spread, out of tune.
             const bottom = height * LADDER_BOTTOM;

@@ -319,12 +319,15 @@
     box-shadow: 0 0 12px rgb(255 94 122 / 50%);
 }
 
-/* The panel header's buttons glow more than others, in the effect's color, as its remove cross does in red. */
-.panel-actions .ghost:hover:not(:disabled) {
+/*
+ * The panel header's colored buttons glow more than others, each in the color it shows; its gray
+ * ones glow like any other.
+ */
+.panel-actions .pin-button.on:hover:not(:disabled) {
     box-shadow: 0 0 25px color-mix(in srgb, var(--effect-color) 85%, transparent);
 }
 
-.panel-actions .toggle:not(.on):hover:not(:disabled) {
+.panel-actions .danger-toggle:not(.on):hover:not(:disabled) {
     box-shadow: 0 0 25px color-mix(in srgb, var(--toggle-color) 94%, transparent);
 }
 

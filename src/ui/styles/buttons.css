@@ -77,6 +77,13 @@
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.03em;
+    /* Its height fits one line. */
+    white-space: nowrap;
+}
+
+/* An icon beside a toggle's label sits level with it. */
+.toggle > svg {
+    vertical-align: middle;
 }
 
 /* Under the pointer a toggle lights up: brighter text and edge when off, a brighter fill when on. */
@@ -94,6 +101,11 @@
     border-color: var(--border-strong);
     background: linear-gradient(180deg, #2b313c, #1f232b);
     box-shadow: 0 0 21px color-mix(in srgb, var(--toggle-color) 66%, transparent);
+}
+
+/* One that shows only an icon is gray while off, and glows so. */
+.toggle.icon:not(.on, .bypass-all, .danger-toggle):hover:not(:disabled) {
+    box-shadow: var(--hover-glow);
 }
 
 .toggle.on:hover:not(:disabled) {
@@ -261,6 +273,10 @@
     position: relative;
     z-index: 1;
     box-shadow: 0 0 21px color-mix(in srgb, var(--toggle-color) 80%, transparent);
+}
+
+.segmented-options button.icon:not(.on):hover:not(:disabled) {
+    box-shadow: var(--hover-glow);
 }
 
 /* The frame does not clip its options, so the options at its corners round their own. */

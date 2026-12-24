@@ -79,7 +79,7 @@ export function OutputButton({
         <div className="output-button" ref={ref}>
             <IconButton
                 small
-                className={value === spec.default ? 'pin-button' : 'pin-button on'}
+                className={value === spec.default ? 'output-toggle' : 'output-toggle on'}
                 label="Output level"
                 hint={`Output level: ${formatValue(spec, value)}\nOpens the output fader and its meter`}
                 info="outputLevel"

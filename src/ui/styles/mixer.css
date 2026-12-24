@@ -204,6 +204,33 @@
     flex: 1;
 }
 
+/* The header button for an effect's output: tinted with the accent, filled while it is changed. */
+.ghost.output-toggle {
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    color: var(--accent);
+}
+
+.ghost.output-toggle.on {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 38%, transparent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.ghost.output-toggle:hover:not(:disabled) {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 21px color-mix(in srgb, var(--accent) 85%, transparent);
+}
+
+.ghost.output-toggle:not(.on):hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.ghost.output-toggle.on:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--accent) 48%, transparent);
+}
+
 /* An effect's output fader and meter, opened from its header; the button sets where and its size. */
 .output-popup {
     position: fixed;

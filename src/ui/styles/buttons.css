@@ -204,6 +204,14 @@
     background: var(--border-strong);
 }
 
+/* The buttons at the end of the first row, which move to a row of their own together. */
+.header-tools {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: auto;
+}
+
 /* Buttons that belong together sit closer than the rest of the row: copy and paste, and the
    window buttons. */
 .header-actions {

@@ -4,6 +4,7 @@ import { createEffect, createParallelGroup, defaultRack, type Effect } from '../
 import {
     copiedStackStore,
     forgetTab,
+    hintsStore,
     loadUserPresets,
     normalizeCopiedStack,
     panelOrderStore,
@@ -120,6 +121,20 @@ describe('rack storage', () => {
         expect(custom.order).toEqual([limiter.id, eq.id]);
         expect(chain.order).toBeUndefined();
         expect(presetPanelOrder(rack, 'nope')).toEqual([]);
+    });
+});
+
+describe('hints', () => {
+    beforeEach(() => {
+        localStorage.clear();
+    });
+
+    it('are on until turned off, and stay as they were left', async () => {
+        expect(await hintsStore.load()).toBe(true);
+        await hintsStore.save(false);
+        expect(await hintsStore.load()).toBe(false);
+        await hintsStore.save(true);
+        expect(await hintsStore.load()).toBe(true);
     });
 });
 

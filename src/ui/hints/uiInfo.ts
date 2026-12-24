@@ -6,6 +6,7 @@ export const UI_INFO: Record<string, string> = {
     scope: 'Chooses which rack this tab uses. This tab gives it a rack of its own, started from a copy of the shared rack, so changes here leave other tabs alone. All tabs makes it follow the rack shared by every tab set to it: a change made in one is heard in all of them.',
     audioFile:
         'Plays an audio file from your computer through the rack. Handy for trying effects on a song or recording you know well, or for preparing settings before you use them on a tab.',
+    hints: 'Shows or hides these bubbles in every rack window. Turn them off once you know your way around; this button keeps its own, so you can find your way back.',
     copyStack:
         'Copies the whole rack: its effects with all their settings, which are on or off, the pinned panels and whether the tab is processing. Paste it into another tab to give it exactly the same sound.',
     pasteStack:

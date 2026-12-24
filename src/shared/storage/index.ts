@@ -21,6 +21,7 @@ export {
     type TabList,
     type WindowLayout,
 } from './panels';
+export { hintsStore } from './hints';
 export { loadUserPresets, saveUserPresets, type UserPreset } from './userPresets';
 export {
     copiedStackStore,

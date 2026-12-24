@@ -1,6 +1,6 @@
 # Privacy Policy: AudioRack
 
-_Last updated: 24 November 2026_
+_Last updated: 24 December 2026_
 
 AudioRack ("the extension") does **not** collect, transmit, sell or share any personal data.
 
@@ -27,6 +27,8 @@ The extension uses Chrome's built-in `chrome.storage` API:
   browser closes.
 - **Your presets**: the names and settings of presets you save, including which effects were
   pinned in the side panel, stored in `chrome.storage.local`.
+- **Whether hints are shown**: whether you turned the interface's hints on or off, stored in
+  `chrome.storage.local`.
 - **Which tabs are being processed**: the browser's internal numeric tab IDs, stored in
   `chrome.storage.session`. Chrome clears this when the browser closes.
 - **Effects pinned in the side panel**: the IDs of the effects you keep open in a tab's side

@@ -205,6 +205,7 @@ band chip has a hint of its own. An opened hint stays until you press elsewhere 
 | Small red ×   | EQ band chips                   | Removes the band.                                                                                                        |
 | Headphones    | EQ display, band chip           | Shows the band heard alone; click it to hear the whole EQ again.                                                         |
 | Bypass        | Header, panel header            | Bypasses the whole rack, or the effect or group the panel shows.                                                         |
+| Info (i)      | Header                          | Turns the hints on or off in every rack window; they start on. Its own hint always shows.                                |
 | Copy, paste   | Header                          | Copies the whole stack, and pastes it here or in another tab.                                                            |
 | Panel layout  | Header (outside the side panel) | Cycles one panel at a time, the pinned panels stacked as in the side panel, and side by side (rack windows only).        |
 | Note          | Header (demo only)              | Plays a local audio file instead of the demo track.                                                                      |

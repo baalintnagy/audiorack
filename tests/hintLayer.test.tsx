@@ -3,6 +3,8 @@ import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HintLayer, SHOW_DELAY_MS, SWITCH_GRACE_MS } from '../src/ui/hints/HintLayer';
+import { HintsProvider } from '../src/ui/hints/HintsContext';
+import { HintsButton } from '../src/ui/components/header/HintsButton';
 import { UI_INFO } from '../src/ui/hints/uiInfo';
 
 // React's act() wants to know it runs in a test environment.
@@ -232,6 +234,47 @@ describe('HintLayer', () => {
         expect(noTooltip(button)).toBe(true);
         expect(hint()?.textContent).toContain('Turn Bypass Off');
     });
+
+    it('shows only the hint of its switch while turned off, and brings them back', async () => {
+        vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} });
+        render('<button id="b" title="Bypass">x</button>');
+        act(() =>
+            root.render(
+                <HintsProvider>
+                    <HintsButton />
+                    <HintLayer />
+                </HintsProvider>,
+            ),
+        );
+        const button = document.getElementById('b')!;
+        const toggle = document.querySelector<HTMLButtonElement>('[aria-label="Hints"]')!;
+        const press = async () => {
+            hover(toggle);
+            act(() => {
+                toggle.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+                toggle.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+                toggle.click();
+            });
+            await settle();
+            wait(SHOW_DELAY_MS);
+        };
+        expect(toggle.getAttribute('aria-pressed')).toBe('true');
+
+        await press();
+        expect(toggle.getAttribute('aria-pressed')).toBe('false');
+        expect(hint()?.textContent).toContain('Turn Hints On');
+        hover(button);
+        wait(SHOW_DELAY_MS);
+        expect(hint()).toBeNull();
+        expect(noTooltip(button)).toBe(true);
+
+        await press();
+        hover(button);
+        wait(SHOW_DELAY_MS);
+        expect(hint()?.textContent).toContain('Bypass');
+        vi.unstubAllGlobals();
+    });
+
     it('keeps the hint of a switch option clear of the whole switch', () => {
         render(
             '<div role="radiogroup" id="group">' +

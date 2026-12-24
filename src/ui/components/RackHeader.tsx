@@ -10,6 +10,7 @@ import { Toggle } from './Controls';
 import { AudioFileButton } from './header/AudioFileButton';
 import { Brand } from './header/Brand';
 import { CaptureButton } from './header/CaptureButton';
+import { HintsButton } from './header/HintsButton';
 import type { RunAction } from './header/runAction';
 import { ScopeSwitch } from './header/ScopeSwitch';
 import { StackButtons, type StackTransfer } from './header/StackButtons';
@@ -25,8 +26,8 @@ interface PanelLayoutState extends PanelLayout {
 }
 
 /**
- * The top of a rack window: processing, the tab's rack scope, files, copying the stack and
- * moving the window, then presets, adding effects and bypassing the whole rack.
+ * The top of a rack window: processing, the tab's rack scope, files, hints, copying the
+ * stack and moving the window, then presets, adding effects and bypassing the whole rack.
  */
 export function RackHeader({
     backend,
@@ -65,13 +66,17 @@ export function RackHeader({
                     </span>
                 )}
                 <div className="header-spacer" />
-                <StackButtons stack={stack} busy={busy} />
-                <WindowButtons
-                    backend={backend}
-                    window={window}
-                    customOrder={layout.customOrder}
-                    onResetOrder={() => layout.replaceOrder([])}
-                />
+                <div className="header-tools">
+                    <HintsButton />
+                    <div className="header-separator" aria-hidden="true" />
+                    <StackButtons stack={stack} busy={busy} />
+                    <WindowButtons
+                        backend={backend}
+                        window={window}
+                        customOrder={layout.customOrder}
+                        onResetOrder={() => layout.replaceOrder([])}
+                    />
+                </div>
             </div>
             <div className="header-row">
                 <PresetMenu

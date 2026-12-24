@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { InfoIcon, DemoIcon } from '../components/icons';
 import { describe, type InfoText } from './info';
+import { useHints } from './HintsContext';
 import { HINT_ATTRIBUTE, TitleMover } from './titleMover';
 
 /**
@@ -50,6 +51,11 @@ function infoOf(target: Element): InfoText | undefined {
     return describe(key, subject);
 }
 
+/** Whether `target` is the switch that turns hints on and off, which keeps its hint either way. */
+function isHintsSwitch(target: Element): boolean {
+    return target.closest('[data-info="hints"]') !== null;
+}
+
 /** Text for an element with a story but no title: its accessible name, or its words if a button. */
 function fallbackText(target: Element): string {
     const label = target.getAttribute('aria-label');
@@ -83,6 +89,9 @@ function place(hint: HTMLElement, target: Element) {
  * to, names a story with `data-info`, an info button opens a few sentences on what it does and
  * what it is good for. An opened hint stays until a press elsewhere or Escape, so it can be read at
  * leisure.
+ *
+ * While hints are turned off only their switch shows its own, and the browser's own tooltips stay
+ * away too.
  */
 export function HintLayer() {
     const [subject, setSubject] = useState<HintSubject>();
@@ -90,6 +99,9 @@ export function HintLayer() {
     const hintRef = useRef<HTMLDivElement>(null);
     const expandedRef = useRef(false);
     expandedRef.current = expanded;
+    const { enabled } = useHints();
+    const enabledRef = useRef(enabled);
+    enabledRef.current = enabled;
 
     useEffect(() => {
         let showTimer: number | undefined;
@@ -139,7 +151,8 @@ export function HintLayer() {
         const showPointed = (delay: number) => {
             window.clearTimeout(showTimer);
             showTimer = window.setTimeout(() => {
-                if (!pointed) {
+                // Read when the wait ends: the press that turns hints off also starts one.
+                if (!pointed || !(enabledRef.current || isHintsSwitch(pointed))) {
                     return;
                 }
                 window.clearTimeout(hideTimer);
@@ -254,6 +267,10 @@ export function HintLayer() {
     }, [subject, expanded]);
 
     if (!subject || (!subject.text && !subject.info)) {
+        return null;
+    }
+    // Turned off from another rack window while a hint is open here.
+    if (!enabled && !isHintsSwitch(subject.target)) {
         return null;
     }
     const [heading, ...rest] = (subject.text || 'More about this').split('\n');
